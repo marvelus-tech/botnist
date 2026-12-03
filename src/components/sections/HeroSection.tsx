@@ -1,4 +1,4 @@
-import { site, social } from '../../config/site'
+import { site } from '../../config/site'
 import { BrandLockup } from '../brand/BrandLockup'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 import { MetaStrip } from '../ui/MetaStrip'
@@ -9,7 +9,7 @@ export function HeroSection() {
       <StaggerReveal className="flex flex-col gap-8">
         <StaggerItem className="flex flex-col gap-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
-            Instagram funnel
+            Gentech studio
           </p>
           <h1 id="hero-heading" className="flex flex-col gap-5">
             <span className="block">
@@ -20,24 +20,6 @@ export function HeroSection() {
             </span>
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted">{site.description}</p>
-        </StaggerItem>
-        <StaggerItem>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#paths"
-              className="pixel-border inline-flex min-h-11 items-center bg-ink px-5 py-3 font-mono text-xs uppercase tracking-widest text-paper"
-            >
-              Choose a path
-            </a>
-            <a
-              href={social.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center border border-line px-5 py-3 font-mono text-xs uppercase tracking-widest"
-            >
-              Instagram
-            </a>
-          </div>
         </StaggerItem>
       </StaggerReveal>
       <MetaStrip />

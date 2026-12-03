@@ -13,7 +13,7 @@ export function FooterSection() {
         <ul className="flex flex-col gap-3 font-mono text-xs uppercase tracking-widest sm:flex-row sm:gap-8">
           <li>
             <a href={social.instagramUrl} target="_blank" rel="noreferrer" className="hover:underline">
-              Instagram
+              {social.instagramHandle}
             </a>
           </li>
           <li>

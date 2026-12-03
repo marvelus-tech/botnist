@@ -1,8 +1,8 @@
-import { funnel } from '../../config/site'
-
 const links = [
-  { href: '#paths', label: 'Paths' },
-  ...funnel.paths.map((p) => ({ href: p.href, label: p.title })),
+  { href: '#projects', label: 'Projects' },
+  { href: '#products', label: 'Products' },
+  { href: '#hire', label: 'Hire' },
+  { href: '#community', label: 'Community' },
 ]
 
 export function AnchorNav() {

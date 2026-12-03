@@ -1,7 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BrandLockup } from '../brand/BrandLockup'
-import { social } from '../../config/site'
 import { AnchorNav } from './AnchorNav'
 
 type SiteShellProps = {
@@ -36,14 +35,6 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
             <BrandLockup size="header" />
           </Link>
           <NavAside className="hidden items-center gap-6 sm:flex">
-            <a
-              href={social.instagramUrl}
-              className="font-mono text-xs uppercase tracking-widest text-muted hover:text-ink"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {social.instagramHandle}
-            </a>
             <Link
               to="/hire"
               className="pixel-border inline-flex min-h-11 min-w-11 items-center justify-center bg-ink px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper"

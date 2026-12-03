@@ -1,11 +1,3 @@
-export type FunnelPath = {
-  id: 'projects' | 'products' | 'hire' | 'community'
-  title: string
-  plainEnglish: string
-  href: string
-  ctaLabel: string
-}
-
 export type ProjectCard = {
   id: string
   title: string
@@ -46,48 +38,13 @@ export const site = {
   ogImage: '/og-card.svg',
   metaWhat: 'AI automation explained in human terms',
   metaWho: 'Builders, founders, curious normies',
-  metaDate: 'Updated Dec 2026',
 } as const
 
 export const social = {
-  // TODO: set before launch
-  instagramUrl: 'https://instagram.com/yourbotanisthandle',
-  instagramHandle: '@yourbotanisthandle',
+  instagramUrl: 'https://www.instagram.com/thebotnist/',
+  instagramHandle: '@thebotnist',
   email: 'hello@botnist.com',
 } as const
-
-export const funnel: { paths: FunnelPath[] } = {
-  paths: [
-    {
-      id: 'projects',
-      title: 'Projects',
-      plainEnglish: 'Things I ship in public: demos, experiments, and client builds.',
-      href: '#projects',
-      ctaLabel: 'See builds',
-    },
-    {
-      id: 'products',
-      title: 'Products',
-      plainEnglish: 'Templates, kits, and small tools you can grab or trial.',
-      href: '#products',
-      ctaLabel: 'Browse tools',
-    },
-    {
-      id: 'hire',
-      title: 'Hire',
-      plainEnglish: 'Need an agent-native product or automation? Book a straight talk.',
-      href: '#hire',
-      ctaLabel: 'Work with me',
-    },
-    {
-      id: 'community',
-      title: 'Community',
-      plainEnglish: 'A low-noise room for gentech notes, drops, and office hours.',
-      href: '#community',
-      ctaLabel: 'Join the room',
-    },
-  ],
-}
 
 export const projects: ProjectCard[] = [
   {
@@ -179,7 +136,7 @@ export const seo = {
   home: {
     title: 'BOTNIST | Gentech made legible',
     description:
-      'Botnist.com is the Instagram funnel for gentech: projects, products, hire, and community links in one scroll page with plain-language AI automation.',
+      'Botnist.com is a gentech scroll page: projects, products, hire, and community links with plain-language AI automation and dotform branding.',
     path: '/',
   },
   privacy: {

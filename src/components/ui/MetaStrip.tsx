@@ -4,11 +4,10 @@ export function MetaStrip() {
   const rows = [
     { label: 'What', value: site.metaWhat },
     { label: 'Who', value: site.metaWho },
-    { label: 'Date', value: site.metaDate },
   ]
 
   return (
-    <dl className="grid gap-6 border-y border-line py-6 sm:grid-cols-3">
+    <dl className="grid gap-6 border-y border-line py-6 sm:grid-cols-2">
       {rows.map((row) => (
         <div key={row.label}>
           <dt className="font-mono text-[10px] tracking-[0.2em] uppercase text-muted">

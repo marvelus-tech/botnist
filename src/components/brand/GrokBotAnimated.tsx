@@ -1,5 +1,5 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState } from 'react'
 
 type GrokBotAnimatedProps = {
   className?: string
@@ -194,6 +194,7 @@ export function GrokBotAnimated({
   const shouldAnimate = animate && !reduced
   const { left, right, setLeft, setRight } = useBotExpression(shouldAnimate)
   const [hovering, setHovering] = useState(false)
+  const gradientId = useId()
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -220,10 +221,17 @@ export function GrokBotAnimated({
       width={size}
       height={size}
       viewBox={`0 0 ${VIEW} ${VIEW}`}
-      className="relative z-[1]"
+      className="relative"
       aria-hidden
     >
-      <circle cx="50" cy="50" r="46" fill="var(--color-ink)" />
+      <defs>
+        <radialGradient id={gradientId} cx="32%" cy="48%" r="72%">
+          <stop offset="0%" stopColor="var(--color-ink)" />
+          <stop offset="72%" stopColor="var(--color-ink)" />
+          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.72" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="46" fill={`url(#${gradientId})`} />
       <EyeGroup pose={left} base={LEFT_EYE} reduced={reduced || !shouldAnimate} />
       <EyeGroup pose={right} base={RIGHT_EYE} reduced={reduced || !shouldAnimate} />
     </svg>
