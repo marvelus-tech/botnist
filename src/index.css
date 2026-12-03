@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@theme {
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --color-ink: var(--color-ink);
+  --color-paper: var(--color-paper);
+  --color-muted: var(--color-muted);
+  --color-line: var(--color-line);
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-paper font-body text-ink antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+}
+
+@layer utilities {
+  .blueprint-grid {
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(var(--grid-dot) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .halftone-mask {
+    mask-image: radial-gradient(circle at center, black 28%, transparent 72%);
+    mask-size: 6px 6px;
+    mask-repeat: repeat;
+  }
+
+  .hero-brand-panel {
+    background-color: var(--color-paper);
+  }
+
+  .pixel-border {
+    box-shadow:
+      0 0 0 1px var(--color-ink),
+      4px 4px 0 0 var(--color-ink);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

@@ -1,0 +1,30 @@
+import { community } from '../../config/site'
+
+export function CommunitySection() {
+  return (
+    <section
+      id="community"
+      className="scroll-mt-28 py-16"
+      aria-labelledby="community-heading"
+    >
+      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Room</p>
+      <h2 id="community-heading" className="font-display mt-2 text-4xl">
+        {community.headline}
+      </h2>
+      <p className="mt-4 max-w-xl text-muted">{community.body}</p>
+      <ul className="mt-8 list-disc space-y-2 pl-5 text-sm text-muted">
+        {community.perks.map((perk) => (
+          <li key={perk}>{perk}</li>
+        ))}
+      </ul>
+      <a
+        href={community.joinCta.href}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-10 inline-flex min-h-11 items-center border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest"
+      >
+        {community.joinCta.label}
+      </a>
+    </section>
+  )
+}
