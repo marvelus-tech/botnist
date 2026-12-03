@@ -31,7 +31,7 @@ export const site = {
   name: 'BOTNIST',
   wordmark: 'BOTNIST',
   description:
-    'Plain-language guides to AI automation, open projects, and a clear path to hire O for product work.',
+    'Plain-language guides to AI automation, open projects, and a clear path to work with Botanist on agent-native product work.',
   // TODO: set before launch
   canonicalUrl: 'https://botnist.com',
   ogImage: '/og-card.svg',
@@ -69,27 +69,20 @@ export const projects: ProjectCard[] = [
 // TODO: set before launch
 export const products: ProductRow[] = [
   {
-    id: 'starter-kit',
-    name: 'Agent landing kit',
-    summary: 'Vite + MCP-ready landing you can fork in an afternoon.',
-    priceLabel: 'Free tier',
-    href: 'https://example.com/kit',
-    ctaLabel: 'Get the kit',
-  },
-  {
-    id: 'audit',
-    name: 'Gentech readability audit',
-    summary: 'I rewrite one hero and one CTA so your AI story lands for humans.',
-    priceLabel: 'Fixed fee',
-    href: 'https://example.com/audit',
-    ctaLabel: 'Book audit',
+    id: 'staff-assessment',
+    name: 'Staff AI & automation assessment',
+    summary:
+      'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Melbourne-based, for teams from 1 to 150 staff.',
+    priceLabel: 'From A$1,500 by headcount (AUD ex GST)',
+    href: 'https://marvelus-tech.github.io/staff-assessment-deck/',
+    ctaLabel: 'View the deck',
   },
 ]
 
 export const hire = {
-  headline: 'Hire O for agent-native product work',
+  headline: 'Work with Botanist on agent-native product',
   subline:
-    'Strategy, prototypes, and production frontends where AI is the feature, not the footnote.',
+    'Strategy, prototypes, and production frontends where AI is the feature, not the footnote. We build with your team, not around it.',
   bullets: [
     {
       lead: 'Clarity first',

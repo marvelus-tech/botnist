@@ -6,7 +6,7 @@
 
 ## Ethos
 
-AI automation and builds explained in plain language, with a clear path to hire O.
+AI automation and builds explained in plain language, with a clear path to work with Botanist.
 
 ## Brand
 
