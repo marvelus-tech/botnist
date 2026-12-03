@@ -103,9 +103,11 @@ export const hire = {
   },
 }
 
-/** TODO: set before launch (Formspree, Basin, or static POST endpoint) */
+/** Formspree endpoint for hire + future on-site captures (same form, distinguish via `formType`). */
+export const formspreeEndpoint = 'https://formspree.io/f/xkjbwwqq' as const
+
 export const hireForm = {
-  actionUrl: '',
+  actionUrl: formspreeEndpoint,
   method: 'POST' as const,
 }
 

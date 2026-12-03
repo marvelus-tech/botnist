@@ -34,6 +34,8 @@ export function HireInquiryForm() {
       method={hireForm.method}
       onSubmit={onSubmit}
     >
+      <input type="hidden" name="formType" value="hire" />
+      <input type="hidden" name="_subject" value="BOTNIST hire inquiry" />
       <div>
         <label className={labelClass} htmlFor="hire-name">
           Name <span className="text-ink">*</span>
@@ -118,15 +120,9 @@ export function HireInquiryForm() {
         >
           Send inquiry
         </button>
-        {!actionReady && (
-          <p className="mt-3 text-sm text-muted">
-            Set <code className="font-mono text-xs">hireForm.actionUrl</code> in site.ts (Formspree, Basin, or your
-            POST endpoint) before go-live. Submit stays off until then.
-          </p>
-        )}
         {submitted && actionReady && (
           <p className="mt-3 text-sm text-muted" role="status">
-            Thanks. If the redirect does not load, check your form provider dashboard for the message.
+            Sending… you may be redirected to Formspree’s confirmation page.
           </p>
         )}
       </div>

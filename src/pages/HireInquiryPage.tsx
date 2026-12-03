@@ -15,8 +15,8 @@ export function HireInquiryPage() {
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>
         <p className="mt-4 leading-relaxed text-muted">{hire.subline}</p>
         <p className="mt-4 text-sm text-muted">
-          Share a few details. No calendar link on this page: the form posts to the endpoint you configure in{' '}
-          <code className="font-mono text-xs">site.ts</code>.
+          Share a few details. No calendar link on this page: submit sends your message through our secure form
+          handler.
         </p>
         <HireInquiryForm />
         <Link
