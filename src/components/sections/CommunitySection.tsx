@@ -17,14 +17,14 @@ export function CommunitySection() {
           <li key={perk}>{perk}</li>
         ))}
       </ul>
-      <a
-        href={community.joinCta.href}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-10 inline-flex min-h-11 items-center border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest"
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        className="mt-10 inline-flex min-h-11 cursor-not-allowed items-center border border-line px-6 py-3 font-mono text-xs uppercase tracking-widest opacity-60"
       >
         {community.joinCta.label}
-      </a>
+      </button>
     </section>
   )
 }

@@ -114,10 +114,8 @@ export const hireForm = {
 export const community = {
   headline: 'Stay in the loop without another noisy feed',
   body: 'Short project notes, drops, and occasional live build sessions.',
-  // TODO: set before launch
   joinCta: {
-    label: 'Join community',
-    href: 'https://example.com/community',
+    label: 'Coming soon',
   },
   perks: [
     'Early looks at experiments',
