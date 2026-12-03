@@ -9,9 +9,7 @@
   --font-body: 'Newsreader', Georgia, serif;
   --space-page: clamp(1.25rem, 4vw, 3.5rem);
   --max-content: 72rem;
-  --brand-lockup-rail-hero: 6.65rem;
-  --brand-lockup-rail-footer: 3.25rem;
-  --brand-lockup-overlap-hero: 0;
-  --brand-lockup-overlap-header: 0;
-  --brand-lockup-overlap-footer: 0;
+  --brand-lockup-overlap-hero: clamp(-2.35rem, -7.25vw, -3.75rem);
+  --brand-lockup-overlap-header: -1rem;
+  --brand-lockup-overlap-footer: -1.2rem;
 }

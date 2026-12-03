@@ -10,49 +10,55 @@ const scale: Record<
     orb: number
     bot: number
     text: string
-    railWidth: string
-    railHeight: number
-    /** Slight pull toward halftone fade only (never over bot disc). */
-    wordmarkPull: string
+    /** Space before wordmark glyphs so the cluster can sit left without a wide rail. */
+    bleedLeft: string
+    overlap: string
+    botLeft: string
+    orbLeft: string
+    botLift: string
     animateBot: boolean
     halftoneBias: 'center' | 'wordmark'
-    showBot: boolean
-    headerHalftone?: number
+    outerPad: string
   }
 > = {
   hero: {
     orb: 148,
-    bot: 76,
+    bot: 78,
     text: 'text-[clamp(2.75rem,8vw,4.5rem)]',
-    railWidth: 'var(--brand-lockup-rail-hero)',
-    railHeight: 148,
-    wordmarkPull: '-0.35rem',
+    bleedLeft: '1.05rem',
+    overlap: 'var(--brand-lockup-overlap-hero)',
+    botLeft: '-0.45rem',
+    orbLeft: '0.35rem',
+    botLift: '-46%',
     animateBot: true,
     halftoneBias: 'wordmark',
-    showBot: true,
+    outerPad: 'p-4 sm:p-5',
   },
   header: {
-    orb: 0,
-    bot: 0,
+    orb: 48,
+    bot: 30,
     text: 'text-[1.35rem]',
-    railWidth: '0',
-    railHeight: 0,
-    wordmarkPull: '0',
+    bleedLeft: '0.85rem',
+    overlap: 'var(--brand-lockup-overlap-header)',
+    botLeft: '-0.2rem',
+    orbLeft: '0.1rem',
+    botLift: '-48%',
     animateBot: false,
     halftoneBias: 'wordmark',
-    showBot: false,
-    headerHalftone: 28,
+    outerPad: 'py-0.5',
   },
   footer: {
     orb: 66,
-    bot: 42,
+    bot: 40,
     text: 'text-2xl',
-    railWidth: 'var(--brand-lockup-rail-footer)',
-    railHeight: 66,
-    wordmarkPull: '0',
+    bleedLeft: '1.15rem',
+    overlap: 'var(--brand-lockup-overlap-footer)',
+    botLeft: '-0.3rem',
+    orbLeft: '0.2rem',
+    botLift: '-48%',
     animateBot: false,
-    halftoneBias: 'center',
-    showBot: true,
+    halftoneBias: 'wordmark',
+    outerPad: 'py-1',
   },
 }
 
@@ -71,66 +77,48 @@ export function BrandLockup({
   const s = scale[size]
   const wordmark = site.wordmark ?? site.name
 
-  if (size === 'header') {
-    return (
-      <span
-        className={`brand-lockup inline-flex items-center gap-2.5 ${className}`}
-        aria-label={wordmark}
-        role="img"
-      >
-        {s.headerHalftone ? (
-          <span
-            className="relative isolate inline-flex h-7 w-7 shrink-0 overflow-hidden"
-            aria-hidden
-          >
-            <HalftoneOrb
-              className="pointer-events-none absolute right-0 top-1/2 opacity-75"
-              style={{ transform: 'translate(18%, -50%)' }}
-              diameter={s.headerHalftone}
-              fadeBias="wordmark"
-            />
-          </span>
-        ) : null}
-        <span className={`font-display italic leading-none tracking-tight ${s.text}`}>
-          {wordmark}
-        </span>
-      </span>
-    )
-  }
-
   return (
     <span
-      className={`brand-lockup inline-flex max-w-full items-center isolation isolate py-2 ${className}`}
+      className={`brand-lockup relative inline-flex max-w-full items-end overflow-visible ${s.outerPad} ${className}`}
       aria-label={asHeadingText ? undefined : wordmark}
       role={asHeadingText ? undefined : 'img'}
     >
-      <span
-        className="relative shrink-0 overflow-hidden"
-        style={{ width: s.railWidth, height: s.railHeight }}
-        aria-hidden
-      >
-        {s.showBot ? (
-          <span className="pointer-events-none absolute left-0 top-1/2 z-[2] -translate-y-1/2">
-            <GrokBotAnimated
-              size={s.bot}
-              animate={s.animateBot}
-              interactive={size === 'hero' && s.animateBot}
-            />
-          </span>
-        ) : null}
+      <span className="relative inline-block overflow-visible leading-none">
+        <span
+          className="pointer-events-none absolute z-0"
+          style={{
+            left: s.botLeft,
+            top: '50%',
+            transform: `translateY(${s.botLift})`,
+          }}
+          aria-hidden
+        >
+          <GrokBotAnimated
+            size={s.bot}
+            animate={s.animateBot}
+            interactive={size === 'hero' && s.animateBot}
+          />
+        </span>
         <HalftoneOrb
           className="pointer-events-none absolute top-1/2 z-[1] opacity-90"
-          style={{ right: 0, transform: 'translate(22%, -50%)' }}
+          style={{
+            left: s.orbLeft,
+            transform: 'translate(-18%, -50%)',
+          }}
           diameter={s.orb}
           fadeBias={s.halftoneBias}
         />
-      </span>
-      <span
-        className={`font-display relative z-[2] inline-block italic leading-none tracking-tight ${s.text}`}
-        style={{ marginLeft: s.wordmarkPull }}
-        aria-hidden={!asHeadingText}
-      >
-        {wordmark}
+        <span
+          className={`font-display relative z-[2] inline-block italic leading-none tracking-tight ${s.text}`}
+          style={{
+            paddingLeft: s.bleedLeft,
+            marginLeft: s.overlap,
+            transform: 'translateY(0.08em)',
+          }}
+          aria-hidden={!asHeadingText}
+        >
+          {wordmark}
+        </span>
       </span>
     </span>
   )

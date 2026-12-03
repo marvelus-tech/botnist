@@ -30,7 +30,7 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
         >
           <Link
             to="/"
-            className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            className="inline-flex shrink-0 overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
             <BrandLockup size="header" />
           </Link>
