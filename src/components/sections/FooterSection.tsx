@@ -4,7 +4,7 @@ import { site, social } from '../../config/site'
 
 export function FooterSection() {
   return (
-    <footer className="border-t border-line py-8 md:py-10">
+    <footer className="border-t border-line py-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <BrandLockup size="footer" />

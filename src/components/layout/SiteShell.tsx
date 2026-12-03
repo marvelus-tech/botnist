@@ -25,7 +25,7 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
     <div className="min-h-screen bg-paper">
       <header className="sticky top-0 z-20 overflow-visible bg-paper/90 backdrop-blur-sm">
         <div
-          className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-3 max-sm:py-2.5"
+          className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-4"
           style={{ maxWidth: 'var(--max-content)' }}
         >
           <Link
@@ -46,7 +46,7 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
       </header>
 
       <div
-        className="mx-auto grid max-w-[var(--max-content)] gap-10 px-[var(--space-page)] py-6 md:py-10 lg:grid-cols-[9rem_1fr]"
+        className="mx-auto grid max-w-[var(--max-content)] gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]"
         style={{ maxWidth: 'var(--max-content)' }}
       >
         {showSideNav ? (

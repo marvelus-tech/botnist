@@ -2,12 +2,12 @@ import { products } from '../../config/site'
 
 export function ProductsSection() {
   return (
-    <section id="products" className="scroll-mt-28 py-12 md:py-20" aria-labelledby="products-heading">
+    <section id="products" className="scroll-mt-28 py-16 md:py-20" aria-labelledby="products-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Shelf</p>
-      <h2 id="products-heading" className="font-display mt-1.5 text-3xl md:mt-2 md:text-4xl">
+      <h2 id="products-heading" className="font-display mt-2 text-4xl">
         Products
       </h2>
-      <ul className="mt-6 space-y-10 md:mt-10">
+      <ul className="mt-10 space-y-10">
         {products.map((product) => (
           <li key={product.id} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>

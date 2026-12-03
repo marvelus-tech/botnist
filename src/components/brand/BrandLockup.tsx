@@ -7,7 +7,6 @@ const scale: Record<
   BrandLockupSize,
   {
     bot: number
-    botSm?: number
     text: string
     gap: string
     animateBot: boolean
@@ -19,15 +18,14 @@ const scale: Record<
     text: 'text-[clamp(2.75rem,8vw,4.5rem)]',
     gap: 'gap-2',
     animateBot: true,
-    outerPad: 'p-0 sm:p-5',
+    outerPad: 'p-4 sm:p-5',
   },
   header: {
     bot: 30,
-    botSm: 26,
-    text: 'text-[1.1rem] sm:text-[1.35rem]',
+    text: 'text-[1.35rem]',
     gap: 'gap-1',
     animateBot: false,
-    outerPad: 'py-0 sm:py-0.5',
+    outerPad: 'py-0.5',
   },
   footer: {
     bot: 42,
@@ -59,28 +57,11 @@ export function BrandLockup({
       aria-label={asHeadingText ? undefined : wordmark}
       role={asHeadingText ? undefined : 'img'}
     >
-      {size === 'header' && s.botSm != null ? (
-        <>
-          <GrokBotAnimated
-            className="sm:hidden"
-            size={s.botSm}
-            animate={s.animateBot}
-            interactive={false}
-          />
-          <GrokBotAnimated
-            className="hidden sm:block"
-            size={s.bot}
-            animate={s.animateBot}
-            interactive={false}
-          />
-        </>
-      ) : (
-        <GrokBotAnimated
-          size={s.bot}
-          animate={s.animateBot}
-          interactive={size === 'hero' && s.animateBot}
-        />
-      )}
+      <GrokBotAnimated
+        size={s.bot}
+        animate={s.animateBot}
+        interactive={size === 'hero' && s.animateBot}
+      />
       <span
         className={`font-display italic leading-none tracking-tight ${s.text}`}
         aria-hidden={!asHeadingText}

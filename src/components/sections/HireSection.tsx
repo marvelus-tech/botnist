@@ -5,16 +5,13 @@ export function HireSection() {
   const secondary = services.secondaryCta
 
   return (
-    <section id="hire" className="scroll-mt-28 py-12 md:py-20" aria-labelledby="hire-heading">
+    <section id="hire" className="scroll-mt-28 py-16 md:py-20" aria-labelledby="hire-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Services</p>
-      <h2
-        id="hire-heading"
-        className="font-display mt-1.5 max-w-2xl text-3xl text-balance md:mt-2 md:text-4xl"
-      >
+      <h2 id="hire-heading" className="font-display mt-2 max-w-2xl text-4xl text-balance">
         {services.headline}
       </h2>
       <p className="mt-4 max-w-xl text-muted">{services.subline}</p>
-      <ul className="mt-6 space-y-6 md:mt-10">
+      <ul className="mt-10 space-y-6">
         {services.offerings.map((offering) => (
           <li key={offering.id} className="border-l-2 border-ink pl-5">
             <h3 className="font-body text-lg font-semibold">{offering.title}</h3>
@@ -32,7 +29,7 @@ export function HireSection() {
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex flex-wrap gap-4 md:mt-10">
+      <div className="mt-10 flex flex-wrap gap-4">
         <Link
           to={services.primaryCta.href}
           className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"

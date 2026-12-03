@@ -3,12 +3,12 @@ import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="scroll-mt-28 py-12 md:py-20" aria-labelledby="projects-heading">
+    <section id="projects" className="scroll-mt-28 py-16 md:py-20" aria-labelledby="projects-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Builds</p>
-      <h2 id="projects-heading" className="font-display mt-1.5 text-3xl md:mt-2 md:text-4xl">
+      <h2 id="projects-heading" className="font-display mt-2 text-4xl">
         Projects
       </h2>
-      <StaggerReveal className="mt-6 grid gap-6 md:mt-10 md:grid-cols-2" role="list">
+      <StaggerReveal className="mt-10 grid gap-6 md:grid-cols-2" role="list">
         {projects.map((project) => (
           <StaggerItem key={project.id} role="listitem">
               <article
