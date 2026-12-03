@@ -49,7 +49,7 @@ export const site = {
   // TODO: set before launch
   canonicalUrl: 'https://botnist.com',
   ogImage: '/og-card.svg',
-  metaWhat: 'AI automation explained in human terms',
+  metaWhat: 'Everyday AI that works',
   metaWho: 'Builders, founders, curious normies',
 } as const
 
