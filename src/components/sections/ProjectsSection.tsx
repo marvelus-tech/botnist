@@ -1,4 +1,5 @@
 import { projects } from '../../config/site'
+import { ExternalLinkIcon } from '../icons/ExternalLinkIcon'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function ProjectsSection() {
@@ -29,10 +30,12 @@ export function ProjectsSection() {
                 <a
                   href={project.href}
                   target="_blank"
-                  rel="noreferrer"
-                  className="mt-6 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.title} project (opens in new tab)`}
+                  className="mt-6 inline-flex min-h-11 items-center gap-1.5 font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
                 >
                   Open project
+                  <ExternalLinkIcon className="shrink-0 opacity-85" />
                 </a>
               </article>
           </StaggerItem>
