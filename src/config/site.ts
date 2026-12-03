@@ -94,8 +94,6 @@ export const products: ProductRow[] = [
   },
 ]
 
-const staffAssessmentDeckUrl = 'https://marvelus-tech.github.io/staff-assessment-deck/'
-
 export const services = {
   headline: 'Assessment, build, and delivery for teams that run on paperwork',
   subline:
@@ -107,9 +105,8 @@ export const services = {
       summary:
         'We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork.',
       cta: {
-        label: 'View the deck',
-        href: staffAssessmentDeckUrl,
-        external: true,
+        label: 'Book assessment',
+        href: '/hire?interest=staff-assessment',
       },
     },
     {
@@ -117,12 +114,20 @@ export const services = {
       title: 'Agent-native product development',
       summary:
         'Strategy, prototypes, and production UI where AI is the feature. We design and build with your team so the product ships, not just the demo.',
+      cta: {
+        label: 'Get in touch',
+        href: '/hire?interest=agent-native-product',
+      },
     },
     {
       id: 'implementation',
       title: 'From report to shipped',
       summary:
         'Take the top priorities from your assessment into working automations, integrations, or internal tools. For teams that need the deck to become delivery, not another slide.',
+      cta: {
+        label: 'Get in touch',
+        href: '/hire?interest=implementation',
+      },
     },
   ] satisfies ServiceOffering[],
   primaryCta: {
@@ -130,9 +135,8 @@ export const services = {
     href: '/hire',
   },
   secondaryCta: {
-    label: 'View assessment deck',
-    href: staffAssessmentDeckUrl,
-    external: true,
+    label: 'Book assessment',
+    href: '/hire?interest=staff-assessment',
   },
 } satisfies {
   headline: string

@@ -17,14 +17,23 @@ export function HireSection() {
             <h3 className="font-body text-lg font-semibold">{offering.title}</h3>
             <p className="mt-1 max-w-xl text-muted">{offering.summary}</p>
             {offering.cta ? (
-              <a
-                href={offering.cta.href}
-                target={offering.cta.external ? '_blank' : undefined}
-                rel={offering.cta.external ? 'noreferrer' : undefined}
-                className="mt-3 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest underline decoration-1 underline-offset-4"
-              >
-                {offering.cta.label}
-              </a>
+              offering.cta.href.startsWith('http') ? (
+                <a
+                  href={offering.cta.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest underline decoration-1 underline-offset-4"
+                >
+                  {offering.cta.label}
+                </a>
+              ) : (
+                <Link
+                  to={offering.cta.href}
+                  className="mt-3 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest underline decoration-1 underline-offset-4"
+                >
+                  {offering.cta.label}
+                </Link>
+              )
             ) : null}
           </li>
         ))}
@@ -37,14 +46,23 @@ export function HireSection() {
           {services.primaryCta.label}
         </Link>
         {secondary ? (
-          <a
-            href={secondary.href}
-            target={secondary.external ? '_blank' : undefined}
-            rel={secondary.external ? 'noreferrer' : undefined}
-            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest"
-          >
-            {secondary.label}
-          </a>
+          secondary.href.startsWith('http') ? (
+            <a
+              href={secondary.href}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest"
+            >
+              {secondary.label}
+            </a>
+          ) : (
+            <Link
+              to={secondary.href}
+              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest"
+            >
+              {secondary.label}
+            </Link>
+          )
         ) : null}
       </div>
     </section>
