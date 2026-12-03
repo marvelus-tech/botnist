@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { hire } from '../../config/site'
 
 export function HireSection() {
@@ -21,14 +22,12 @@ export function HireSection() {
           </li>
         ))}
       </ul>
-      <a
-        href={hire.primaryCta.href}
-        target="_blank"
-        rel="noreferrer"
+      <Link
+        to={hire.primaryCta.href}
         className="pixel-border mt-10 inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
       >
         {hire.primaryCta.label}
-      </a>
+      </Link>
     </section>
   )
 }

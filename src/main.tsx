@@ -8,10 +8,12 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { HomePage } from './pages/HomePage'
+import { HireInquiryPage } from './pages/HireInquiryPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 
 const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+  { path: '/hire', element: <HireInquiryPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
 ])
 

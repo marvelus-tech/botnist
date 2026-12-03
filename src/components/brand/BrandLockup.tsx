@@ -65,7 +65,11 @@ export function BrandLockup({
           diameter={s.orb}
         />
         <span className="absolute left-[18%] top-1/2 -translate-y-1/2">
-          <GrokBotAnimated size={s.bot} animate={s.animateBot} />
+          <GrokBotAnimated
+            size={s.bot}
+            animate={s.animateBot}
+            interactive={size === 'hero' && s.animateBot}
+          />
         </span>
       </span>
       <span

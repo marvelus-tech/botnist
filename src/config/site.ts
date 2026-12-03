@@ -89,16 +89,7 @@ export const funnel: { paths: FunnelPath[] } = {
   ],
 }
 
-// TODO: set before launch - swap hrefs and copy
 export const projects: ProjectCard[] = [
-  {
-    id: 'sorted',
-    title: 'SORTED',
-    plainEnglish: 'Pet food inventory and reorder nudges, explained like a calm concierge.',
-    tags: ['agents', 'webmcp', 'demo'],
-    href: 'https://marvelus-tech.github.io/sorted-landing/',
-    featured: true,
-  },
   {
     id: 'enpassant',
     title: 'En Passant',
@@ -109,27 +100,13 @@ export const projects: ProjectCard[] = [
     featured: true,
   },
   {
-    id: 'botnist',
-    title: 'BOTNIST',
+    id: 'theagenc',
+    title: 'The Agenc',
     plainEnglish:
-      'This funnel site: Instagram to projects, hire, and community, with dotform branding and config you edit in one file.',
-    tags: ['funnel', 'vercel', 'react'],
-    href: 'https://github.com/marvelus-tech/botnist',
+      'Agency site and brand system for a Slovenian creative studio, shipped as a fast, editorial marketing front door.',
+    tags: ['agency', 'web', 'branding'],
+    href: 'https://theagenc.si/',
     featured: true,
-  },
-  {
-    id: 'lazyweb',
-    title: 'Lazyweb passes',
-    plainEnglish: 'Design lint passes that kill generic SaaS chrome before you ship.',
-    tags: ['design', 'tooling'],
-    href: 'https://example.com/lazyweb',
-  },
-  {
-    id: 'signal',
-    title: 'Signal desk',
-    plainEnglish: 'A tiny board that turns model chatter into one weekly founder brief.',
-    tags: ['automation', 'newsletter'],
-    href: 'https://example.com/signal',
   },
 ]
 
@@ -172,10 +149,15 @@ export const hire = {
     },
   ] satisfies HireBullet[],
   primaryCta: {
-  // TODO: set before launch
-    label: 'Book a call',
-    href: 'https://calendly.com/your-link',
+    label: 'Start a project',
+    href: '/hire',
   },
+}
+
+/** TODO: set before launch (Formspree, Basin, or static POST endpoint) */
+export const hireForm = {
+  actionUrl: '',
+  method: 'POST' as const,
 }
 
 export const community = {
@@ -205,5 +187,11 @@ export const seo = {
     description:
       'Privacy policy placeholder for Botnist.com. Describes analytics, email, and data handling once final tooling is selected before the public launch.',
     path: '/privacy',
+  },
+  hire: {
+    title: 'Hire | BOTNIST',
+    description:
+      'Start a BOTNIST project with a plain-language hire form: your goals, stack notes, budget range, and timeline. For agent-native product work without Calendly.',
+    path: '/hire',
   },
 } satisfies Record<string, RouteSeo>

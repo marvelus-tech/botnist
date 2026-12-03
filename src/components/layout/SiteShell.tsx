@@ -23,7 +23,7 @@ function NavAside({
 
 export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
   return (
-    <div className="blueprint-grid min-h-screen">
+    <div className="min-h-screen bg-paper">
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur-sm">
         <div
           className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 px-[var(--space-page)] py-4"
@@ -44,12 +44,12 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
             >
               {social.instagramHandle}
             </a>
-            <a
-              href="/#hire"
+            <Link
+              to="/hire"
               className="pixel-border inline-flex min-h-11 min-w-11 items-center justify-center bg-ink px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper"
             >
               Hire
-            </a>
+            </Link>
           </NavAside>
         </div>
       </header>
