@@ -3,7 +3,7 @@ import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function ProjectsSection() {
   return (
-    <section id="projects" className="scroll-mt-28 border-t border-line py-16" aria-labelledby="projects-heading">
+    <section id="projects" className="scroll-mt-28 py-20" aria-labelledby="projects-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Builds</p>
       <h2 id="projects-heading" className="font-display mt-2 text-4xl">
         Projects

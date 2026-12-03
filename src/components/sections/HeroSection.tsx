@@ -1,11 +1,10 @@
 import { site } from '../../config/site'
 import { BrandLockup } from '../brand/BrandLockup'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
-import { MetaStrip } from '../ui/MetaStrip'
 
 export function HeroSection() {
   return (
-    <section className="hero-brand-panel pb-16 pt-2" aria-labelledby="hero-heading">
+    <section className="hero-brand-panel pb-20 pt-2" aria-labelledby="hero-heading">
       <StaggerReveal className="flex flex-col gap-10">
         <StaggerItem className="flex flex-col">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
@@ -19,7 +18,6 @@ export function HeroSection() {
           </p>
         </StaggerItem>
       </StaggerReveal>
-      <MetaStrip />
     </section>
   )
 }

@@ -4,7 +4,7 @@ export function CommunitySection() {
   return (
     <section
       id="community"
-      className="scroll-mt-28 py-16"
+      className="scroll-mt-28 py-20"
       aria-labelledby="community-heading"
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Room</p>

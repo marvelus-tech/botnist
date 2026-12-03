@@ -1,17 +1,15 @@
 import { products } from '../../config/site'
-import { HalftoneDivider } from '../ui/HalftoneDivider'
 
 export function ProductsSection() {
   return (
-    <section id="products" className="scroll-mt-28 py-16" aria-labelledby="products-heading">
-      <HalftoneDivider className="mb-10" />
+    <section id="products" className="scroll-mt-28 py-20" aria-labelledby="products-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Shelf</p>
       <h2 id="products-heading" className="font-display mt-2 text-4xl">
         Products
       </h2>
-      <ul className="mt-10 divide-y divide-line border-y border-line">
+      <ul className="mt-10 space-y-10">
         {products.map((product) => (
-          <li key={product.id} className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+          <li key={product.id} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="font-display text-2xl">{product.name}</h3>
               <p className="mt-2 max-w-xl text-sm text-muted">{product.summary}</p>

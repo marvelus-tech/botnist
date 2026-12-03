@@ -23,7 +23,7 @@ function NavAside({
 export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 bg-paper/90 backdrop-blur-sm">
         <div
           className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 px-[var(--space-page)] py-4"
           style={{ maxWidth: 'var(--max-content)' }}

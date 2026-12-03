@@ -5,7 +5,7 @@ export function HireSection() {
   return (
     <section
       id="hire"
-      className="scroll-mt-28 border-t border-line py-16"
+      className="scroll-mt-28 py-20"
       aria-labelledby="hire-heading"
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Services</p>
