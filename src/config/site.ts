@@ -73,7 +73,7 @@ export const products: ProductRow[] = [
     name: 'Staff AI & automation assessment',
     summary:
       'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Melbourne-based, for teams from 1 to 150 staff.',
-    priceLabel: 'From A$1,500 by headcount (AUD ex GST)',
+    priceLabel: 'From A$1,500 by headcount',
     href: 'https://marvelus-tech.github.io/staff-assessment-deck/',
     ctaLabel: 'View the deck',
   },

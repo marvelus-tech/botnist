@@ -4,8 +4,8 @@ import { site, social } from '../../config/site'
 
 export function FooterSection() {
   return (
-    <footer className="border-t border-line py-12">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <footer className="border-t border-line py-10">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <BrandLockup size="footer" />
         </div>
@@ -16,9 +16,9 @@ export function FooterSection() {
             </a>
           </li>
           <li>
-            <a href={`mailto:${social.email}`} className="hover:underline">
-              Email
-            </a>
+            <Link to="/hire" className="hover:underline">
+              Contact
+            </Link>
           </li>
           <li>
             <Link to="/privacy" className="hover:underline">
@@ -27,8 +27,8 @@ export function FooterSection() {
           </li>
         </ul>
       </div>
-      <p className="mt-10 font-mono text-[10px] text-muted">
-        © {new Date().getFullYear()} {site.name}. Config lives in src/config/site.ts.
+      <p className="mt-4 font-mono text-[10px] text-muted">
+        © {new Date().getFullYear()} {site.name}.
       </p>
     </footer>
   )
