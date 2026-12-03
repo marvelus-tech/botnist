@@ -194,7 +194,9 @@ export function GrokBotAnimated({
   const shouldAnimate = animate && !reduced
   const { left, right, setLeft, setRight } = useBotExpression(shouldAnimate)
   const [hovering, setHovering] = useState(false)
-  const gradientId = useId()
+  const uid = useId()
+  const shadeGradientId = `${uid}-shade`
+  const highlightGradientId = `${uid}-highlight`
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -225,13 +227,19 @@ export function GrokBotAnimated({
       aria-hidden
     >
       <defs>
-        <radialGradient id={gradientId} cx="32%" cy="48%" r="72%">
+        <radialGradient id={shadeGradientId} cx="34%" cy="30%" r="78%">
           <stop offset="0%" stopColor="var(--color-ink)" />
-          <stop offset="72%" stopColor="var(--color-ink)" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.72" />
+          <stop offset="55%" stopColor="var(--color-ink)" />
+          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.88" />
+        </radialGradient>
+        <radialGradient id={highlightGradientId} cx="68%" cy="72%" r="48%">
+          <stop offset="0%" stopColor="var(--color-paper)" stopOpacity="0.36" />
+          <stop offset="50%" stopColor="var(--color-paper)" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="50" cy="50" r="46" fill={`url(#${gradientId})`} />
+      <circle cx="50" cy="50" r="46" fill={`url(#${shadeGradientId})`} />
+      <circle cx="50" cy="50" r="46" fill={`url(#${highlightGradientId})`} />
       <EyeGroup pose={left} base={LEFT_EYE} reduced={reduced || !shouldAnimate} />
       <EyeGroup pose={right} base={RIGHT_EYE} reduced={reduced || !shouldAnimate} />
     </svg>
