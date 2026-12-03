@@ -14,6 +14,7 @@ export type ProductRow = {
   priceLabel?: string
   href: string
   ctaLabel: string
+  external?: boolean
 }
 
 export type ServiceOfferingCta = {
@@ -88,8 +89,8 @@ export const products: ProductRow[] = [
     summary:
       'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Melbourne-based, for teams from 1 to 150 staff.',
     priceLabel: 'From A$1,500 by headcount',
-    href: 'https://marvelus-tech.github.io/staff-assessment-deck/',
-    ctaLabel: 'View the deck',
+    href: '/hire?interest=staff-assessment',
+    ctaLabel: 'Book assessment',
   },
 ]
 
@@ -150,6 +151,15 @@ export const hire = {
 
 /** Formspree endpoint for hire + future on-site captures (same form, distinguish via `formType`). */
 export const formspreeEndpoint = 'https://formspree.io/f/xkjbwwqq' as const
+
+/** Service options for the hire form; values match `services.offerings` ids where applicable. */
+export const hireServiceInterestOptions = [
+  { value: '', label: 'Select a service (optional)' },
+  ...services.offerings.map((offering) => ({
+    value: offering.id,
+    label: offering.title,
+  })),
+] as const
 
 export const hireForm = {
   actionUrl: formspreeEndpoint,

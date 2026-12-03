@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { products } from '../../config/site'
 
 export function ProductsSection() {
@@ -17,14 +18,23 @@ export function ProductsSection() {
                 <p className="mt-2 font-mono text-[11px] uppercase tracking-widest">{product.priceLabel}</p>
               ) : null}
             </div>
-            <a
-              href={product.href}
-              target="_blank"
-              rel="noreferrer"
-              className="pixel-border inline-flex min-h-11 shrink-0 items-center justify-center bg-ink px-5 py-3 font-mono text-xs uppercase tracking-widest text-paper"
-            >
-              {product.ctaLabel}
-            </a>
+            {product.external ?? product.href.startsWith('http') ? (
+              <a
+                href={product.href}
+                target="_blank"
+                rel="noreferrer"
+                className="pixel-border inline-flex min-h-11 shrink-0 items-center justify-center bg-ink px-5 py-3 font-mono text-xs uppercase tracking-widest text-paper"
+              >
+                {product.ctaLabel}
+              </a>
+            ) : (
+              <Link
+                to={product.href}
+                className="pixel-border inline-flex min-h-11 shrink-0 items-center justify-center bg-ink px-5 py-3 font-mono text-xs uppercase tracking-widest text-paper"
+              >
+                {product.ctaLabel}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

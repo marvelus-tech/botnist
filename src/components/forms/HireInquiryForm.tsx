@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { hireForm } from '../../config/site'
+import { useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { hireForm, hireServiceInterestOptions } from '../../config/site'
 
 const BUDGET_OPTIONS = [
   { value: '', label: 'Select a range' },
@@ -15,9 +16,19 @@ const fieldClass =
 
 const labelClass = 'block font-mono text-[11px] uppercase tracking-[0.2em] text-muted'
 
+const VALID_INTEREST_VALUES = new Set(
+  hireServiceInterestOptions.map((opt) => opt.value).filter((v): v is string => v.length > 0),
+)
+
 export function HireInquiryForm() {
+  const [searchParams] = useSearchParams()
   const [submitted, setSubmitted] = useState(false)
   const actionReady = hireForm.actionUrl.trim().length > 0
+
+  const defaultServiceInterest = useMemo(() => {
+    const interest = searchParams.get('interest')?.trim() ?? ''
+    return VALID_INTEREST_VALUES.has(interest) ? interest : ''
+  }, [searchParams])
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     if (!actionReady) {
@@ -69,6 +80,24 @@ export function HireInquiryForm() {
           Company / role
         </label>
         <input id="hire-company" name="company" type="text" autoComplete="organization" className={fieldClass} />
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="hire-service-interest">
+          Service of interest
+        </label>
+        <select
+          id="hire-service-interest"
+          name="serviceInterest"
+          className={fieldClass}
+          defaultValue={defaultServiceInterest}
+        >
+          {hireServiceInterestOptions.map((opt) => (
+            <option key={opt.value || 'empty'} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
