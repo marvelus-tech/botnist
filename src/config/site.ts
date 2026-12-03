@@ -50,8 +50,8 @@ export const projects: ProjectCard[] = [
     id: 'enpassant',
     title: 'En Passant',
     plainEnglish:
-      'Chess on camera: tricky moves like en passant become obvious on screen without learning notation.',
-    tags: ['chess', 'video', 'gentech'],
+      'Connect chess players for face-to-face games with cameras on, so people anywhere can share a real over-the-board match as if you were in the same room.',
+    tags: ['chess', 'video', 'live'],
     href: 'https://enpassant.cam',
     featured: true,
   },
@@ -59,8 +59,8 @@ export const projects: ProjectCard[] = [
     id: 'theagenc',
     title: 'The Agenc',
     plainEnglish:
-      'Agency site and brand system for a Slovenian creative studio, shipped as a fast, editorial marketing front door.',
-    tags: ['agency', 'web', 'branding'],
+      'A web directory that lists specialists in automation and agentic AI solutions, so you can find the right help without wading through noise.',
+    tags: ['directory', 'automation', 'agents'],
     href: 'https://theagenc.si/',
     featured: true,
   },
@@ -111,7 +111,7 @@ export const hireForm = {
 
 export const community = {
   headline: 'Stay in the loop without another noisy feed',
-  body: 'Short gentech notes, project drops, and occasional live build sessions.',
+  body: 'Short project notes, drops, and occasional live build sessions.',
   // TODO: set before launch
   joinCta: {
     label: 'Join community',

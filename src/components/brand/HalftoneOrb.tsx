@@ -4,10 +4,17 @@ type HalftoneOrbProps = {
   className?: string
   diameter?: number
   style?: CSSProperties
+  /** Fade halftone toward the wordmark side so type sits on clearer paper. */
+  fadeBias?: 'center' | 'wordmark'
 }
 
 /** Halftone sphere (dotform-style backdrop). */
-export function HalftoneOrb({ className = '', diameter = 120, style }: HalftoneOrbProps) {
+export function HalftoneOrb({
+  className = '',
+  diameter = 120,
+  style,
+  fadeBias = 'center',
+}: HalftoneOrbProps) {
   const id = 'halftone-orb-pattern'
   const dots = 28
   const center = diameter / 2
@@ -22,15 +29,17 @@ export function HalftoneOrb({ className = '', diameter = 120, style }: HalftoneO
       if (dist > 1) continue
       const cx = center + nx * radius
       const cy = center + ny * radius
+      const wordmarkFade = fadeBias === 'wordmark' ? Math.max(0, nx) * 0.38 : 0
       // Denser top-left, lighter top-right for a 3D sphere read
       const shade =
         1 -
         dist * 0.48 -
         Math.max(0, -nx) * 0.22 -
         Math.max(0, -ny) * 0.12 +
-        Math.max(0, nx) * 0.14 +
-        Math.max(0, ny) * 0.06
-      const o = Math.max(0.08, Math.min(0.95, shade))
+        Math.max(0, nx) * 0.1 +
+        Math.max(0, ny) * 0.06 -
+        wordmarkFade
+      const o = Math.max(0.06, Math.min(0.95, shade))
       const r = 0.55 + o * 1.1
       circles.push({ cx, cy, r, o })
     }

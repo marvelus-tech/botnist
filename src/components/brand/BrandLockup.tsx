@@ -15,37 +15,41 @@ const scale: Record<
     botLeft: string
     orbLeft: string
     animateBot: boolean
+    halftoneBias: 'center' | 'wordmark'
   }
 > = {
   hero: {
-    orb: 140,
-    bot: 96,
+    orb: 148,
+    bot: 76,
     text: 'text-[clamp(2.75rem,8vw,4.5rem)]',
-    bleedLeft: '2.75rem',
+    bleedLeft: '3.25rem',
     overlap: 'var(--brand-lockup-overlap-hero)',
-    botLeft: '-0.35rem',
-    orbLeft: '1.35rem',
+    botLeft: '-0.85rem',
+    orbLeft: '0.85rem',
     animateBot: true,
+    halftoneBias: 'wordmark',
   },
   header: {
-    orb: 48,
-    bot: 34,
+    orb: 50,
+    bot: 30,
     text: 'text-[1.35rem]',
-    bleedLeft: '1.15rem',
+    bleedLeft: '1.35rem',
     overlap: 'var(--brand-lockup-overlap-header)',
-    botLeft: '-0.15rem',
-    orbLeft: '0.45rem',
+    botLeft: '-0.35rem',
+    orbLeft: '0.35rem',
     animateBot: false,
+    halftoneBias: 'wordmark',
   },
   footer: {
-    orb: 64,
-    bot: 44,
+    orb: 66,
+    bot: 42,
     text: 'text-2xl',
-    bleedLeft: '1.5rem',
+    bleedLeft: '1.65rem',
     overlap: 'var(--brand-lockup-overlap-footer)',
-    botLeft: '-0.2rem',
-    orbLeft: '0.65rem',
+    botLeft: '-0.45rem',
+    orbLeft: '0.55rem',
     animateBot: false,
+    halftoneBias: 'center',
   },
 }
 
@@ -66,7 +70,7 @@ export function BrandLockup({
 
   return (
     <span
-      className={`brand-lockup relative inline-block ${className}`}
+      className={`brand-lockup relative inline-block py-2 ${className}`}
       aria-label={asHeadingText ? undefined : wordmark}
       role={asHeadingText ? undefined : 'img'}
     >
@@ -86,6 +90,7 @@ export function BrandLockup({
           className="pointer-events-none absolute top-1/2 z-[1] -translate-x-[28%] -translate-y-1/2 opacity-90"
           style={{ left: s.orbLeft }}
           diameter={s.orb}
+          fadeBias={s.halftoneBias}
         />
         <span
           className={`font-display relative z-[2] inline-block italic leading-none tracking-tight ${s.text}`}
