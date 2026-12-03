@@ -23,9 +23,9 @@ function NavAside({
 export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-paper/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 overflow-visible bg-paper/90 backdrop-blur-sm">
         <div
-          className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 px-[var(--space-page)] py-4"
+          className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-4"
           style={{ maxWidth: 'var(--max-content)' }}
         >
           <Link
@@ -34,10 +34,10 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
           >
             <BrandLockup size="header" />
           </Link>
-          <NavAside className="hidden items-center gap-6 sm:flex">
+          <NavAside className="hidden items-center gap-6 overflow-visible sm:flex">
             <Link
               to="/hire"
-              className="pixel-border inline-flex min-h-11 min-w-11 items-center justify-center bg-ink px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper"
+              className="pixel-border inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible bg-ink px-4 py-2 font-mono text-xs uppercase tracking-widest text-paper"
             >
               Hire
             </Link>
