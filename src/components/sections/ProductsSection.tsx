@@ -21,7 +21,7 @@ export function ProductsSection() {
               href={product.href}
               target="_blank"
               rel="noreferrer"
-              className="pixel-border inline-flex min-h-11 shrink-0 items-center justify-center bg-paper px-5 py-3 font-mono text-xs uppercase tracking-widest"
+              className="pixel-border inline-flex min-h-11 shrink-0 items-center justify-center bg-ink px-5 py-3 font-mono text-xs uppercase tracking-widest text-paper"
             >
               {product.ctaLabel}
             </a>
