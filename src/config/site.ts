@@ -87,7 +87,7 @@ export const products: ProductRow[] = [
     id: 'staff-assessment',
     name: 'Staff AI & automation assessment',
     summary:
-      'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Melbourne-based, for teams from 1 to 150 staff.',
+      'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Melbourne-based, for teams from 1 to many staff.',
     priceLabel: 'From A$1,500 by headcount',
     href: '/hire?interest=staff-assessment',
     ctaLabel: 'Book assessment',
@@ -97,7 +97,7 @@ export const products: ProductRow[] = [
 export const services = {
   headline: 'Assessment, build, and delivery for teams that run on paperwork',
   subline:
-    'Melbourne-based work for founders and teams from 1 to 150 staff: find repeat work in dollars, ship agent-native product, or turn the report into live tools.',
+    'Melbourne-based work for founders and teams from 1 to many staff: find repeat work in dollars, ship agent-native product, or turn the report into live tools.',
   offerings: [
     {
       id: 'staff-assessment',
