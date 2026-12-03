@@ -11,8 +11,8 @@ export function HeroSection() {
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
             {site.metaWhat}
           </p>
-          <h1 id="hero-heading" className="mt-6">
-            <BrandLockup size="hero" asHeadingText />
+          <h1 id="hero-heading" className="mt-6 max-w-full">
+            <BrandLockup size="hero" asHeadingText className="max-w-full" />
           </h1>
           <p className="mt-10 max-w-2xl font-body text-balance text-xl leading-relaxed text-muted md:mt-12 md:text-2xl">
             {site.description}

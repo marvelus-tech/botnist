@@ -56,7 +56,7 @@ export function SiteShell({ children, showSideNav = true }: SiteShellProps) {
             <span className="sr-only">Navigation</span>
           </NavAside>
         )}
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   )
