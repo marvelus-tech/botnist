@@ -9,4 +9,7 @@
   --font-body: 'Newsreader', Georgia, serif;
   --space-page: clamp(1.25rem, 4vw, 3.5rem);
   --max-content: 72rem;
+  --pixel-offset: 5px;
+  --halftone-dot-size: 3px;
+  --halftone-shadow-opacity: 0.9;
 }
