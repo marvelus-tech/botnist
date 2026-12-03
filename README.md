@@ -1,6 +1,6 @@
 # botnist-landing
 
-Funnel landing page for [botnist.com](https://botnist.com): Instagram traffic into projects, products, hire, and community.
+Landing page for [botnist.com](https://botnist.com): projects, products, hire, and community on one scroll page.
 
 ## Stack
 

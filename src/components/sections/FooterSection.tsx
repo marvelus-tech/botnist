@@ -8,7 +8,6 @@ export function FooterSection() {
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <BrandLockup size="footer" />
-          <p className="mt-3 font-mono text-xs text-muted">{site.tagline}</p>
         </div>
         <ul className="flex flex-col gap-3 font-mono text-xs uppercase tracking-widest sm:flex-row sm:gap-8">
           <li>

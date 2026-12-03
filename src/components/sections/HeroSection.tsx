@@ -9,17 +9,16 @@ export function HeroSection() {
       <StaggerReveal className="flex flex-col gap-8">
         <StaggerItem className="flex flex-col gap-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
-            Gentech studio
+            {site.metaWhat}
           </p>
           <h1 id="hero-heading" className="flex flex-col gap-5">
             <span className="block">
               <BrandLockup size="hero" asHeadingText />
             </span>
             <span className="font-body text-balance text-xl leading-relaxed text-muted md:text-2xl">
-              {site.tagline}
+              {site.description}
             </span>
           </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-muted">{site.description}</p>
         </StaggerItem>
       </StaggerReveal>
       <MetaStrip />

@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Instagram funnel at **botnist.com** for the Botanist/BOTNIST brand: one scroll page that routes visitors to projects, products, hire, and community via editable config.
+**botnist.com** landing for the Botanist/BOTNIST brand: one scroll page that routes visitors to projects, products, hire, and community via editable config.
 
 ## Ethos
 
-Gentech made legible: cutting-edge AI and automation explained in plain language, with a clear path to hire O.
+AI automation and builds explained in plain language, with a clear path to hire O.
 
 ## Brand
 
@@ -18,11 +18,12 @@ Gentech made legible: cutting-edge AI and automation explained in plain language
 
 Edit **`src/config/site.ts`** before launch. Search for `TODO: set before launch`.
 
-Sections map to exports: `site`, `social`, `funnel`, `projects`, `products`, `hire`, `community`, `seo`.
+Sections map to exports: `site`, `social`, `projects`, `products`, `hire`, `community`, `seo`.
 
 ## Routes
 
-- `/` full funnel (`HomePage`)
+- `/` home scroll page (`HomePage`)
+- `/hire` hire inquiry form (`HireInquiryPage`)
 - `/privacy` placeholder legal stub with shared chrome
 
 ## Deploy

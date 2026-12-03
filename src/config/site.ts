@@ -30,7 +30,6 @@ export type RouteSeo = {
 export const site = {
   name: 'BOTNIST',
   wordmark: 'BOTNIST',
-  tagline: 'Gentech made legible.',
   description:
     'Plain-language guides to AI automation, open projects, and a clear path to hire O for product work.',
   // TODO: set before launch
@@ -72,7 +71,7 @@ export const products: ProductRow[] = [
   {
     id: 'starter-kit',
     name: 'Agent landing kit',
-    summary: 'Vite + MCP-ready funnel you can fork in an afternoon.',
+    summary: 'Vite + MCP-ready landing you can fork in an afternoon.',
     priceLabel: 'Free tier',
     href: 'https://example.com/kit',
     ctaLabel: 'Get the kit',
@@ -134,9 +133,9 @@ export const community = {
 
 export const seo = {
   home: {
-    title: 'BOTNIST | Gentech made legible',
+    title: 'BOTNIST | AI automation in plain language',
     description:
-      'Botnist.com is a gentech scroll page: projects, products, hire, and community links with plain-language AI automation and dotform branding.',
+      'Botnist.com links to projects, products, hire, and community on one scroll page. AI automation and builds explained in plain language.',
     path: '/',
   },
   privacy: {

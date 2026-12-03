@@ -13,7 +13,7 @@ export function PrivacyPage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
         <h1 className="font-display mt-3 text-4xl">Privacy</h1>
         <p className="mt-6 leading-relaxed text-muted">
-          This placeholder page keeps the funnel free of orphan links. Before launch, replace this
+          This placeholder page keeps the site free of orphan links. Before launch, replace this
           copy with your analytics provider, contact form handling, and data retention notes.
         </p>
         <p className="mt-4 leading-relaxed text-muted">
