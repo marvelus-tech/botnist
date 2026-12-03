@@ -16,9 +16,23 @@ export type ProductRow = {
   ctaLabel: string
 }
 
-export type HireBullet = {
-  lead: string
-  rest: string
+export type ServiceOfferingCta = {
+  label: string
+  href: string
+  external?: boolean
+}
+
+export type ServiceOffering = {
+  id: string
+  title: string
+  summary: string
+  cta?: ServiceOfferingCta
+}
+
+export type ServiceCta = {
+  label: string
+  href: string
+  external?: boolean
 }
 
 export type RouteSeo = {
@@ -79,28 +93,59 @@ export const products: ProductRow[] = [
   },
 ]
 
-export const hire = {
-  headline: 'Work with Botanist on agent-native product',
+const staffAssessmentDeckUrl = 'https://marvelus-tech.github.io/staff-assessment-deck/'
+
+export const services = {
+  headline: 'Assessment, build, and delivery for teams that run on paperwork',
   subline:
-    'Strategy, prototypes, and production frontends where AI is the feature, not the footnote. We build with your team, not around it.',
-  bullets: [
+    'Melbourne-based work for founders and teams from 1 to 150 staff: find repeat work in dollars, ship agent-native product, or turn the report into live tools.',
+  offerings: [
     {
-      lead: 'Clarity first',
-      rest: 'translate model capability into screens people actually understand',
+      id: 'staff-assessment',
+      title: 'Staff AI & automation assessment',
+      summary:
+        'We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork.',
+      cta: {
+        label: 'View the deck',
+        href: staffAssessmentDeckUrl,
+        external: true,
+      },
     },
     {
-      lead: 'Shippable speed',
-      rest: 'Vite stacks, MCP hooks, and motion that respects reduced motion',
+      id: 'agent-native-product',
+      title: 'Agent-native product development',
+      summary:
+        'Strategy, prototypes, and production UI where AI is the feature. We design and build with your team so the product ships, not just the demo.',
     },
     {
-      lead: 'No slop',
-      rest: 'editorial layout, real typography, zero purple-gradient filler',
+      id: 'implementation',
+      title: 'From report to shipped',
+      summary:
+        'Take the top priorities from your assessment into working automations, integrations, or internal tools. For teams that need the deck to become delivery, not another slide.',
     },
-  ] satisfies HireBullet[],
+  ] satisfies ServiceOffering[],
   primaryCta: {
     label: 'Start a project',
     href: '/hire',
   },
+  secondaryCta: {
+    label: 'View assessment deck',
+    href: staffAssessmentDeckUrl,
+    external: true,
+  },
+} satisfies {
+  headline: string
+  subline: string
+  offerings: ServiceOffering[]
+  primaryCta: ServiceCta
+  secondaryCta?: ServiceCta
+}
+
+/** Short copy for the /hire inquiry form only (homepage services live in `services`). */
+export const hire = {
+  headline: 'Tell us what you need',
+  subline:
+    'Assessment, a new agent-native product, or implementation after a report. A few fields below and we reply with sensible next steps.',
 }
 
 /** Formspree endpoint for hire + future on-site captures (same form, distinguish via `formType`). */
@@ -140,7 +185,7 @@ export const seo = {
   hire: {
     title: 'Hire | BOTNIST',
     description:
-      'Start a BOTNIST project with a plain-language hire form: your goals, stack notes, budget range, and timeline. For agent-native product work without Calendly.',
+      'Start a BOTNIST project: staff AI assessment, agent-native product builds, or implementation from your report. Plain-language form for goals, stack, budget, and timeline.',
     path: '/hire',
   },
 } satisfies Record<string, RouteSeo>
