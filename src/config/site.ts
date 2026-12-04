@@ -300,7 +300,7 @@ export const staffAssessmentPage = {
           'Repeat work summarised and prioritised for leadership. Grouped by task and role. No names in the report.',
         imageSrc: '/assessment/part-02-report-desk.webp',
         imageAlt:
-          'Bound Assessment Report papers on a desk beside a laptop, natural office light',
+          'Candid desk photo of an Assessment Report cover sheet with slogan Know where to start beside a laptop',
       },
       {
         part: 'Part 3',
@@ -309,7 +309,7 @@ export const staffAssessmentPage = {
           'We walk your leadership through the priorities and show one working demo on your own redacted paperwork.',
         imageSrc: '/assessment/part-03-presentation.webp',
         imageAlt:
-          'Presenter pointing at slides while a small staff group watches in a conference room',
+          'Audience-view phone snapshot of a presenter in a sweater pointing at soft slides in a small room',
       },
     ],
   },

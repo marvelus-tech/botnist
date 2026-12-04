@@ -1,41 +1,58 @@
 # Assessment part image sources
 
-Bundled DSLR-style sources for the **Three parts** section on `/assessment`. WebPs in `public/assessment/` are produced by `scripts/generate-assessment-images.py` via `_process_part_photo` (saturation ~0.15, contrast ~1.08, 1200×800, WebP quality ~78, target &lt;200 KB).
+Bundled sources for the **Three parts** section on `/assessment`. WebPs in `public/assessment/` are produced by `scripts/generate-assessment-images.py` via `_process_part_photo` (saturation ~0.15, contrast ~1.08, 1200×800, WebP quality ~78, target &lt;200 KB).
+
+## Anti-stock rubric (accept / reject)
+
+| Reject (stock tells) | Accept (documentary / iPhone tells) |
+|----------------------|-------------------------------------|
+| Symmetric hero framing, subjects facing camera | Off-center crop, partial foreground (shoulder, finger edge) OK |
+| Marble flat lay, teal/orange grade, glossy polish | Ordinary laminate/wood desk, clutter, cables, mugs |
+| Presenter smiling at lens | Presenter mid-gesture toward screen; audience backs/sides |
+| Beauty-filter skin, plastic hair | Natural texture; fluorescent + window mix; mild noise |
+| Hotel ballroom, posed applause | Small room (~8–12 chairs), quiet listening |
+
+**RAW look targets:** Handheld tilt, mild grain, imperfect focus, desaturated after pipeline—not sharpened into ad creative.
+
+**Cover slogan (Part 02, shipped):** *Know where to start.* (generic BOTNIST-safe line on the printed cover.)
+
+---
 
 ## Part 02 — `part-02-report-desk-source.jpg`
 
-**Winner:** `variants/part-02-variant-a.jpg` (2025-12-04)
+**Winner:** `variants/part-02-candid-2.jpg` (2025-12-04, candid iPhone v2)
 
-**Model:** Cursor `GenerateImage` (Composer image generation), 16:9, with references:
-
-- `public/assessment/part-01-interview.webp` (colour / editorial grade)
-- previous `part-02-report-desk-source.jpg` (composition)
+**Model:** Cursor `GenerateImage`, 16:9. Tonal reference only: `public/assessment/part-01-interview.webp` (not composition).
 
 **Locked prompt:**
 
-> Hyperrealistic DSLR photograph, editorial office scene. Top-down 45-degree flat lay on pale marble desk in neutral modern office. Hero: clip-bound stack of white paper reports, top sheet clearly titled Assessment Report in clean black sans-serif print. Partial silver laptop in frame showing keyboard and trackpad edge only. Optional black fountain pen. Natural mixed window and ceiling light, soft documentary shadows, desaturated muted tones, shallow depth. Quiet moment like someone just left the desk. NOT stock photo polish, NOT studio sweep, NO resume text, NO fake UI mockups, NO logos. Photoreal paper texture and print.
+> Raw iPhone photo taken while standing at a messy working desk, candid documentary style. Hero subject: paper report bundle bound with black clip, top sheet clearly says Assessment Report in large letters and tagline Know where to start. Laptop partially visible with worn trackpad, papers and highlighter nearby, ordinary laminate desk not luxury. Crooked framing, someone's thumb shadow barely at edge OK, desaturated office colors, ceiling fluorescent glare, slight motion softness, NOT stock photo NOT DSLR editorial NOT flat lay marble, no logos.
 
-**Alternates (not shipped):** `variants/part-02-variant-b.jpg` (cord-bound stack, light wood desk).
+**Variants (2025-12-04):** `part-02-candid-1.jpg` … `part-02-candid-4.jpg` (rejected stock/glossy or hero team-at-desk). Legacy: `part-02-variant-a.jpg`, `part-02-variant-b.jpg` (DSLR flat lay, superseded).
 
-**QC:** Title reads Assessment Report; no résumé; laptop edge present; no glossy stock lighting.
+**QC:** Title reads Assessment Report; slogan on cover; laptop edge present; phone-candid cues (tilt, finger, clutter); no résumé text or fake UI hero.
+
+---
 
 ## Part 03 — `part-03-presentation-source.jpg`
 
-**Winner:** `variants/part-03-variant-a.jpg` (2025-12-04)
+**Winner:** `variants/part-03-candid-3.jpg` (2025-12-04, candid iPhone v2)
 
-**Model:** Cursor `GenerateImage`, 16:9, reference `public/assessment/part-01-interview.webp`.
+**Model:** Cursor `GenerateImage`, 16:9. Tonal reference: `public/assessment/part-01-interview.webp`.
 
 **Locked prompt:**
 
-> Hyperrealistic DSLR candid photograph, small modern conference room with 8 seats max. One presenter at front gesturing with hand toward large wall display showing soft-focus abstract bar charts and pie graphics blurred with no readable dollar amounts or task names. Four to six staff seated, mixed ages, watching slides not camera, natural skin pores and realistic hair texture, fabric chair texture. Mid-meeting documentary moment, natural mixed window and ceiling light, desaturated editorial color, NOT posed team applause, NOT plastic AI skin, NOT extra fingers, correct human hands. No logos on screen.
+> Handheld iPhone snapshot from audience seat back of compact office training room. Mostly backs of heads and sides of profiles, people seated in rows of simple chairs toward front. Designer-type presenter in grey sweater standing by desk gesturing at projected slide on wall—slide content out of focus abstract bars and circles. Slight dutch tilt, mild noise, ordinary clutter water bottles on floor, cables visible, no symmetric rows, presenter not smiling at lens, documentary workshop NOT stock corporate photography.
 
-**Alternates (not shipped):** `variants/part-03-variant-b.jpg` (larger table, more corporate).
+**Variants (2025-12-04):** `part-03-candid-1.jpg` … `part-03-candid-5.jpg` (candid-4 was B&W, rejected for grade mismatch). Legacy: `part-03-variant-a.jpg`, `part-03-variant-b.jpg` (DSLR small room, superseded).
 
-**QC:** Small room; presenter pointing; audience not facing camera; slide content abstract/soft; hands and faces acceptable.
+**QC:** Back-of-room POV; presenter sweater, pointing at soft/abstract projection; no readable methodology on slides; backs of heads preferred over face close-ups.
+
+---
 
 ## Regenerate WebPs
 
-From repo root (venv with Pillow if needed):
+From repo root (Pillow required):
 
 ```bash
 python3 -c "

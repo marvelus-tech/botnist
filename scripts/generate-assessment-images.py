@@ -82,7 +82,7 @@ def part_interview() -> None:
 
 ASSETS = Path(__file__).resolve().parent / "assessment-assets"
 
-# Part 02: photoreal flat lay (AI-generated from Pexels 4101394 reference); bundled for reproducible reruns.
+# Part 02/03: candid iPhone-style AI sources (see assessment-assets README); bundled for reproducible reruns.
 PART_02_SOURCE = ASSETS / "part-02-report-desk-source.jpg"
 PART_03_SOURCE = ASSETS / "part-03-presentation-source.jpg"
 
