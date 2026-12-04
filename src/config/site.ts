@@ -246,7 +246,7 @@ export const staffAssessmentPage = {
   hero: {
     headline: 'For teams buried in repeat work',
     subline:
-      'Melbourne-based interviews with the people on the tools, dollar-mapped tasks, and a demo on your real paperwork.',
+      'Interviews with the people on the tools, dollar-mapped tasks, and a demo on your real paperwork.',
     imageSrc: '/assessment/hero.webp',
     imageAlt: 'Team collaborating at a desk, warm office light, planning session',
   },
@@ -310,9 +310,9 @@ export const staffAssessmentPage = {
         body: 'We watch how work moves through paper, inboxes, and tools so recommendations match reality.',
       },
       {
-        eyebrow: 'Melbourne',
-        title: 'Local delivery',
-        body: 'Based in Melbourne. Same timezone, straightforward scheduling, no offshore handoff for the assessment.',
+        eyebrow: 'Delivery',
+        title: 'Remote-first',
+        body: 'Interviews and working sessions run remotely by default. Direct delivery from our team, with optional on-site when seeing your workflow in person sharpens the report.',
       },
     ],
   },
@@ -382,7 +382,7 @@ export const seo = {
   staffAssessment: {
     title: 'Staff AI & Automation Assessment | BOTNIST',
     description:
-      'Melbourne staff AI assessment: interviews, dollar-mapped repeat tasks, ranked report, and a demo on your paperwork. Teams from 1 to many. From A$1,500 by headcount.',
+      'Staff AI assessment: interviews, dollar-mapped repeat tasks, ranked report, and a demo on your paperwork. Teams from 1 to many. From A$1,500 by headcount.',
     path: '/assessment',
   },
 } satisfies Record<string, RouteSeo>
