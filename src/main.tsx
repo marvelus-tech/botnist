@@ -10,9 +10,11 @@ import './index.css'
 import { HomePage } from './pages/HomePage'
 import { HireInquiryPage } from './pages/HireInquiryPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
 
 const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+  { path: '/assessment', element: <StaffAssessmentPage /> },
   { path: '/hire', element: <HireInquiryPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
 ])
