@@ -8,17 +8,17 @@ Bundled JPEG sources for `/assessment`. WebPs in `public/assessment/` are produc
 
 ## Hero — `hero-source.jpg`
 
-**Winner:** `variants/hero-candid-v2-5.jpg` (2025-12-04, editorial DSLR v2 — frame the space between)
+**Winner:** `variants/hero-candid-v3-2.jpg` (2025-12-04, editorial DSLR v3 — logo on across-desk collaborator)
 
-**Model:** Cursor `GenerateImage`, 16:9. References: `brand-tee-reference.png`, `public/assessment/part-01-interview.webp` (office tone), `variants/hero-candid-4.jpg` (peripheral framing mood).
+**Model:** Cursor `GenerateImage`, 16:9. References: `brand-tee-reference.png`, `variants/hero-candid-v2-5.jpg` (v2 workspace composition), `public/assessment/part-01-interview.webp` (office tone).
 
 **Locked prompt:**
 
-> Editorial DSLR photograph, 16:9 wide, shallow depth of field. Camera between two colleagues at a wooden table in a white-painted brick office during a staff workflow assessment—the negative space on the desk is the hero subject, not faces. Sharp focus on open laptop with real spreadsheet or task-list UI (not blank white, not brand logo on screen), ceramic mugs, stacked interview papers, sticky notes, pens. People only at frame edges: forearms, hands, cropped shoulders; at most a chin shadow; NO full faces, NO visible eyes, NO eye contact with camera. One person wears heather grey sweater with tiny black serif letters BOTNIST on left chest only (small chest print, text wordmark only, no circle mascot, nothing on back). Second person in denim or navy sleeves gestures at notes from the margin. Blurred colleague at distant desk for busy-office depth. Natural window light, hyperreal wood paper fabric, muted desaturated paper-and-ink grade, no pink laptop glow, Teamtailor careers-style intimate desk editorial, NOT symmetric two-shot portrait.
+> Editorial DSLR photograph, 16:9 wide, shallow depth of field. Camera at the near side of a wooden table between two colleagues in a white-painted brick office during a staff workflow assessment—the negative space on the desk is the hero subject, not faces. Sharp focus on open laptop with real spreadsheet or task-list UI (not blank white, not brand logo on screen), ceramic mugs, stacked interview papers, sticky notes, pens. Near-side person (foreground typist): forearms and hands only in plain denim or navy sleeves—**NO chest wordmark, no BOTNIST on the near person.** Across the table on the **far side**, the collaborator opposite the camera wears heather grey sweater with tiny black serif letters **BOTNIST on left chest only** (small chest print, text wordmark only, no circle mascot, nothing on back); torso angled slightly toward camera so the wordmark reads but still peripheral—not a portrait (no full face, no visible eyes, at most chin shadow, no eye contact). Second pair of hands may gesture at notes from the margin. Blurred colleague at distant desk for busy-office depth. Natural window light, hyperreal wood paper fabric, muted desaturated paper-and-ink grade, no pink laptop glow, Teamtailor careers-style intimate desk editorial, NOT symmetric two-shot portrait.
 
-**Variants (2025-12-04 v2):** `hero-candid-v2-1.jpg` … `hero-candid-v2-5.jpg`. Rejected: v2-2 (wordmark on back), v2-3 (full profiles / face-forward portrait); prior `hero-candid-1.jpg` (too much face focus), candid-2 (back print), `editorial-hero-variant-a.jpg` … `d` (single person).
+**Variants (2025-12-04 v3):** `hero-candid-v3-1.jpg` … `hero-candid-v3-4.jpg`. Rejected: v3-1 (BOTNIST in laptop UI chrome); v3-3 (wordmark on near-side typist); v3-4 (far person too face-forward / chin portrait); prior v2-5 and v2-1 (wordmark on **near-side** foreground person); v2-2 (back print); v2-3 (face-forward portrait); `hero-candid-1.jpg` (too much face focus).
 
-**QC:** ≥2 people implied at table; chest-only BOTNIST text; busy desk; laptop work UI; white-brick set; hands/laptop/papers dominate frame; no og-card circle on apparel or screen.
+**QC:** ≥2 people at table; **BOTNIST chest text only on far/across-desk person**, not near typist; busy desk; laptop work UI; white-brick set; hands/laptop/papers dominate frame; no og-card circle on apparel or screen.
 
 ## Band office — `band-office-source.jpg`
 
