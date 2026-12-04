@@ -84,7 +84,7 @@ ASSETS = Path(__file__).resolve().parent / "assessment-assets"
 
 # Part 02: photoreal flat lay (AI-generated from Pexels 4101394 reference); bundled for reproducible reruns.
 PART_02_SOURCE = ASSETS / "part-02-report-desk-source.jpg"
-PART_02_STOCK_REFERENCE = "pexels-4101394"
+PART_03_SOURCE = ASSETS / "part-03-presentation-source.jpg"
 
 
 def _process_part_photo(img: Image.Image, w: int, h: int) -> Image.Image:
@@ -104,11 +104,12 @@ def part_report_desk() -> None:
 
 
 def part_presentation() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
-        1200,
-        800,
-    )
+    if not PART_03_SOURCE.is_file():
+        raise FileNotFoundError(
+            f"Missing {PART_03_SOURCE}; regenerate part-03 source (see assessment-assets README)."
+        )
+    img = Image.open(PART_03_SOURCE)
+    img = _process_part_photo(img, 1200, 800)
     save_webp(img, "part-03-presentation.webp", quality=78)
 
 
