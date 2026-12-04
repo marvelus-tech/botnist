@@ -8,17 +8,17 @@ Bundled JPEG sources for `/assessment`. WebPs in `public/assessment/` are produc
 
 ## Hero — `hero-source.jpg`
 
-**Winner:** `variants/hero-candid-1.jpg` (2025-12-04, editorial DSLR v2 — two-person assessment table)
+**Winner:** `variants/hero-candid-v2-5.jpg` (2025-12-04, editorial DSLR v2 — frame the space between)
 
-**Model:** Cursor `GenerateImage`, 16:9. References: `brand-tee-reference.png`, `public/assessment/part-01-interview.webp` (office tone).
+**Model:** Cursor `GenerateImage`, 16:9. References: `brand-tee-reference.png`, `public/assessment/part-01-interview.webp` (office tone), `variants/hero-candid-4.jpg` (peripheral framing mood).
 
 **Locked prompt:**
 
-> Editorial DSLR photograph, 16:9 wide, shallow depth of field. Two colleagues seated across opposite sides of a small wooden table in a white-painted brick office, mid-conversation during a staff workflow assessment. Camera at table height between them: open laptop centered between their hands showing a real busy work screen with soft-focus spreadsheet columns and document editor UI, definitely NOT blank white and NOT a brand logo on screen. Cluttered working desk: stacked paper forms, yellow sticky notes, ceramic coffee mug, pens, clipboard. Woman in heather grey sweater has tiny black serif letters BOTNIST on left chest breast area only (small chest print, text wordmark only, no circle mascot icon, nothing on back). Man in navy fleece across table leans forward gesturing at notes, partial profile visible. Soft background colleague at another desk out of focus. Natural window light plus warm office lamps, hyperreal skin hair and fabric, muted desaturated paper-and-ink grade, no pink laptop glow, no stock smiles at camera, no fisheye, intimate across-table editorial like hiring site hero.
+> Editorial DSLR photograph, 16:9 wide, shallow depth of field. Camera between two colleagues at a wooden table in a white-painted brick office during a staff workflow assessment—the negative space on the desk is the hero subject, not faces. Sharp focus on open laptop with real spreadsheet or task-list UI (not blank white, not brand logo on screen), ceramic mugs, stacked interview papers, sticky notes, pens. People only at frame edges: forearms, hands, cropped shoulders; at most a chin shadow; NO full faces, NO visible eyes, NO eye contact with camera. One person wears heather grey sweater with tiny black serif letters BOTNIST on left chest only (small chest print, text wordmark only, no circle mascot, nothing on back). Second person in denim or navy sleeves gestures at notes from the margin. Blurred colleague at distant desk for busy-office depth. Natural window light, hyperreal wood paper fabric, muted desaturated paper-and-ink grade, no pink laptop glow, Teamtailor careers-style intimate desk editorial, NOT symmetric two-shot portrait.
 
-**Variants (2025-12-04):** `hero-candid-1.jpg` … `hero-candid-4.jpg`. Rejected: candid-2 (wordmark on back), `editorial-hero-variant-a.jpg` … `d` and legacy `hero-variant-a.jpg` … `d` (single person, back print, blank or logo-filled laptop screen).
+**Variants (2025-12-04 v2):** `hero-candid-v2-1.jpg` … `hero-candid-v2-5.jpg`. Rejected: v2-2 (wordmark on back), v2-3 (full profiles / face-forward portrait); prior `hero-candid-1.jpg` (too much face focus), candid-2 (back print), `editorial-hero-variant-a.jpg` … `d` (single person).
 
-**QC:** ≥2 people; chest-only BOTNIST text; busy desk; laptop shows work UI; white-brick set; no og-card circle on apparel or screen.
+**QC:** ≥2 people implied at table; chest-only BOTNIST text; busy desk; laptop work UI; white-brick set; hands/laptop/papers dominate frame; no og-card circle on apparel or screen.
 
 ## Band office — `band-office-source.jpg`
 

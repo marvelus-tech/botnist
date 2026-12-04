@@ -257,7 +257,7 @@ export const staffAssessmentPage = {
       'Deep dive where the work happens. Staff input to leadership findings.',
     imageSrc: '/assessment/hero.webp',
     imageAlt:
-      'Two colleagues across a desk during a staff assessment interview, laptop showing work on screen, notes and mugs on the table, white-brick office',
+      'Hands and laptop on a busy desk between colleagues during a staff assessment, notes and mugs on the table, white-brick office',
   },
   chips: ['Interview staff', 'Prioritised findings', 'Leadership readout', 'Demo on your docs'],
   problem: {
