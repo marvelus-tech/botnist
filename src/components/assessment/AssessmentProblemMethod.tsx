@@ -11,14 +11,16 @@ export function AssessmentProblemMethod() {
           {problem.headline}
         </h2>
         <p className="mt-4 text-lg text-muted">{problem.body}</p>
-        <ul className="mt-8 space-y-3 text-left text-muted md:mx-auto md:max-w-xl">
-          {problem.points.map((point) => (
-            <li key={point} className="flex gap-3 leading-relaxed">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" aria-hidden />
-              {point}
+        <ol className="mt-8 space-y-4 text-left text-muted md:mx-auto md:max-w-xl">
+          {problem.points.map((point, index) => (
+            <li key={point} className="flex gap-4 leading-relaxed">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink/70">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{point}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </AssessmentSection>
   )

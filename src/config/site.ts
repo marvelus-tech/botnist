@@ -101,8 +101,13 @@ export type StaffAssessmentPageContent = {
     headline: string
     range: string
     body: string
+    steps: string[]
+    timeline: string
+    guarantee: string
+    reportNote: string
     creditNote: string
   }
+  faqs: { question: string; answer: string }[]
   stats: StaffAssessmentStat[]
   trust: {
     imageSrc: string
@@ -261,11 +266,14 @@ export const staffAssessmentPage = {
   },
   chips: ['Interview staff', 'Prioritised findings', 'Leadership readout', 'Demo on your docs'],
   problem: {
-    headline: 'Most owners sense lost time. Few can see where.',
-    body: 'The people doing the work usually know. They rarely get asked.',
+    headline: 'Start with one business problem, not an AI shopping list.',
+    body:
+      'Most owners sense lost time. Few can map it. The people doing quoting, chasing, and data entry usually know. They rarely get asked.',
     points: [
-      'Reviews often start and stop with the owner.',
-      'People doing quoting, chasing, and data entry rarely walk anyone through their day.',
+      'Long quotes and proposals rebuilt from scratch every time.',
+      'Customer requests scattered across email, phone, and chat with no single trail.',
+      'The same details typed into spreadsheets, CRM, and accounting software.',
+      "Follow-up that lives in memory, sticky notes, or someone's inbox instead of a system.",
     ],
   },
   valueIntro: {
@@ -329,10 +337,45 @@ export const staffAssessmentPage = {
   pricing: {
     headline: 'Start with the assessment',
     range: '$1,500 to $6,000 by headcount',
-    body: 'Bigger teams mean more interviews.',
+    body:
+      'We interview people doing the work, map high-volume workflows, and rank where automation saves hours and dollars. Bigger teams mean more interviews and a wider map.',
+    steps: [
+      'Short staff survey plus confidential role interviews.',
+      'Ranked findings report grouped by task and role, with no names.',
+      'Leadership readout with top opportunities, what to build first, and expected return before a bigger commitment.',
+      'Working demo on your redacted paperwork during the readout.',
+    ],
+    timeline:
+      'Typical engagement runs about two weeks from kickoff to readout. Scope scales with headcount.',
+    guarantee:
+      'If we cannot find ways to save at least 10 hours per week, the assessment is free.',
+    reportNote:
+      'The roadmap and report are yours to keep whether or not you hire us for build.',
     creditNote:
       'If you continue into monthly build and support, your assessment fee credits toward the first month.',
   },
+  faqs: [
+    {
+      question: 'What happens in the assessment?',
+      answer:
+        'We run a short staff survey and confidential chats by role, map how work actually moves through your week, and rank repeat tasks by hours and cost. You get a leadership readout with top opportunities, build order, and expected return before any bigger commitment, plus a demo on redacted paperwork. Staff time is usually a survey plus one role conversation; owners join one coordination call.',
+    },
+    {
+      question: 'Does the assessment include implementation?',
+      answer:
+        'No. The assessment is a standalone engagement: interviews, ranked findings, readout, and demo. Implementation is a separate hire path if you want us to build after you see the numbers.',
+    },
+    {
+      question: 'What if you cannot find enough savings?',
+      answer:
+        'If we cannot find ways to save at least 10 hours per week, the assessment is free. We still aim to deliver a clear readout on what we found; the fee guarantee removes the risk of paying for vague advice.',
+    },
+    {
+      question: 'Do we keep the report if we do not hire you?',
+      answer:
+        'Yes. The findings report and roadmap are yours to keep and to use with any team. There is no obligation to implement with BOTNIST.',
+    },
+  ],
   stats: [
     { value: '3', label: 'Parts: survey, report, presentation' },
     { value: 'No names', label: 'In the findings report' },

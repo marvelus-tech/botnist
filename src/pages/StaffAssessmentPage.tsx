@@ -1,4 +1,5 @@
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
+import { AssessmentFaqs } from '../components/assessment/AssessmentFaqs'
 import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
 import { AssessmentPricing } from '../components/assessment/AssessmentPricing'
@@ -27,6 +28,7 @@ export function StaffAssessmentPage() {
       <AssessmentTasksNotJobs />
       <AssessmentWideBand />
       <AssessmentPricing />
+      <AssessmentFaqs />
       <AssessmentStats />
       <AssessmentTrustBand />
       <AssessmentFinalCta />
