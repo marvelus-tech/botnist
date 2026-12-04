@@ -166,7 +166,7 @@ export const products: ProductRow[] = [
     name: 'Staff AI & automation assessment',
     summary:
       'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. For teams from 1 to many staff.',
-    priceLabel: 'From A$1,500 by headcount',
+    priceLabel: 'From $1,500 by headcount',
     href: '/assessment',
     ctaLabel: 'Read more',
   },
@@ -326,8 +326,8 @@ export const staffAssessmentPage = {
   },
   pricing: {
     headline: 'Start with the assessment',
-    range: 'A$1,500 to A$6,000 by headcount',
-    body: 'Priced in AUD ex GST. Bigger teams mean more interviews.',
+    range: '$1,500 to $6,000 by headcount',
+    body: 'Bigger teams mean more interviews.',
     creditNote:
       'If you continue into monthly build and support, your assessment fee credits toward the first month.',
   },
@@ -361,7 +361,7 @@ export const staffAssessmentPage = {
     headline: 'Book an assessment',
     body:
       'Talk to us about scope and timing. You get staff input, a findings report, a leadership readout, and one demo on your paperwork.',
-    priceHint: 'A$1,500 to A$6,000 by headcount (AUD ex GST)',
+    priceHint: '$1,500 to $6,000 by headcount',
   },
   bookCta: {
     label: 'Book assessment',
@@ -404,7 +404,7 @@ export const seo = {
   staffAssessment: {
     title: 'Staff AI & Automation Assessment | BOTNIST',
     description:
-      'Staff-led assessment for clearer AI priorities: confidential role interviews, a leadership findings report with no names, and a demo on your paperwork. A$1,500 to A$6,000 by headcount.',
+      'Staff-led assessment for clearer AI priorities: confidential role interviews, a leadership findings report with no names, and a demo on your paperwork. $1,500 to $6,000 by headcount.',
     path: '/assessment',
   },
 } satisfies Record<string, RouteSeo>
