@@ -2,9 +2,14 @@ import { Link } from 'react-router-dom'
 import { BrandLockup } from '../brand/BrandLockup'
 import { site, social } from '../../config/site'
 
-export function FooterSection() {
+type FooterSectionProps = {
+  /** When false, omits the top hairline (e.g. directly under a full-bleed CTA on /assessment). */
+  showTopBorder?: boolean
+}
+
+export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
   return (
-    <footer className="border-t border-line py-10">
+    <footer className={`py-10${showTopBorder ? ' border-t border-line' : ''}`}>
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <BrandLockup size="footer" />

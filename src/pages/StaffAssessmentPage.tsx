@@ -43,7 +43,7 @@ export function StaffAssessmentPage() {
       <AssessmentScenarioCards />
       <AssessmentFinalCta />
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
-        <FooterSection />
+        <FooterSection showTopBorder={false} />
       </div>
     </SiteShell>
   )
