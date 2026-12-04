@@ -21,9 +21,9 @@ export function AssessmentSplitFeatures() {
               <img
                 src={item.imageSrc}
                 alt={item.imageAlt}
-                className="mt-4 w-full border border-line object-cover shadow-sm lg:hidden"
-                width={600}
-                height={400}
+                className="mt-4 w-[92%] max-w-sm border border-line object-cover object-center shadow-sm lg:hidden"
+                width={520}
+                height={360}
                 loading="lazy"
               />
               <p className="mt-4 leading-relaxed text-muted lg:mt-2">{item.body}</p>
@@ -31,9 +31,9 @@ export function AssessmentSplitFeatures() {
             <img
               src={item.imageSrc}
               alt={item.imageAlt}
-              className="hidden w-full border border-line object-cover shadow-sm lg:block"
-              width={600}
-              height={400}
+              className="hidden w-[88%] max-w-sm ml-auto border border-line object-cover object-center shadow-sm lg:block"
+              width={520}
+              height={360}
               loading="lazy"
             />
           </li>

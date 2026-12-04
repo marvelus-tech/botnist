@@ -80,12 +80,71 @@ def part_interview() -> None:
     save_webp(img, "part-01-interview.webp", quality=78)
 
 
+def _load_fonts() -> tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont, ImageFont.FreeTypeFont]:
+    try:
+        return (
+            ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 36),
+            ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22),
+            ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18),
+        )
+    except OSError:
+        default = ImageFont.load_default()
+        return default, default, default
+
+
+def _desaturate(img: Image.Image) -> Image.Image:
+    return ImageEnhance.Color(img.convert("RGB")).enhance(0.15)
+
+
 def part_report_desk() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=1200&q=80",
-        1200,
-        800,
-    )
+    """Programmatic desk + findings report (no stock resume/clipboard art)."""
+    w, h = 1200, 800
+    desk = (62, 58, 54)
+    img = Image.new("RGB", (w, h), desk)
+    draw = ImageDraw.Draw(img)
+    for y in range(0, h, 6):
+        tone = desk[0] + (y % 18) - 9
+        draw.line([(0, y), (w, y)], fill=(tone, tone - 2, tone - 5))
+
+    paper_w, paper_h = 700, 500
+    px, py = (w - paper_w) // 2 + 30, (h - paper_h) // 2 - 10
+    draw.rectangle([px + 10, py + 12, px + paper_w + 10, py + paper_h + 12], fill=(35, 33, 30))
+    draw.rectangle([px, py, px + paper_w, py + paper_h], fill=PAPER, outline=MUTED, width=1)
+
+    font_lg, font_sm, font_mono = _load_fonts()
+    try:
+        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+    except OSError:
+        font_title = font_lg
+    header_y = py + 36
+    draw.text((px + 40, header_y), "Assessment findings", fill=INK, font=font_title)
+    draw.text((px + 40, header_y + 44), "Ranked repeat tasks · confidential", fill=MUTED, font=font_mono)
+    draw.line([(px + 40, header_y + 78), (px + paper_w - 40, header_y + 78)], fill=MUTED, width=1)
+
+    sections = [
+        "Executive summary",
+        "Tasks by role",
+        "Annualized cost",
+    ]
+    sy = header_y + 100
+    for label in sections:
+        draw.text((px + 40, sy), label, fill=INK, font=font_sm)
+        draw.line([(px + 40, sy + 30), (px + paper_w - 120, sy + 30)], fill=(200, 196, 188), width=2)
+        sy += 52
+
+    chart_x = px + paper_w - 200
+    chart_y = py + paper_h - 200
+    bar_heights = [120, 85, 55, 40]
+    for i, bh in enumerate(bar_heights):
+        bx = chart_x + i * 36
+        draw.rectangle([bx, chart_y + 130 - bh, bx + 24, chart_y + 130], fill=INK if i == 0 else MUTED)
+
+    pen_x, pen_y = px + paper_w - 90, py + paper_h - 70
+    draw.rectangle([pen_x, pen_y, pen_x + 70, pen_y + 10], fill=(45, 45, 48))
+    draw.polygon([(pen_x + 70, pen_y + 5), (pen_x + 95, pen_y + 5), (pen_x + 70, pen_y + 18)], fill=(55, 55, 58))
+
+    img = _desaturate(img)
+    img = ImageEnhance.Contrast(img).enhance(1.08)
     save_webp(img, "part-02-report-desk.webp", quality=78)
 
 
