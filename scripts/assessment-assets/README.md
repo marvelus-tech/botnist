@@ -4,15 +4,21 @@ Bundled JPEG sources for `/assessment`. WebPs in `public/assessment/` are produc
 
 ## Brand tee reference
 
-`brand-tee-reference.png` is rendered from `public/og-card.svg` for GenerateImage `reference_image_paths` when BOTNIST apparel appears.
+`brand-tee-reference.png` is a minimal **left-chest wordmark only** reference for GenerateImage when BOTNIST apparel appears (not the full `og-card` circle lockup).
 
 ## Hero — `hero-source.jpg`
 
-**Winner:** `variants/editorial-hero-variant-a.jpg` (2025-12-04)
+**Winner:** `variants/hero-candid-1.jpg` (2025-12-04, editorial DSLR v2 — two-person assessment table)
 
-**Prompt (16:9 editorial DSLR):** Over-the-shoulder, person in cream BOTNIST serif tee typing on laptop, white-brick office, warm window light, shallow DOF, darker lower third for CSS scrim. No magenta/pink laptop glow.
+**Model:** Cursor `GenerateImage`, 16:9. References: `brand-tee-reference.png`, `public/assessment/part-01-interview.webp` (office tone).
 
-**Variants:** `editorial-hero-variant-a.jpg` … `editorial-hero-variant-d.jpg`
+**Locked prompt:**
+
+> Editorial DSLR photograph, 16:9 wide, shallow depth of field. Two colleagues seated across opposite sides of a small wooden table in a white-painted brick office, mid-conversation during a staff workflow assessment. Camera at table height between them: open laptop centered between their hands showing a real busy work screen with soft-focus spreadsheet columns and document editor UI, definitely NOT blank white and NOT a brand logo on screen. Cluttered working desk: stacked paper forms, yellow sticky notes, ceramic coffee mug, pens, clipboard. Woman in heather grey sweater has tiny black serif letters BOTNIST on left chest breast area only (small chest print, text wordmark only, no circle mascot icon, nothing on back). Man in navy fleece across table leans forward gesturing at notes, partial profile visible. Soft background colleague at another desk out of focus. Natural window light plus warm office lamps, hyperreal skin hair and fabric, muted desaturated paper-and-ink grade, no pink laptop glow, no stock smiles at camera, no fisheye, intimate across-table editorial like hiring site hero.
+
+**Variants (2025-12-04):** `hero-candid-1.jpg` … `hero-candid-4.jpg`. Rejected: candid-2 (wordmark on back), `editorial-hero-variant-a.jpg` … `d` and legacy `hero-variant-a.jpg` … `d` (single person, back print, blank or logo-filled laptop screen).
+
+**QC:** ≥2 people; chest-only BOTNIST text; busy desk; laptop shows work UI; white-brick set; no og-card circle on apparel or screen.
 
 ## Band office — `band-office-source.jpg`
 
@@ -101,9 +107,10 @@ import importlib.util
 spec = importlib.util.spec_from_file_location('gen', 'scripts/generate-assessment-images.py')
 gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
-gen.part_report_desk()
-gen.part_presentation()
+gen.hero()
 "
 ```
+
+Part 02/03 only: call `gen.part_report_desk()` and `gen.part_presentation()` instead.
 
 Or run the full `python3 scripts/generate-assessment-images.py` to refresh every assessment WebP from bundled sources.
