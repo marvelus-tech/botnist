@@ -11,6 +11,7 @@ Bundled sources for the **Three parts** section on `/assessment`. WebPs in `publ
 | Presenter smiling at lens | Presenter mid-gesture toward screen; audience backs/sides |
 | Beauty-filter skin, plastic hair | Natural texture; fluorescent + window mix; mild noise |
 | Hotel ballroom, posed applause | Small room (~8–12 chairs), quiet listening |
+| Fisheye / ultrawide barrel warp | Main-camera phone perspective, straight verticals |
 
 **RAW look targets:** Handheld tilt, mild grain, imperfect focus, desaturated after pipeline—not sharpened into ad creative.
 
@@ -20,33 +21,33 @@ Bundled sources for the **Three parts** section on `/assessment`. WebPs in `publ
 
 ## Part 02 — `part-02-report-desk-source.jpg`
 
-**Winner:** `variants/part-02-candid-2.jpg` (2025-12-04, candid iPhone v2)
+**Winner:** `variants/part-02-candid-v3-2.jpg` (2025-12-04, candid iPhone v3, no barrel distortion)
 
 **Model:** Cursor `GenerateImage`, 16:9. Tonal reference only: `public/assessment/part-01-interview.webp` (not composition).
 
 **Locked prompt:**
 
-> Raw iPhone photo taken while standing at a messy working desk, candid documentary style. Hero subject: paper report bundle bound with black clip, top sheet clearly says Assessment Report in large letters and tagline Know where to start. Laptop partially visible with worn trackpad, papers and highlighter nearby, ordinary laminate desk not luxury. Crooked framing, someone's thumb shadow barely at edge OK, desaturated office colors, ceiling fluorescent glare, slight motion softness, NOT stock photo NOT DSLR editorial NOT flat lay marble, no logos.
+> Raw latest-model iPhone photo taken while standing at a messy working desk, candid documentary style, natural phone lens perspective without fisheye or barrel distortion. Hero subject: paper report bundle bound with black clip, top sheet clearly says Assessment Report in large letters and tagline Know where to start. Laptop partially visible with worn trackpad, papers and highlighter nearby, ordinary laminate desk not luxury. Crooked framing, someone's thumb shadow barely at edge OK, desaturated office colors, ceiling fluorescent glare, slight motion softness, NOT stock photo NOT DSLR editorial NOT flat lay marble, no logos.
 
-**Variants (2025-12-04):** `part-02-candid-1.jpg` … `part-02-candid-4.jpg` (rejected stock/glossy or hero team-at-desk). Legacy: `part-02-variant-a.jpg`, `part-02-variant-b.jpg` (DSLR flat lay, superseded).
+**Variants (2025-12-04 v3):** `part-02-candid-v3-1.jpg` … `part-02-candid-v3-4.jpg` (v3-2 selected; v3-1 glass reflection busy; v3-3 over-shoulder good but less laptop; v3-4 spreadsheet screen too readable). Prior: `part-02-candid-1.jpg` … `part-02-candid-4.jpg`, legacy variant-a/b.
 
-**QC:** Title reads Assessment Report; slogan on cover; laptop edge present; phone-candid cues (tilt, finger, clutter); no résumé text or fake UI hero.
+**QC:** Title reads Assessment Report; slogan on cover; laptop edge present; phone-candid cues (tilt, clutter); no résumé text or fake UI hero.
 
 ---
 
 ## Part 03 — `part-03-presentation-source.jpg`
 
-**Winner:** `variants/part-03-candid-3.jpg` (2025-12-04, candid iPhone v2)
+**Winner:** `variants/part-03-candid-v3-4.jpg` (2025-12-04, candid iPhone v3, mixed audience, front-row POV)
 
 **Model:** Cursor `GenerateImage`, 16:9. Tonal reference: `public/assessment/part-01-interview.webp`.
 
 **Locked prompt:**
 
-> Handheld iPhone snapshot from audience seat back of compact office training room. Mostly backs of heads and sides of profiles, people seated in rows of simple chairs toward front. Designer-type presenter in grey sweater standing by desk gesturing at projected slide on wall—slide content out of focus abstract bars and circles. Slight dutch tilt, mild noise, ordinary clutter water bottles on floor, cables visible, no symmetric rows, presenter not smiling at lens, documentary workshop NOT stock corporate photography.
+> Handheld latest iPhone snapshot from front row or slight aisle angle in compact office training room, closer to presenter who appears larger in frame. Mixed audience including women and men, mostly backs of heads and side profiles in simple chairs. Designer-type presenter gesturing at projected slide on wall, slide content soft out of focus abstract shapes. Slight dutch tilt, mild noise, water bottles cables on floor, natural perspective no fisheye, presenter mid-gesture not smiling at camera, documentary workshop NOT stock corporate photography.
 
-**Variants (2025-12-04):** `part-03-candid-1.jpg` … `part-03-candid-5.jpg` (candid-4 was B&W, rejected for grade mismatch). Legacy: `part-03-variant-a.jpg`, `part-03-variant-b.jpg` (DSLR small room, superseded).
+**Variants (2025-12-04 v3):** `part-03-candid-v3-1.jpg` … `part-03-candid-v3-4.jpg` (v3-4 selected; v3-1 slides too sharp; v3-2 readable placeholder slide text; v3-3 two-person only). Prior: `part-03-candid-1.jpg` … `part-03-candid-5.jpg`, legacy variant-a/b.
 
-**QC:** Back-of-room POV; presenter sweater, pointing at soft/abstract projection; no readable methodology on slides; backs of heads preferred over face close-ups.
+**QC:** Front-row / aisle POV; presenter visible gesturing at soft projection; mixed-gender audience; no readable methodology on slides.
 
 ---
 

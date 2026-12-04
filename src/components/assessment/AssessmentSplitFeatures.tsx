@@ -18,24 +18,28 @@ export function AssessmentSplitFeatures() {
                 <p className="font-mono text-[11px] uppercase tracking-widest text-muted">{item.part}</p>
               ) : null}
               <h3 className="font-body mt-2 text-xl font-semibold">{item.title}</h3>
+              <div className="mt-4 aspect-[3/2] w-[55%] max-w-[14.4rem] overflow-hidden border border-line shadow-sm lg:hidden">
+                <img
+                  src={item.imageSrc}
+                  alt={item.imageAlt}
+                  className="size-full object-cover object-center"
+                  width={300}
+                  height={200}
+                  loading="lazy"
+                />
+              </div>
+              <p className="mt-4 leading-relaxed text-muted lg:mt-2">{item.body}</p>
+            </div>
+            <div className="ml-auto hidden aspect-[3/2] w-[53%] max-w-[14.4rem] overflow-hidden border border-line shadow-sm lg:block">
               <img
                 src={item.imageSrc}
                 alt={item.imageAlt}
-                className="mt-4 w-[55%] max-w-[14.4rem] border border-line object-cover object-center shadow-sm lg:hidden"
-                width={312}
-                height={216}
+                className="size-full object-cover object-center"
+                width={300}
+                height={200}
                 loading="lazy"
               />
-              <p className="mt-4 leading-relaxed text-muted lg:mt-2">{item.body}</p>
             </div>
-            <img
-              src={item.imageSrc}
-              alt={item.imageAlt}
-              className="ml-auto hidden w-[53%] max-w-[14.4rem] border border-line object-cover object-center shadow-sm lg:block"
-              width={312}
-              height={216}
-              loading="lazy"
-            />
           </li>
         ))}
       </ol>

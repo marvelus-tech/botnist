@@ -309,7 +309,7 @@ export const staffAssessmentPage = {
           'We walk your leadership through the priorities and show one working demo on your own redacted paperwork.',
         imageSrc: '/assessment/part-03-presentation.webp',
         imageAlt:
-          'Audience-view phone snapshot of a presenter in a sweater pointing at soft slides in a small room',
+          'Front-row phone snapshot of a mixed audience watching a presenter gesture at soft slides',
       },
     ],
   },
