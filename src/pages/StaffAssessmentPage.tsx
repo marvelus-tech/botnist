@@ -1,18 +1,13 @@
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
-import { AssessmentDollarMethod } from '../components/assessment/AssessmentDollarMethod'
 import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
-import { AssessmentJourney } from '../components/assessment/AssessmentJourney'
-import { AssessmentOutcomeQuote } from '../components/assessment/AssessmentOutcomeQuote'
 import { AssessmentPricing } from '../components/assessment/AssessmentPricing'
 import { AssessmentProblemMethod } from '../components/assessment/AssessmentProblemMethod'
-import { AssessmentScenarioCards } from '../components/assessment/AssessmentScenarioCards'
 import { AssessmentSplitFeatures } from '../components/assessment/AssessmentSplitFeatures'
 import { AssessmentStats } from '../components/assessment/AssessmentStats'
 import { AssessmentTasksNotJobs } from '../components/assessment/AssessmentTasksNotJobs'
 import { AssessmentTrustBand } from '../components/assessment/AssessmentTrustBand'
 import { AssessmentValueIntro } from '../components/assessment/AssessmentValueIntro'
-import { AssessmentVisual } from '../components/assessment/AssessmentVisual'
 import { AssessmentWideBand } from '../components/assessment/AssessmentWideBand'
 import { SiteShell } from '../components/layout/SiteShell'
 import { FooterSection } from '../components/sections/FooterSection'
@@ -28,17 +23,12 @@ export function StaffAssessmentPage() {
       <AssessmentChips />
       <AssessmentProblemMethod />
       <AssessmentValueIntro />
-      <AssessmentVisual />
-      <AssessmentOutcomeQuote />
       <AssessmentSplitFeatures />
       <AssessmentTasksNotJobs />
-      <AssessmentDollarMethod />
       <AssessmentWideBand />
-      <AssessmentJourney />
       <AssessmentPricing />
       <AssessmentStats />
       <AssessmentTrustBand />
-      <AssessmentScenarioCards />
       <AssessmentFinalCta />
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
         <FooterSection showTopBorder={false} />

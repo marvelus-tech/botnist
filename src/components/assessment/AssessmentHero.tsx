@@ -1,4 +1,5 @@
 import { staffAssessmentPage } from '../../config/site'
+import { AssessmentBookCta } from './AssessmentBookCta'
 import { AssessmentSection } from './AssessmentSection'
 
 export function AssessmentHero() {
@@ -16,13 +17,18 @@ export function AssessmentHero() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 px-[var(--space-page)] pb-12 md:pb-16">
-          <div className="mx-auto grid max-w-[var(--max-content)] gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
-            <h2 className="font-display text-4xl text-balance text-paper md:text-5xl lg:text-6xl">
-              {hero.headline}
-            </h2>
-            <p className="font-body text-base leading-relaxed text-paper/90 md:text-right md:text-lg">
-              {hero.aside}
-            </p>
+          <div className="mx-auto max-w-[var(--max-content)]">
+            <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
+              <h2 className="font-display text-4xl text-balance text-paper md:text-5xl lg:text-6xl">
+                {hero.headline}
+              </h2>
+              <p className="font-body text-base leading-relaxed text-paper/90 md:text-right md:text-lg">
+                {hero.aside}
+              </p>
+            </div>
+            <div className="mt-8">
+              <AssessmentBookCta />
+            </div>
           </div>
         </div>
       </div>

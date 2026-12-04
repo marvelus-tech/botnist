@@ -50,17 +50,6 @@ export type StaffAssessmentFeature = {
   imageAlt: string
 }
 
-export type StaffAssessmentMethodStep = {
-  title: string
-  body: string
-}
-
-export type StaffAssessmentJourneyStep = {
-  title: string
-  subtitle: string
-  body: string
-}
-
 export type StaffAssessmentStat = {
   value: string
   label: string
@@ -70,13 +59,6 @@ export type StaffAssessmentTrustColumn = {
   eyebrow: string
   title: string
   body: string
-}
-
-export type StaffAssessmentScenario = {
-  role: string
-  problem: string
-  surfaced: string
-  outcome: string
 }
 
 export type StaffAssessmentPageContent = {
@@ -92,11 +74,6 @@ export type StaffAssessmentPageContent = {
     body: string
     points: string[]
   }
-  method: {
-    eyebrow: string
-    headline: string
-    steps: StaffAssessmentMethodStep[]
-  }
   valueIntro: {
     eyebrow: string
     headline: string
@@ -104,12 +81,6 @@ export type StaffAssessmentPageContent = {
     secondaryCtaLabel: string
     secondaryCtaHref: string
   }
-  visual: {
-    imageSrc: string
-    imageAlt: string
-    caption: string
-  }
-  outcomeQuote: string
   wideBand: {
     imageSrc: string
     imageAlt: string
@@ -126,19 +97,6 @@ export type StaffAssessmentPageContent = {
     bullets: string[]
     ownerNote: string
   }
-  dollarMethod: {
-    headline: string
-    formula: string
-    bullets: string[]
-    example: string
-    honesty: string
-  }
-  journey: {
-    id: string
-    eyebrow: string
-    headline: string
-    steps: StaffAssessmentJourneyStep[]
-  }
   pricing: {
     headline: string
     range: string
@@ -151,7 +109,6 @@ export type StaffAssessmentPageContent = {
     imageAlt: string
     columns: StaffAssessmentTrustColumn[]
   }
-  scenarios: StaffAssessmentScenario[]
   finalCta: {
     headline: string
     body: string
@@ -297,11 +254,11 @@ export const staffAssessmentPage = {
   hero: {
     headline: 'Ask the people doing the work',
     aside:
-      'Interviews with the people on the tools. Dollar-mapped tasks and a demo on your real paperwork.',
+      'Staff interviews, leadership-ready findings, and one demo on your real paperwork. Book when you want clarity before a big build.',
     imageSrc: '/assessment/hero.webp',
     imageAlt: 'Team collaborating at a desk, warm office light, planning session',
   },
-  chips: ['Interview staff', 'Dollar-map tasks', 'Rank priorities', 'Demo on your docs'],
+  chips: ['Interview staff', 'Prioritised findings', 'Leadership readout', 'Demo on your docs'],
   problem: {
     headline: 'Most owners sense lost time. Few can see where.',
     body: 'The people doing the work usually know. They rarely get asked.',
@@ -310,35 +267,14 @@ export const staffAssessmentPage = {
       'People doing quoting, chasing, and data entry rarely walk anyone through their day.',
     ],
   },
-  method: {
-    eyebrow: 'How we operate',
-    headline: 'Two moves. That is the whole method.',
-    steps: [
-      {
-        title: 'Interview the people doing the work',
-        body: 'Short survey plus an initial chat by staff role. We learn what actually happens in a week, not what the process diagram says.',
-      },
-      {
-        title: 'Show leadership time and money',
-        body: 'We turn what your team tells us into hours and dollars per repeat task, ranked so you can see which fixes are worth paying for.',
-      },
-    ],
-  },
   valueIntro: {
     eyebrow: 'Staff AI assessment',
-    headline: 'The assessment behind clearer AI decisions',
+    headline: 'Clear priorities before a big AI build',
     body:
-      'We ask staff where the week goes, map every repeat task to dollars, and deliver a ranked findings report plus one working demo on your redacted paperwork. Built for founders and teams from 1 to many staff.',
+      'We talk to your team, synthesise what we hear into a leadership-ready findings report, and finish with a presentation plus one working demo on redacted paperwork. For founders and growing teams who want evidence, not guesswork.',
     secondaryCtaLabel: 'See the three parts',
     secondaryCtaHref: '#how-it-works',
   },
-  visual: {
-    imageSrc: '/assessment/mock-report.webp',
-    imageAlt: 'Sample layout of a ranked findings report with task costs and a demo wireframe',
-    caption: 'Illustrative report layout: your version uses your tasks and numbers.',
-  },
-  outcomeQuote:
-    'Every repeat task in dollars, ranked, with something you can click on the paperwork your team already uses.',
   wideBand: {
     imageSrc: '/assessment/band-office.webp',
     imageAlt: 'Wide view of a modern workspace with desks and natural light',
@@ -352,7 +288,7 @@ export const staffAssessmentPage = {
         part: 'Part 1',
         title: 'Staff questionnaire and role chats',
         body:
-          'About five minutes per person on a short survey, then an initial chat by staff role from about fifteen minutes depending on activities and complexity. More complex or higher-risk tasks may need a separate session. Chats can use an AI note-taker so nobody has to scribble notes.',
+          'A short survey and confidential conversations by role. We learn what actually happens in a week, not what the process diagram says.',
         imageSrc: '/assessment/part-01-interview.webp',
         imageAlt:
           'Two colleagues at a desk in conversation, one taking notes while the other explains their work',
@@ -361,7 +297,7 @@ export const staffAssessmentPage = {
         part: 'Part 2',
         title: 'Findings report',
         body:
-          'Every repeat task with times per week, minutes each, hours per year, and dollars per year, ranked by value. Grouped by task and role. No names.',
+          'Repeat work summarised and prioritised for leadership. Grouped by task and role. No names in the report.',
         imageSrc: '/assessment/part-02-report-desk.webp',
         imageAlt: 'Printed reports and documents spread on a desk next to a laptop',
       },
@@ -369,7 +305,7 @@ export const staffAssessmentPage = {
         part: 'Part 3',
         title: 'Findings presentation and demo',
         body:
-          'We walk your leadership through the ranked list and show one working demo built on your own redacted paperwork, such as a quote or invoice.',
+          'We walk your leadership through the priorities and show one working demo on your own redacted paperwork.',
         imageSrc: '/assessment/part-03-presentation.webp',
         imageAlt: 'Presenter addressing staff seated in a meeting room',
       },
@@ -384,47 +320,7 @@ export const staffAssessmentPage = {
       'The goal is to remove grunt work so people can do more interesting work.',
       'Time cost to staff: a short survey and an initial chat by role. One coordination call for the owner.',
     ],
-    ownerNote: 'For you, that means honest numbers, not guarded ones.',
-  },
-  dollarMethod: {
-    headline: 'Every repeat task becomes a dollar figure',
-    formula:
-      'For each task: times per week × minutes each × your pay rate × 52 weeks = dollars per year.',
-    bullets: [
-      'We ask about how many times a week and how many minutes each. Counting events works better than guessing annual hours.',
-      'We use your pay rates when you share them. If you prefer not to, we agree a sensible rate with you.',
-    ],
-    example:
-      'Illustrative only: ten quotes a week at about sixty minutes each is ten hours a week, about 520 hours a year. At A$54 an hour that is about A$28,000 a year on that task alone.',
-    honesty:
-      'Recovered time is capacity, not cash, until spend stops, a hire is avoided, or waiting work gets cleared.',
-  },
-  journey: {
-    id: 'journey',
-    eyebrow: 'Your path',
-    headline: 'Four steps from first chat to optional build',
-    steps: [
-      {
-        title: 'Short fit chat',
-        subtitle: 'About ten minutes',
-        body: 'We confirm scope, timing, and whether staff-level assessment is the right first step.',
-      },
-      {
-        title: 'Paid assessment',
-        subtitle: 'Questionnaire, interviews, report',
-        body: 'Your team completes the survey and chats. We produce the ranked findings report.',
-      },
-      {
-        title: 'Findings presentation',
-        subtitle: 'Ranked list and working demo',
-        body: 'Leadership sees the numbers and clicks through one demo on your paperwork.',
-      },
-      {
-        title: 'Optional ongoing build',
-        subtitle: 'Only if you want it',
-        body: 'Monthly implementation and support scoped from what the assessment found. You choose what to fix with the numbers in front of you.',
-      },
-    ],
+    ownerNote: 'For you, that means honest input, not guarded answers.',
   },
   pricing: {
     headline: 'Start with the assessment',
@@ -436,7 +332,7 @@ export const staffAssessmentPage = {
   stats: [
     { value: '3', label: 'Parts: survey, report, presentation' },
     { value: 'No names', label: 'In the findings report' },
-    { value: '~15 min', label: 'Per role guide for the initial chat' },
+    { value: 'Your docs', label: 'Demo on redacted paperwork' },
   ],
   trust: {
     imageSrc: '/assessment/trust-desk.webp',
@@ -459,30 +355,10 @@ export const staffAssessmentPage = {
       },
     ],
   },
-  scenarios: [
-    {
-      role: 'Operations lead',
-      problem: 'Staff retyped the same client details into three systems every week.',
-      surfaced: 'Hours mapped to dollars; intake and CRM updates ranked as the top two fixes.',
-      outcome: 'Leadership had a short list with ROI, not a generic AI slide deck.',
-    },
-    {
-      role: 'Founder',
-      problem: 'Too many “we should automate something” opinions, no shared picture of cost.',
-      surfaced: 'Repeat admin work quantified across a team of four.',
-      outcome: 'One demo on real forms made the first project obvious.',
-    },
-    {
-      role: 'Practice manager',
-      problem: 'Reception and back office drowned in follow-ups and filing.',
-      surfaced: 'Reminder and filing loops scored highest on pain and annualized cost.',
-      outcome: 'Report separated quick wins from longer integrations.',
-    },
-  ],
   finalCta: {
-    headline: 'Book when you want numbers before a big build',
+    headline: 'Book an assessment',
     body:
-      'Get a ranked report, honest staff input, and one demo on your paperwork. Optional monthly build after that, scoped from the findings.',
+      'Talk to us about scope and timing. You get staff input, a findings report, a leadership readout, and one demo on your paperwork.',
     priceHint: 'A$1,500 to A$6,000 by headcount (AUD ex GST)',
   },
   bookCta: {
@@ -526,7 +402,7 @@ export const seo = {
   staffAssessment: {
     title: 'Staff AI & Automation Assessment | BOTNIST',
     description:
-      'Ask staff where time goes. Dollar-mapped repeat tasks, a ranked findings report with no names, and a demo on your paperwork. Teams from 1 to many. A$1,500 to A$6,000 by headcount.',
+      'Staff-led assessment for clearer AI priorities: confidential role interviews, a leadership findings report with no names, and a demo on your paperwork. A$1,500 to A$6,000 by headcount.',
     path: '/assessment',
   },
 } satisfies Record<string, RouteSeo>

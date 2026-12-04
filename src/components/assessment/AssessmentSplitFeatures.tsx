@@ -31,7 +31,7 @@ export function AssessmentSplitFeatures() {
             <img
               src={item.imageSrc}
               alt={item.imageAlt}
-              className="hidden w-[88%] max-w-sm ml-auto border border-line object-cover object-center shadow-sm lg:block"
+              className="ml-auto hidden w-[88%] max-w-sm border border-line object-cover object-center shadow-sm lg:block"
               width={520}
               height={360}
               loading="lazy"
