@@ -144,15 +144,6 @@ export type StaffAssessmentPageContent = {
     creditNote: string
   }
   stats: StaffAssessmentStat[]
-  exclusions: {
-    headline: string
-    items: string[]
-    disclaimer: string
-  }
-  measured: {
-    headline: string
-    body: string
-  }
   trust: {
     imageSrc: string
     imageAlt: string
@@ -438,22 +429,6 @@ export const staffAssessmentPage = {
     { value: 'No names', label: 'In the findings report' },
     { value: '~15 min', label: 'Per role guide for the initial chat' },
   ],
-  exclusions: {
-    headline: 'What is not included',
-    items: [
-      'Software licences and subscriptions',
-      'API, model, and usage charges',
-      'Notification and message delivery costs',
-      'Large custom builds outside agreed scope',
-      'Legal or cyber security advice (use your lawyer or security specialist)',
-    ],
-    disclaimer: 'Plain list up front so there are fewer surprises later.',
-  },
-  measured: {
-    headline: 'Measured, not assumed',
-    body:
-      'When you move from assessment into build, we baseline time and volume on real work before launch, then re-measure at 30, 60, and 90 days. Hours only count as dollars when spend stops, a hire is avoided, or backlog clears.',
-  },
   trust: {
     imageSrc: '/assessment/trust-desk.webp',
     imageAlt: 'Desk with paperwork and phone, suggesting confidential client work',

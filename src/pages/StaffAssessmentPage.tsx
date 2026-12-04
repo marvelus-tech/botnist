@@ -1,6 +1,5 @@
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
 import { AssessmentDollarMethod } from '../components/assessment/AssessmentDollarMethod'
-import { AssessmentExclusions } from '../components/assessment/AssessmentExclusions'
 import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
 import { AssessmentJourney } from '../components/assessment/AssessmentJourney'
@@ -39,7 +38,6 @@ export function StaffAssessmentPage() {
       <AssessmentPricing />
       <AssessmentStats />
       <AssessmentTrustBand />
-      <AssessmentExclusions />
       <AssessmentScenarioCards />
       <AssessmentFinalCta />
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
