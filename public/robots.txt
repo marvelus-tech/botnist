@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://botnist.com/sitemap.xml
+
+# LLM / crawler summary: https://botnist.com/llms.txt

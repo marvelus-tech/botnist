@@ -2,14 +2,17 @@ import { Link } from 'react-router-dom'
 import { HireInquiryForm } from '../components/forms/HireInquiryForm'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
+import { JsonLd } from '../components/seo/JsonLd'
 import { hire, seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { webPageJsonLd } from '../lib/structuredData'
 
 export function HireInquiryPage() {
   usePageMeta(seo.hire)
 
   return (
     <SiteShell showSideNav={false}>
+      <JsonLd data={webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)} />
       <article className="max-w-xl py-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Hire</p>
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>

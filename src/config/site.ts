@@ -40,6 +40,8 @@ export type RouteSeo = {
   title: string
   description: string
   path: string
+  /** Raster preferred for social crawlers; defaults to site.ogImage */
+  ogImage?: string
 }
 
 export type StaffAssessmentFeature = {
@@ -432,25 +434,26 @@ export const seo = {
   home: {
     title: 'BOTNIST | AI automation in plain language',
     description:
-      'Botnist.com links to projects, products, hire, and community on one scroll page. AI automation and builds explained in plain language.',
+      'Botnist.com lists open projects, products, hire, and community. Plain-language AI automation, agent-native builds, and staff assessments for operator-led teams.',
     path: '/',
   },
   privacy: {
     title: 'Privacy | BOTNIST',
     description:
-      'Privacy policy placeholder for Botnist.com. Describes analytics, email, and data handling once final tooling is selected before the public launch.',
+      'Privacy policy for botnist.com: how we handle contact form messages, outbound links, and analytics. Updated with final tooling choices before the public launch.',
     path: '/privacy',
   },
   hire: {
     title: 'Hire | BOTNIST',
     description:
-      'Start a BOTNIST project: staff AI assessment, agent-native product builds, or implementation from your report. Plain-language form for goals, stack, budget, and timeline.',
+      'Start a BOTNIST project: staff assessment, agent-native product builds, or implementation after your report. Plain form for goals, stack, budget, and timeline.',
     path: '/hire',
   },
   staffAssessment: {
     title: 'Staff AI & Automation Assessment | BOTNIST',
     description:
-      'Staff-led assessment for clearer AI priorities: confidential role interviews, a leadership findings report with no names, and a demo on your paperwork. $1,500 to $6,000 by headcount.',
+      'Staff AI assessment: confidential interviews, ranked findings (no names), readout and demo on your docs. $1,500 to $6,000. Free if under 10 hours per week found.',
     path: '/assessment',
+    ogImage: '/assessment/hero.webp',
   },
 } satisfies Record<string, RouteSeo>

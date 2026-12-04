@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
+import { JsonLd } from '../components/seo/JsonLd'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { webPageJsonLd } from '../lib/structuredData'
 
 export function PrivacyPage() {
   usePageMeta(seo.privacy)
 
   return (
     <SiteShell showSideNav={false}>
+      <JsonLd data={webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)} />
       <article className="max-w-2xl py-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
         <h1 className="font-display mt-3 text-4xl">Privacy</h1>

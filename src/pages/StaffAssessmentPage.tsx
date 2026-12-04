@@ -12,14 +12,17 @@ import { AssessmentValueIntro } from '../components/assessment/AssessmentValueIn
 import { AssessmentWideBand } from '../components/assessment/AssessmentWideBand'
 import { SiteShell } from '../components/layout/SiteShell'
 import { FooterSection } from '../components/sections/FooterSection'
+import { JsonLd } from '../components/seo/JsonLd'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { assessmentFaqJsonLd, assessmentServiceJsonLd } from '../lib/structuredData'
 
 export function StaffAssessmentPage() {
   usePageMeta(seo.staffAssessment)
 
   return (
     <SiteShell layout="marketing">
+      <JsonLd data={[assessmentFaqJsonLd(), assessmentServiceJsonLd()]} />
       <AssessmentHero />
       <AssessmentChips />
       <AssessmentProblemMethod />

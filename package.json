@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint . && npm run check:copy && node scripts/check-assessment-assets.mjs",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "lint": "eslint . && npm run check:copy && node scripts/check-assessment-assets.mjs && node scripts/check-seo-copy.mjs",
     "check:copy": "node scripts/check-currency-copy.mjs",
     "preview": "vite preview"
   },
@@ -34,6 +34,7 @@
     "oxlint": "^1.94.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.74.0",
+    "playwright": "^1.57.0",
     "vite": "^8.4.1"
   }
 }

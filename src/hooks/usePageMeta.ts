@@ -5,6 +5,7 @@ type PageMetaInput = {
   title: string
   description: string
   path: string
+  ogImage?: string
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -28,17 +29,21 @@ function upsertCanonical(href: string) {
   el.setAttribute('href', href)
 }
 
-export function usePageMeta({ title, description, path }: PageMetaInput) {
+export function usePageMeta({ title, description, path, ogImage }: PageMetaInput) {
   useEffect(() => {
+    const pageUrl = `${site.canonicalUrl}${path === '/' ? '' : path}`
+    const imagePath = ogImage ?? site.ogImage
     document.title = title
     upsertMeta('name', 'description', description)
     upsertMeta('property', 'og:title', title)
     upsertMeta('property', 'og:description', description)
-    upsertMeta('property', 'og:url', `${site.canonicalUrl}${path === '/' ? '' : path}`)
-    upsertMeta('property', 'og:image', `${site.canonicalUrl}${site.ogImage}`)
+    upsertMeta('property', 'og:url', pageUrl)
+    upsertMeta('property', 'og:type', 'website')
+    upsertMeta('property', 'og:image', `${site.canonicalUrl}${imagePath}`)
     upsertMeta('name', 'twitter:card', 'summary_large_image')
     upsertMeta('name', 'twitter:title', title)
     upsertMeta('name', 'twitter:description', description)
-    upsertCanonical(`${site.canonicalUrl}${path === '/' ? '' : path}`)
-  }, [title, description, path])
+    upsertMeta('name', 'twitter:image', `${site.canonicalUrl}${imagePath}`)
+    upsertCanonical(pageUrl)
+  }, [title, description, path, ogImage])
 }
