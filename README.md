@@ -23,6 +23,8 @@ npm run build
 npm run lint
 ```
 
+**Contributing:** User-facing prices use `$` without an `A` prefix (e.g. `$1,500`). Do not add `AUD ex GST` footnotes or “priced in AUD” wording. `npm run lint` runs `check:copy` to enforce this.
+
 ## Edit content before launch
 
 All copy, links, and SEO strings live in **`src/config/site.ts`**. Search for `TODO: set before launch`.

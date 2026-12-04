@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run check:copy",
+    "check:copy": "node scripts/check-currency-copy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
