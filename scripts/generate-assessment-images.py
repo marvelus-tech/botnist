@@ -71,6 +71,33 @@ def trust_desk() -> None:
     save_webp(img, "trust-desk.webp", quality=78)
 
 
+def part_interview() -> None:
+    img = fetch_photo(
+        "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=80",
+        1200,
+        800,
+    )
+    save_webp(img, "part-01-interview.webp", quality=78)
+
+
+def part_report_desk() -> None:
+    img = fetch_photo(
+        "https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=1200&q=80",
+        1200,
+        800,
+    )
+    save_webp(img, "part-02-report-desk.webp", quality=78)
+
+
+def part_presentation() -> None:
+    img = fetch_photo(
+        "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+        1200,
+        800,
+    )
+    save_webp(img, "part-03-presentation.webp", quality=78)
+
+
 def mock_report() -> None:
     w, h = 1200, 900
     img = Image.new("RGB", (w, h), PAPER)
@@ -114,3 +141,6 @@ if __name__ == "__main__":
     band_office()
     trust_desk()
     mock_report()
+    part_interview()
+    part_report_desk()
+    part_presentation()

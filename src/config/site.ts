@@ -46,6 +46,8 @@ export type StaffAssessmentFeature = {
   part?: string
   title: string
   body: string
+  imageSrc: string
+  imageAlt: string
 }
 
 export type StaffAssessmentMethodStep = {
@@ -351,18 +353,25 @@ export const staffAssessmentPage = {
         title: 'Staff questionnaire and role chats',
         body:
           'About five minutes per person on a short survey, then an initial chat by staff role from about fifteen minutes depending on activities and complexity. More complex or higher-risk tasks may need a separate session. Chats can use an AI note-taker so nobody has to scribble notes.',
+        imageSrc: '/assessment/part-01-interview.webp',
+        imageAlt:
+          'Two colleagues at a desk in conversation, one taking notes while the other explains their work',
       },
       {
         part: 'Part 2',
         title: 'Findings report',
         body:
           'Every repeat task with times per week, minutes each, hours per year, and dollars per year, ranked by value. Grouped by task and role. No names.',
+        imageSrc: '/assessment/part-02-report-desk.webp',
+        imageAlt: 'Printed reports and documents spread on a desk next to a laptop',
       },
       {
         part: 'Part 3',
         title: 'Findings presentation and demo',
         body:
           'We walk your leadership through the ranked list and show one working demo built on your own redacted paperwork, such as a quote or invoice.',
+        imageSrc: '/assessment/part-03-presentation.webp',
+        imageAlt: 'Presenter addressing staff seated in a meeting room',
       },
     ],
   },
