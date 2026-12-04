@@ -14,11 +14,16 @@ export function AssessmentHero() {
           height={1080}
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/70 to-paper/20" />
-        <div className="relative mx-auto flex min-h-[60vh] max-w-[var(--max-content)] flex-col justify-end px-[var(--space-page)] pb-16 pt-32 md:min-h-[70vh] md:pb-20">
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Staff assessment</p>
-          <h2 className="font-display mt-4 max-w-3xl text-4xl text-balance md:text-5xl">{hero.headline}</h2>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{hero.subline}</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 px-[var(--space-page)] pb-12 md:pb-16">
+          <div className="mx-auto grid max-w-[var(--max-content)] gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end">
+            <h2 className="font-display text-4xl text-balance text-paper md:text-5xl lg:text-6xl">
+              {hero.headline}
+            </h2>
+            <p className="font-body text-base leading-relaxed text-paper/90 md:text-right md:text-lg">
+              {hero.aside}
+            </p>
+          </div>
         </div>
       </div>
     </AssessmentSection>

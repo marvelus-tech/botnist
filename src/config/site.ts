@@ -80,7 +80,7 @@ export type StaffAssessmentScenario = {
 export type StaffAssessmentPageContent = {
   hero: {
     headline: string
-    subline: string
+    aside: string
     imageSrc: string
     imageAlt: string
   }
@@ -294,8 +294,8 @@ export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as cons
 export const staffAssessmentPage = {
   hero: {
     headline: 'Ask the people doing the work',
-    subline:
-      'We find where your team loses time, put a dollar figure on every repeat task, and leave you with ranked priorities plus a demo on your paperwork.',
+    aside:
+      'Interviews with the people on the tools. Dollar-mapped tasks and a demo on your real paperwork.',
     imageSrc: '/assessment/hero.webp',
     imageAlt: 'Team collaborating at a desk, warm office light, planning session',
   },
