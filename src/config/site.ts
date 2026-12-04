@@ -256,7 +256,8 @@ export const staffAssessmentPage = {
     aside:
       'Deep dive where the work happens. Staff input to leadership findings.',
     imageSrc: '/assessment/hero.webp',
-    imageAlt: 'Team collaborating at a desk, warm office light, planning session',
+    imageAlt:
+      'Over-the-shoulder view of someone in a BOTNIST tee typing on a laptop in a brick-walled office',
   },
   chips: ['Interview staff', 'Prioritised findings', 'Leadership readout', 'Demo on your docs'],
   problem: {
@@ -277,7 +278,8 @@ export const staffAssessmentPage = {
   },
   wideBand: {
     imageSrc: '/assessment/band-office.webp',
-    imageAlt: 'Wide view of a modern workspace with desks and natural light',
+    imageAlt:
+      'Wide view of an open-plan office with oak desks, plants, and window light in a white-brick workspace',
   },
   splitFeatures: {
     id: 'how-it-works',
@@ -291,7 +293,7 @@ export const staffAssessmentPage = {
           'A short survey and confidential conversations by role. We learn what actually happens in a week, not what the process diagram says.',
         imageSrc: '/assessment/part-01-interview.webp',
         imageAlt:
-          'Two colleagues at a desk in conversation, one taking notes while the other explains their work',
+          'Two colleagues at a desk in conversation during a staff interview, one in a BOTNIST tee taking notes',
       },
       {
         part: 'Part 2',
@@ -338,7 +340,8 @@ export const staffAssessmentPage = {
   ],
   trust: {
     imageSrc: '/assessment/trust-desk.webp',
-    imageAlt: 'Desk with paperwork and phone, suggesting confidential client work',
+    imageAlt:
+      'Close-up of a desk with folders, a phone, and paperwork in the same office, suggesting confidential work',
     columns: [
       {
         eyebrow: 'Confidentiality',

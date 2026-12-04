@@ -1,6 +1,46 @@
-# Assessment part image sources
+# Assessment image sources
 
-Bundled sources for the **Three parts** section on `/assessment`. WebPs in `public/assessment/` are produced by `scripts/generate-assessment-images.py` via `_process_part_photo` (saturation ~0.15, contrast ~1.08, 1200×800, WebP quality ~78, target &lt;200 KB).
+Bundled JPEG sources for `/assessment`. WebPs in `public/assessment/` are produced by `scripts/generate-assessment-images.py` via `_grade` + `_cover_crop` (saturation ~0.15, contrast ~1.08, WebP quality ~78, target &lt;200 KB). No Unsplash or network fetch.
+
+## Brand tee reference
+
+`brand-tee-reference.png` is rendered from `public/og-card.svg` for GenerateImage `reference_image_paths` when BOTNIST apparel appears.
+
+## Hero — `hero-source.jpg`
+
+**Winner:** `variants/editorial-hero-variant-a.jpg` (2025-12-04)
+
+**Prompt (16:9 editorial DSLR):** Over-the-shoulder, person in cream BOTNIST serif tee typing on laptop, white-brick office, warm window light, shallow DOF, darker lower third for CSS scrim. No magenta/pink laptop glow.
+
+**Variants:** `editorial-hero-variant-a.jpg` … `editorial-hero-variant-d.jpg`
+
+## Band office — `band-office-source.jpg`
+
+**Winner:** `variants/editorial-band-variant-a.jpg` (same fictional white-brick open office set)
+
+**Prompt:** Wide empty open plan, oak/white desks, window light, plants, editorial agency grade, not symmetric stock.
+
+**Variants:** `editorial-band-variant-a.jpg` … `editorial-band-variant-d.jpg`
+
+## Trust desk — `trust-desk-source.jpg`
+
+**Winner:** `variants/editorial-trust-variant-a.jpg`
+
+**Prompt:** Confidential-work desk in same office: folders, phone edge, paperwork without readable client text.
+
+**Variants:** `editorial-trust-variant-a.jpg` … `editorial-trust-variant-d.jpg`
+
+## Part 01 interview — `part-01-interview-source.jpg`
+
+**Winner:** `variants/editorial-part01-variant-a.jpg`
+
+**Prompt (4:3 source, cropped to 1200×800):** Staff interview at desk, BOTNIST tee on facilitator, notes + laptop, candid editorial two-shot.
+
+**Variants:** `editorial-part01-variant-a.jpg` … `editorial-part01-variant-d.jpg`
+
+---
+
+## Part 02 / 03 (candid iPhone row)
 
 ## Anti-stock rubric (accept / reject)
 
@@ -66,4 +106,4 @@ gen.part_presentation()
 "
 ```
 
-Or run the full `generate-assessment-images.py` (also refreshes hero/band/trust from Unsplash).
+Or run the full `python3 scripts/generate-assessment-images.py` to refresh every assessment WebP from bundled sources.

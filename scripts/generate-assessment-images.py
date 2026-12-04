@@ -3,14 +3,21 @@
 
 from __future__ import annotations
 
-import urllib.request
-from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "public" / "assessment"
 OUT.mkdir(parents=True, exist_ok=True)
+
+ASSETS = Path(__file__).resolve().parent / "assessment-assets"
+
+HERO_SOURCE = ASSETS / "hero-source.jpg"
+BAND_SOURCE = ASSETS / "band-office-source.jpg"
+TRUST_SOURCE = ASSETS / "trust-desk-source.jpg"
+PART_01_SOURCE = ASSETS / "part-01-interview-source.jpg"
+PART_02_SOURCE = ASSETS / "part-02-report-desk-source.jpg"
+PART_03_SOURCE = ASSETS / "part-03-presentation-source.jpg"
 
 PAPER = (246, 244, 239)
 INK = (26, 26, 26)
@@ -27,89 +34,69 @@ def save_webp(img: Image.Image, name: str, quality: int = 82) -> None:
     print(f"{path.name}: {path.stat().st_size / 1024:.1f} KB")
 
 
-def fetch_photo(url: str, w: int, h: int) -> Image.Image:
-    req = urllib.request.Request(url, headers={"User-Agent": "botnist-asset-gen/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = resp.read()
-    img = Image.open(BytesIO(data)).convert("RGB")
-    img = ImageEnhance.Color(img).enhance(0.15)
-    img = ImageEnhance.Contrast(img).enhance(1.08)
-    img = img.resize((w, h), Image.Resampling.LANCZOS)
-    return img
+def _grade(img: Image.Image) -> Image.Image:
+    img = ImageEnhance.Color(img.convert("RGB")).enhance(0.15)
+    return ImageEnhance.Contrast(img).enhance(1.08)
+
+
+def _cover_crop(img: Image.Image, w: int, h: int) -> Image.Image:
+    target = w / h
+    src_w, src_h = img.size
+    src_aspect = src_w / src_h
+    if src_aspect > target:
+        new_w = int(src_h * target)
+        left = (src_w - new_w) // 2
+        img = img.crop((left, 0, left + new_w, src_h))
+    elif src_aspect < target:
+        new_h = int(src_w / target)
+        top = (src_h - new_h) // 2
+        img = img.crop((0, top, src_w, top + new_h))
+    return img.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def _process_editorial(img: Image.Image, w: int, h: int) -> Image.Image:
+    return _grade(_cover_crop(img, w, h))
+
+
+def _open_source(path: Path, label: str) -> Image.Image:
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {path}; see assessment-assets README ({label}).")
+    return Image.open(path)
 
 
 def hero() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80",
-        1920,
-        1080,
-    )
-    overlay = Image.new("RGBA", img.size, (246, 244, 239, 0))
-    draw = ImageDraw.Draw(overlay)
-    for y in range(img.height):
-        alpha = int(140 * (y / img.height))
-        draw.line([(0, y), (img.width, y)], fill=(246, 244, 239, min(alpha, 200)))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    img = _open_source(HERO_SOURCE, "hero")
+    img = _process_editorial(img, 1920, 1080)
     save_webp(img, "hero.webp", quality=78)
 
 
 def band_office() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80",
-        1920,
-        720,
-    )
+    img = _open_source(BAND_SOURCE, "band office")
+    img = _process_editorial(img, 1920, 720)
     save_webp(img, "band-office.webp", quality=78)
 
 
 def trust_desk() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=1920&q=80",
-        1920,
-        900,
-    )
+    img = _open_source(TRUST_SOURCE, "trust desk")
+    img = _process_editorial(img, 1920, 900)
     save_webp(img, "trust-desk.webp", quality=78)
 
 
 def part_interview() -> None:
-    img = fetch_photo(
-        "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=80",
-        1200,
-        800,
-    )
+    img = _open_source(PART_01_SOURCE, "part 01 interview")
+    img = _process_editorial(img, 1200, 800)
     save_webp(img, "part-01-interview.webp", quality=78)
 
 
-ASSETS = Path(__file__).resolve().parent / "assessment-assets"
-
-# Part 02/03: candid iPhone-style AI sources (see assessment-assets README); bundled for reproducible reruns.
-PART_02_SOURCE = ASSETS / "part-02-report-desk-source.jpg"
-PART_03_SOURCE = ASSETS / "part-03-presentation-source.jpg"
-
-
-def _process_part_photo(img: Image.Image, w: int, h: int) -> Image.Image:
-    img = ImageEnhance.Color(img.convert("RGB")).enhance(0.15)
-    img = ImageEnhance.Contrast(img).enhance(1.08)
-    return img.resize((w, h), Image.Resampling.LANCZOS)
-
-
 def part_report_desk() -> None:
-    if not PART_02_SOURCE.is_file():
-        raise FileNotFoundError(
-            f"Missing {PART_02_SOURCE}; regenerate part-02 source (see assessment-assets README)."
-        )
-    img = Image.open(PART_02_SOURCE)
-    img = _process_part_photo(img, 1200, 800)
+    img = _open_source(PART_02_SOURCE, "part 02")
+    img = _process_editorial(img, 1200, 800)
     save_webp(img, "part-02-report-desk.webp", quality=78)
 
 
 def part_presentation() -> None:
-    if not PART_03_SOURCE.is_file():
-        raise FileNotFoundError(
-            f"Missing {PART_03_SOURCE}; regenerate part-03 source (see assessment-assets README)."
-        )
-    img = Image.open(PART_03_SOURCE)
-    img = _process_part_photo(img, 1200, 800)
+    img = _open_source(PART_03_SOURCE, "part 03")
+    img = _process_editorial(img, 1200, 800)
     save_webp(img, "part-03-presentation.webp", quality=78)
 
 
