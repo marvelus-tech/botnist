@@ -254,7 +254,7 @@ export const staffAssessmentPage = {
   hero: {
     headline: 'Ask the people doing the work',
     aside:
-      'Staff interviews, leadership-ready findings, and one demo on your real paperwork. Book when you want clarity before a big build.',
+      'Deep dive where the work happens. Staff input to leadership findings.',
     imageSrc: '/assessment/hero.webp',
     imageAlt: 'Team collaborating at a desk, warm office light, planning session',
   },
