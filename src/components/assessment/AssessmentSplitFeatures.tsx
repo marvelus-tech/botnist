@@ -10,13 +10,15 @@ export function AssessmentSplitFeatures() {
       <div className="grid gap-16 lg:grid-cols-2 lg:items-start">
         <div className="space-y-12">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">How it works</p>
-            <h2 className="font-display mt-2 text-3xl text-balance">What happens during the assessment</h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{splitFeatures.eyebrow}</p>
+            <h2 className="font-display mt-2 text-3xl text-balance">{splitFeatures.headline}</h2>
           </div>
           <ol className="space-y-10">
-            {splitFeatures.items.map((item, index) => (
+            {splitFeatures.items.map((item) => (
               <li key={item.title} className="border-l-2 border-ink pl-5">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-muted">Step {index + 1}</p>
+                {item.part ? (
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-muted">{item.part}</p>
+                ) : null}
                 <h3 className="font-body mt-2 text-xl font-semibold">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted">{item.body}</p>
               </li>

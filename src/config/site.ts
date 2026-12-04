@@ -43,7 +43,19 @@ export type RouteSeo = {
 }
 
 export type StaffAssessmentFeature = {
+  part?: string
   title: string
+  body: string
+}
+
+export type StaffAssessmentMethodStep = {
+  title: string
+  body: string
+}
+
+export type StaffAssessmentJourneyStep = {
+  title: string
+  subtitle: string
   body: string
 }
 
@@ -73,6 +85,16 @@ export type StaffAssessmentPageContent = {
     imageAlt: string
   }
   chips: string[]
+  problem: {
+    headline: string
+    body: string
+    points: string[]
+  }
+  method: {
+    eyebrow: string
+    headline: string
+    steps: StaffAssessmentMethodStep[]
+  }
   valueIntro: {
     eyebrow: string
     headline: string
@@ -92,9 +114,45 @@ export type StaffAssessmentPageContent = {
   }
   splitFeatures: {
     id: string
+    eyebrow: string
+    headline: string
     items: StaffAssessmentFeature[]
   }
+  tasksNotJobs: {
+    headline: string
+    intro: string
+    bullets: string[]
+    ownerNote: string
+  }
+  dollarMethod: {
+    headline: string
+    formula: string
+    bullets: string[]
+    example: string
+    honesty: string
+  }
+  journey: {
+    id: string
+    eyebrow: string
+    headline: string
+    steps: StaffAssessmentJourneyStep[]
+  }
+  pricing: {
+    headline: string
+    range: string
+    body: string
+    creditNote: string
+  }
   stats: StaffAssessmentStat[]
+  exclusions: {
+    headline: string
+    items: string[]
+    disclaimer: string
+  }
+  measured: {
+    headline: string
+    body: string
+  }
   trust: {
     imageSrc: string
     imageAlt: string
@@ -244,19 +302,41 @@ export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as cons
 
 export const staffAssessmentPage = {
   hero: {
-    headline: 'For teams buried in repeat work',
+    headline: 'Ask the people doing the work',
     subline:
-      'Interviews with the people on the tools, dollar-mapped tasks, and a demo on your real paperwork.',
+      'We find where your team loses time, put a dollar figure on every repeat task, and leave you with ranked priorities plus a demo on your paperwork.',
     imageSrc: '/assessment/hero.webp',
     imageAlt: 'Team collaborating at a desk, warm office light, planning session',
   },
   chips: ['Interview staff', 'Dollar-map tasks', 'Rank priorities', 'Demo on your docs'],
+  problem: {
+    headline: 'Most owners sense lost time. Few can see where.',
+    body: 'The people doing the work usually know. They rarely get asked.',
+    points: [
+      'Reviews often start and stop with the owner.',
+      'People doing quoting, chasing, and data entry rarely walk anyone through their day.',
+    ],
+  },
+  method: {
+    eyebrow: 'How we operate',
+    headline: 'Two moves. That is the whole method.',
+    steps: [
+      {
+        title: 'Interview the people doing the work',
+        body: 'Short survey plus an initial chat by staff role. We learn what actually happens in a week, not what the process diagram says.',
+      },
+      {
+        title: 'Show leadership time and money',
+        body: 'We turn what your team tells us into hours and dollars per repeat task, ranked so you can see which fixes are worth paying for.',
+      },
+    ],
+  },
   valueIntro: {
     eyebrow: 'Staff AI assessment',
     headline: 'The assessment behind clearer AI decisions',
     body:
-      'We sit with the people doing the work, put a dollar figure on every repeat task, and leave you with a ranked findings report plus something you can click on your paperwork. Built for founders and teams from 1 to many staff.',
-    secondaryCtaLabel: 'See how it works',
+      'We ask staff where the week goes, map every repeat task to dollars, and deliver a ranked findings report plus one working demo on your redacted paperwork. Built for founders and teams from 1 to many staff.',
+    secondaryCtaLabel: 'See the three parts',
     secondaryCtaHref: '#how-it-works',
   },
   visual: {
@@ -272,29 +352,108 @@ export const staffAssessmentPage = {
   },
   splitFeatures: {
     id: 'how-it-works',
+    eyebrow: 'Deliverables',
+    headline: 'Three parts',
     items: [
       {
-        title: 'Talk to the people doing the work',
+        part: 'Part 1',
+        title: 'Staff questionnaire and role chats',
         body:
-          'Short interviews on site or remote. We learn what actually happens in a day, not what the process diagram says.',
+          'About five minutes per person on a short survey, then an initial chat by staff role from about fifteen minutes depending on activities and complexity. More complex or higher-risk tasks may need a separate session. Chats can use an AI note-taker so nobody has to scribble notes.',
       },
       {
-        title: 'Map cost and pain',
+        part: 'Part 2',
+        title: 'Findings report',
         body:
-          'Each repeat task gets time and dollar estimates so leadership can compare fixes without guessing.',
+          'Every repeat task with times per week, minutes each, hours per year, and dollars per year, ranked by value. Grouped by task and role. No names.',
       },
       {
-        title: 'Leave with a demo',
+        part: 'Part 3',
+        title: 'Findings presentation and demo',
         body:
-          'A working demo on your paperwork shows what better looks like before you commit to a big build.',
+          'We walk your leadership through the ranked list and show one working demo built on your own redacted paperwork, such as a quote or invoice.',
       },
     ],
   },
+  tasksNotJobs: {
+    headline: 'Tasks, not jobs',
+    intro:
+      'When staff worry about their jobs, honest answers dry up. Every chat opens the same way: this is about tasks, not jobs, and nobody is being assessed.',
+    bullets: [
+      'Answers are grouped by task and role, never by name.',
+      'The goal is to remove grunt work so people can do more interesting work.',
+      'Time cost to staff: a short survey and an initial chat by role. One coordination call for the owner.',
+    ],
+    ownerNote: 'For you, that means honest numbers, not guarded ones.',
+  },
+  dollarMethod: {
+    headline: 'Every repeat task becomes a dollar figure',
+    formula:
+      'For each task: times per week × minutes each × your pay rate × 52 weeks = dollars per year.',
+    bullets: [
+      'We ask about how many times a week and how many minutes each. Counting events works better than guessing annual hours.',
+      'We use your pay rates when you share them. If you prefer not to, we agree a sensible rate with you.',
+    ],
+    example:
+      'Illustrative only: ten quotes a week at about sixty minutes each is ten hours a week, about 520 hours a year. At A$54 an hour that is about A$28,000 a year on that task alone.',
+    honesty:
+      'Recovered time is capacity, not cash, until spend stops, a hire is avoided, or waiting work gets cleared.',
+  },
+  journey: {
+    id: 'journey',
+    eyebrow: 'Your path',
+    headline: 'Four steps from first chat to optional build',
+    steps: [
+      {
+        title: 'Short fit chat',
+        subtitle: 'About ten minutes',
+        body: 'We confirm scope, timing, and whether staff-level assessment is the right first step.',
+      },
+      {
+        title: 'Paid assessment',
+        subtitle: 'Questionnaire, interviews, report',
+        body: 'Your team completes the survey and chats. We produce the ranked findings report.',
+      },
+      {
+        title: 'Findings presentation',
+        subtitle: 'Ranked list and working demo',
+        body: 'Leadership sees the numbers and clicks through one demo on your paperwork.',
+      },
+      {
+        title: 'Optional ongoing build',
+        subtitle: 'Only if you want it',
+        body: 'Monthly implementation and support scoped from what the assessment found. You choose what to fix with the numbers in front of you.',
+      },
+    ],
+  },
+  pricing: {
+    headline: 'Start with the assessment',
+    range: 'A$1,500 to A$6,000 by headcount',
+    body: 'Priced in AUD ex GST. Bigger teams mean more interviews.',
+    creditNote:
+      'If you continue into monthly build and support, your assessment fee credits toward the first month.',
+  },
   stats: [
-    { value: '1', label: 'Ranked findings report' },
-    { value: '1', label: 'Working demo on your paperwork' },
-    { value: '1 to many', label: 'Team sizes we work with' },
+    { value: '3', label: 'Parts: survey, report, presentation' },
+    { value: 'No names', label: 'In the findings report' },
+    { value: '~15 min', label: 'Per role guide for the initial chat' },
   ],
+  exclusions: {
+    headline: 'What is not included',
+    items: [
+      'Software licences and subscriptions',
+      'API, model, and usage charges',
+      'Notification and message delivery costs',
+      'Large custom builds outside agreed scope',
+      'Legal or cyber security advice (use your lawyer or security specialist)',
+    ],
+    disclaimer: 'Plain list up front so there are fewer surprises later.',
+  },
+  measured: {
+    headline: 'Measured, not assumed',
+    body:
+      'When you move from assessment into build, we baseline time and volume on real work before launch, then re-measure at 30, 60, and 90 days. Hours only count as dollars when spend stops, a hire is avoided, or backlog clears.',
+  },
   trust: {
     imageSrc: '/assessment/trust-desk.webp',
     imageAlt: 'Desk with paperwork and phone, suggesting confidential client work',
@@ -337,9 +496,10 @@ export const staffAssessmentPage = {
     },
   ],
   finalCta: {
-    headline: 'The right first step can change how you spend on AI',
-    body: 'Book the assessment when you want numbers, priorities, and a demo before any large build.',
-    priceHint: 'From A$1,500 by headcount',
+    headline: 'Book when you want numbers before a big build',
+    body:
+      'Get a ranked report, honest staff input, and one demo on your paperwork. Optional monthly build after that, scoped from the findings.',
+    priceHint: 'A$1,500 to A$6,000 by headcount (AUD ex GST)',
   },
   bookCta: {
     label: 'Book assessment',
@@ -382,7 +542,7 @@ export const seo = {
   staffAssessment: {
     title: 'Staff AI & Automation Assessment | BOTNIST',
     description:
-      'Staff AI assessment: interviews, dollar-mapped repeat tasks, ranked report, and a demo on your paperwork. Teams from 1 to many. From A$1,500 by headcount.',
+      'Ask staff where time goes. Dollar-mapped repeat tasks, a ranked findings report with no names, and a demo on your paperwork. Teams from 1 to many. A$1,500 to A$6,000 by headcount.',
     path: '/assessment',
   },
 } satisfies Record<string, RouteSeo>
