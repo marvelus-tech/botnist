@@ -13,8 +13,13 @@
 
 @layer base {
   html {
-    @apply scroll-smooth;
     color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html.scroll-smooth-anchors {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
