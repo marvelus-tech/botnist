@@ -57,10 +57,17 @@ const seoBlock = siteText.slice(seoStart, seoEnd)
 
 /** @type {string[]} */
 const descriptions = []
-const routeRe = /(home|privacy|hire|staffAssessment):\s*\{[\s\S]*?description:\s*\n?\s*'([^']+)'/g
+const routeRe = /(home|privacy|hire|staffAssessment|fieldNotes):\s*\{[\s\S]*?description:\s*\n?\s*'([^']+)'/g
 let routeMatch
 while ((routeMatch = routeRe.exec(seoBlock)) !== null) {
   descriptions.push(routeMatch[2])
+}
+
+const fieldNotesText = readFileSync(join(root, 'src', 'content', 'fieldNotes.ts'), 'utf8')
+const articleSeoRe = /seo:\s*\{[\s\S]*?description:\s*\n\s*'([^']+)'/g
+let articleMatch
+while ((articleMatch = articleSeoRe.exec(fieldNotesText)) !== null) {
+  descriptions.push(articleMatch[1])
 }
 
 /** @type {string[]} */

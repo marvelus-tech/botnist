@@ -1,6 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { hireForm, hireServiceInterestOptions } from '../../config/site'
+import {
+  hireForm,
+  hireServiceInterestOptions,
+  supplementalHireInterestOptions,
+} from '../../config/site'
 
 const BUDGET_OPTIONS = [
   { value: '', label: 'Select a range' },
@@ -16,8 +20,13 @@ const fieldClass =
 
 const labelClass = 'block font-mono text-[11px] uppercase tracking-[0.2em] text-muted'
 
+const HIRE_INTEREST_OPTIONS = [
+  ...hireServiceInterestOptions,
+  ...supplementalHireInterestOptions,
+] as const
+
 const VALID_INTEREST_VALUES = new Set(
-  hireServiceInterestOptions.map((opt) => opt.value).filter((v): v is string => v.length > 0),
+  HIRE_INTEREST_OPTIONS.map((opt) => opt.value).filter((v): v is string => v.length > 0),
 )
 
 export function HireInquiryForm() {
@@ -92,7 +101,7 @@ export function HireInquiryForm() {
           className={fieldClass}
           defaultValue={defaultServiceInterest}
         >
-          {hireServiceInterestOptions.map((opt) => (
+          {HIRE_INTEREST_OPTIONS.map((opt) => (
             <option key={opt.value || 'empty'} value={opt.value}>
               {opt.label}
             </option>

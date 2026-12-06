@@ -11,6 +11,8 @@ import './index.css'
 import { HomePage } from './pages/HomePage'
 import { HireInquiryPage } from './pages/HireInquiryPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { FieldNotesArticlePage } from './pages/FieldNotesArticlePage'
+import { FieldNotesIndexPage } from './pages/FieldNotesIndexPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
 
 const router = createBrowserRouter([
@@ -21,6 +23,8 @@ const router = createBrowserRouter([
       { path: '/assessment', element: <StaffAssessmentPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/field-notes', element: <FieldNotesIndexPage /> },
+      { path: '/field-notes/:slug', element: <FieldNotesArticlePage /> },
     ],
   },
 ])

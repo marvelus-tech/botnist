@@ -1,0 +1,36 @@
+import { FieldNoteCard } from '../components/fieldNotes/FieldNoteCard'
+import { FooterSection } from '../components/sections/FooterSection'
+import { SiteShell } from '../components/layout/SiteShell'
+import { JsonLd } from '../components/seo/JsonLd'
+import { fieldNoteArticles, fieldNotesHub } from '../content/fieldNotes'
+import { seo } from '../config/site'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { fieldNotesHubJsonLd } from '../lib/structuredData'
+
+export function FieldNotesIndexPage() {
+  usePageMeta(seo.fieldNotes)
+
+  return (
+    <SiteShell layout="marketing">
+      <JsonLd data={fieldNotesHubJsonLd()} />
+      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] py-10 md:py-14">
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{fieldNotesHub.label}</p>
+        <h1
+          id="field-notes-heading"
+          className="font-display mt-3 text-4xl text-balance md:text-5xl"
+        >
+          {fieldNotesHub.headline}
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{fieldNotesHub.subline}</p>
+
+        <div className="mt-12 space-y-8">
+          {fieldNoteArticles.map((article) => (
+            <FieldNoteCard key={article.slug} article={article} />
+          ))}
+        </div>
+
+        <FooterSection />
+      </div>
+    </SiteShell>
+  )
+}

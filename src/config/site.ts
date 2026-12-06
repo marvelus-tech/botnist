@@ -456,4 +456,15 @@ export const seo = {
     path: '/assessment',
     ogImage: '/assessment/hero.webp',
   },
+  fieldNotes: {
+    title: 'Field Notes | BOTNIST',
+    description:
+      'Field Notes from BOTNIST: practical articles on AI agents, evals, and automation. Expert guidance for teams building agent-native products, free to read.',
+    path: '/field-notes',
+  },
 } satisfies Record<string, RouteSeo>
+
+/** Hire form only: not listed on homepage service cards. */
+export const supplementalHireInterestOptions = [
+  { value: 'agent-evals-program', label: 'Agent evals program' },
+] as const

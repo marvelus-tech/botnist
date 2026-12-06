@@ -19,6 +19,13 @@
 
 Implementation and ongoing build are separate engagements after the assessment. The findings report is yours to keep whether or not you hire BOTNIST for build.
 
+## Field Notes (articles hub)
+
+- Hub: https://botnist.com/field-notes
+- First article: https://botnist.com/field-notes/how-to-know-your-agent-works
+- Summary: How to run agent evals with functional, behavioral, and experiential scores, golden test sets, release gates, and the difference between a demo and a product.
+- Interest form on article for help standing up an eval program; hire link: https://botnist.com/hire?interest=agent-evals-program
+
 ## Other pages
 
 - Home: https://botnist.com/

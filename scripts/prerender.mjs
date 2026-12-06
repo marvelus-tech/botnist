@@ -44,6 +44,18 @@ const ROUTES = [
   },
   { path: '/hire', out: 'hire/index.html', waitSelector: 'h1', minText: 200 },
   { path: '/privacy', out: 'privacy/index.html', waitSelector: 'h1', minText: 150 },
+  {
+    path: '/field-notes',
+    out: 'field-notes/index.html',
+    waitSelector: '#field-notes-heading',
+    minText: 200,
+  },
+  {
+    path: '/field-notes/how-to-know-your-agent-works',
+    out: 'field-notes/how-to-know-your-agent-works/index.html',
+    waitSelector: 'h1',
+    minText: 1200,
+  },
 ]
 
 function waitForServer(url, timeoutMs = 60_000) {

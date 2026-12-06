@@ -1,3 +1,5 @@
+import type { FieldNoteArticle } from '../content/fieldNotes'
+import { fieldNoteArticles } from '../content/fieldNotes'
 import { seo, site, social, staffAssessmentPage } from '../config/site'
 
 const base = site.canonicalUrl
@@ -68,6 +70,53 @@ export function assessmentServiceJsonLd() {
       },
       description:
         'Typical engagement about two weeks. Free if we cannot find at least 10 hours per week of savings.',
+    },
+  }
+}
+
+export function fieldNotesHubJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: seo.fieldNotes.title,
+    description: seo.fieldNotes.description,
+    url: `${base}${seo.fieldNotes.path}`,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: site.name,
+      url: base,
+    },
+    hasPart: fieldNoteArticles.map((article) => ({
+      '@type': 'Article',
+      name: article.title,
+      url: `${base}${article.seo.path}`,
+    })),
+  }
+}
+
+export function fieldNoteArticleJsonLd(article: FieldNoteArticle) {
+  const url = `${base}${article.seo.path}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.dek,
+    datePublished: article.publishedAt,
+    url,
+    author: {
+      '@type': 'Organization',
+      name: site.name,
+      url: base,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: site.name,
+      url: base,
+    },
+    isPartOf: {
+      '@type': 'WebSite',
+      name: site.name,
+      url: base,
     },
   }
 }
