@@ -83,7 +83,16 @@ function waitForServer(url, timeoutMs = 60_000) {
 
 const preview = spawn(
   'npx',
-  ['vite', 'preview', '--port', String(port), '--strictPort', '--host', '127.0.0.1'],
+  [
+    'vite',
+    'preview',
+    '--port',
+    String(port),
+    '--strictPort',
+    '--host',
+    '127.0.0.1',
+    '--bypass-lock',
+  ],
   { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] },
 )
 
