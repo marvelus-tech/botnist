@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { products } from '../../config/site'
+import { products, productsSection } from '../../config/site'
 
 export function ProductsSection() {
   return (
     <section id="products" className="scroll-mt-28 py-16 md:py-20" aria-labelledby="products-heading">
-      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Shelf</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{productsSection.eyebrow}</p>
       <h2 id="products-heading" className="font-display mt-2 text-4xl">
         Products
       </h2>

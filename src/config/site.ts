@@ -131,7 +131,7 @@ export const site = {
   name: 'BOTNIST',
   wordmark: 'BOTNIST',
   description:
-    'Plain-language guides to AI automation, open projects, and a clear path to work with Botanist on agent-native product work.',
+    'Staff AI assessment, agent-native builds, and delivery after the report. Plain-language projects and guides for operator-led teams.',
   // TODO: set before launch
   canonicalUrl: 'https://botnist.com',
   ogImage: '/og-card.svg',
@@ -188,7 +188,7 @@ export const services = {
       id: 'staff-assessment',
       title: 'Staff AI & automation assessment',
       summary:
-        'We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork.',
+        'We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork. Free if we cannot find at least 10 hours per week of savings.',
       cta: {
         label: 'Read more',
         href: '/assessment',
@@ -417,6 +417,34 @@ export const staffAssessmentPage = {
   },
 } satisfies StaffAssessmentPageContent
 
+export const homeHero = {
+  eyebrow: 'Staff interviews · paperwork · plain language',
+  headline: 'Ask the people doing the work. Then know what to automate.',
+  subline:
+    'Staff AI assessment ranks repeat tasks in dollars before you buy another tool. Agent-native product builds and delivery after the report when the numbers justify it.',
+  primaryCta: {
+    label: 'Read assessment',
+    href: '/assessment',
+  },
+  secondaryCta: {
+    label: 'Agent-native build',
+    href: '/hire',
+  },
+  proofChips: staffAssessmentPage.chips,
+} as const
+
+export const homeAssessment = {
+  contrastLine:
+    'Not a slide deck vendor. Not a single Zapier. Assessment first, build if the numbers justify it.',
+  linkLabel: 'See the full assessment',
+  linkHref: '/assessment',
+  deliverables: staffAssessmentPage.splitFeatures.items.map((item) => item.title),
+} as const
+
+export const productsSection = {
+  eyebrow: 'Start here',
+} as const
+
 export const community = {
   headline: 'Stay in the loop without another noisy feed',
   body: 'Short project notes, drops, and occasional live build sessions.',
@@ -432,9 +460,9 @@ export const community = {
 
 export const seo = {
   home: {
-    title: 'BOTNIST | AI automation in plain language',
+    title: 'BOTNIST | Staff assessment and agent-native builds',
     description:
-      'Botnist.com lists open projects, products, hire, and community. Plain-language AI automation, agent-native builds, and staff assessments for operator-led teams.',
+      'BOTNIST leads with staff AI assessment: interviews, ranked tasks in dollars, readout and demo on your docs. Agent-native builds and delivery for operator-led teams.',
     path: '/',
   },
   privacy: {

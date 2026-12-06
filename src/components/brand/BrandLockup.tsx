@@ -1,7 +1,7 @@
 import { site } from '../../config/site'
 import { GrokBotAnimated } from './GrokBotAnimated'
 
-export type BrandLockupSize = 'hero' | 'header' | 'footer'
+export type BrandLockupSize = 'hero' | 'heroCompact' | 'header' | 'footer'
 
 const scale: Record<
   BrandLockupSize,
@@ -19,6 +19,13 @@ const scale: Record<
     gap: 'gap-2',
     animateBot: true,
     outerPad: 'p-4 sm:p-5',
+  },
+  heroCompact: {
+    bot: 56,
+    text: 'text-[clamp(2rem,6vw,3.25rem)]',
+    gap: 'gap-2',
+    animateBot: true,
+    outerPad: 'p-3 sm:p-4',
   },
   header: {
     bot: 30,
@@ -60,7 +67,7 @@ export function BrandLockup({
       <GrokBotAnimated
         size={s.bot}
         animate={s.animateBot}
-        interactive={size === 'hero' && s.animateBot}
+        interactive={(size === 'hero' || size === 'heroCompact') && s.animateBot}
       />
       <span
         className={`font-display italic leading-none tracking-tight ${s.text}`}
