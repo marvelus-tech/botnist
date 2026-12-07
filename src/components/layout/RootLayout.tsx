@@ -66,8 +66,9 @@ export function RootLayout() {
     )
   }, [location.pathname, reduced])
 
-  const fadeIn = reduced ? 0.12 : 0.28
-  const fadeOut = reduced ? 0.08 : 0.18
+  if (reduced) {
+    return outlet
+  }
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -76,11 +77,11 @@ export function RootLayout() {
         initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
-          transition: { duration: fadeIn, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
         }}
         exit={{
           opacity: 0,
-          transition: { duration: fadeOut },
+          transition: { duration: 0.18 },
         }}
       >
         {outlet}
