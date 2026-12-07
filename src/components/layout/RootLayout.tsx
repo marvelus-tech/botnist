@@ -31,7 +31,6 @@ export function RootLayout() {
   const outlet = useOutlet()
   const reduced = usePrefersReducedMotion()
   const routeKeyRef = useRef(routeKey(location.pathname, location.search))
-  const skipEnterFadeRef = useRef(true)
 
   useLayoutEffect(() => {
     if ('scrollRestoration' in history) {
@@ -39,6 +38,7 @@ export function RootLayout() {
     }
   }, [])
 
+  // pathname/search: scroll to top on new route. hash: jump to section (e.g. /#hire); no scroll-to-top on hash-only home anchors.
   useLayoutEffect(() => {
     const nextRouteKey = routeKey(location.pathname, location.search)
     const routeChanged = nextRouteKey !== routeKeyRef.current
@@ -69,16 +69,11 @@ export function RootLayout() {
   const fadeIn = reduced ? 0.12 : 0.28
   const fadeOut = reduced ? 0.08 : 0.18
 
-  const skipEnterFade = skipEnterFadeRef.current
-  if (skipEnterFade) {
-    skipEnterFadeRef.current = false
-  }
-
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
-        initial={skipEnterFade ? false : { opacity: 0 }}
+        initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
           transition: { duration: fadeIn, ease: [0.22, 1, 0.36, 1] },

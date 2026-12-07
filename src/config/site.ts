@@ -131,11 +131,11 @@ export const site = {
   name: 'BOTNIST',
   wordmark: 'BOTNIST',
   description:
-    'Staff AI assessment, agent-native builds, and delivery after the report. Plain-language projects and guides for operator-led teams.',
+    'Helping businesses reach their potential from the AI frontier: staff assessment, agent-native builds, and delivery in plain language.',
   // TODO: set before launch
   canonicalUrl: 'https://botnist.com',
   ogImage: '/og-card.svg',
-  metaWhat: 'Everyday AI that works',
+  metaWhat: 'The AI frontier, made practical',
   metaWho: 'Builders, founders, curious normies',
 } as const
 
@@ -421,7 +421,7 @@ export const homeHero = {
   eyebrow: 'Staff interviews · paperwork · plain language',
   headline: 'Ask the people doing the work. Then know what to automate.',
   subline:
-    'Staff AI assessment ranks repeat tasks in dollars before you buy another tool. Agent-native product builds and delivery after the report when the numbers justify it.',
+    'Helping businesses reach their full potential from the AI frontier. Evidence before automation, agent-native builds when the work earns it, in plain language.',
   primaryCta: {
     label: 'Read assessment',
     href: '/assessment',
@@ -462,7 +462,7 @@ export const seo = {
   home: {
     title: 'BOTNIST | Staff assessment and agent-native builds',
     description:
-      'BOTNIST leads with staff AI assessment: interviews, ranked tasks in dollars, readout and demo on your docs. Agent-native builds and delivery for operator-led teams.',
+      'BOTNIST helps businesses reach their potential from the AI frontier: staff assessment, ranked repeat work in dollars, agent-native builds, and delivery.',
     path: '/',
   },
   privacy: {

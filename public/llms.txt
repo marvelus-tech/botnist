@@ -1,6 +1,6 @@
 # BOTNIST (https://botnist.com)
 
-> Plain-language AI automation for builders and operator-led teams.
+> Helping businesses reach their full potential from the AI frontier: staff assessment, agent-native builds, and plain-language delivery.
 
 ## Staff AI & automation assessment (primary service)
 
