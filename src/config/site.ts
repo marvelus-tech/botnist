@@ -420,8 +420,7 @@ export const staffAssessmentPage = {
 export const homeHero = {
   eyebrow: 'Staff interviews · paperwork · plain language',
   headline: 'Ask the people doing the work. Then know what to automate.',
-  subline:
-    'Evidence-driven business solutions from the frontier. Staff voice and ranked work first, agent-native builds when the numbers justify it, in plain language.',
+  subline: 'Evidence-driven business solutions from the frontier.',
   primaryCta: {
     label: 'Read assessment',
     href: '/assessment',
