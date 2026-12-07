@@ -431,14 +431,6 @@ export const homeHero = {
   proofChips: staffAssessmentPage.chips,
 } as const
 
-export const homeAssessment = {
-  contrastLine:
-    'Not a slide deck vendor. Not a single Zapier. Assessment first, build if the numbers justify it.',
-  linkLabel: 'See the full assessment',
-  linkHref: '/assessment',
-  deliverables: staffAssessmentPage.splitFeatures.items.map((item) => item.title),
-} as const
-
 export const productsSection = {
   eyebrow: 'Start here',
 } as const

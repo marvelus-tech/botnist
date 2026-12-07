@@ -1,7 +1,6 @@
 import { CommunitySection } from '../components/sections/CommunitySection'
 import { FooterSection } from '../components/sections/FooterSection'
 import { HeroSection } from '../components/sections/HeroSection'
-import { HomeAssessmentStrip } from '../components/sections/HomeAssessmentStrip'
 import { HireSection } from '../components/sections/HireSection'
 import { ProductsSection } from '../components/sections/ProductsSection'
 import { ProjectsSection } from '../components/sections/ProjectsSection'
@@ -18,7 +17,6 @@ export function HomePage() {
     <SiteShell>
       <JsonLd data={[organizationJsonLd(), webSiteJsonLd()]} />
       <HeroSection />
-      <HomeAssessmentStrip />
       <ProjectsSection />
       <ProductsSection />
       <HireSection />
