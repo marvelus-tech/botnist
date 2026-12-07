@@ -1,6 +1,6 @@
 # BOTNIST (https://botnist.com)
 
-> Helping businesses reach their full potential from the AI frontier: staff assessment, agent-native builds, and plain-language delivery.
+> Evidence-driven business solutions from the frontier: staff assessment, agent-native builds, and plain-language delivery.
 
 ## Staff AI & automation assessment (primary service)
 
