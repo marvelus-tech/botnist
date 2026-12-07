@@ -199,20 +199,12 @@ export const services = {
       title: 'Agent-native product development',
       summary:
         'Strategy, prototypes, and production UI where AI is the feature. We design and build with your team so the product ships, not just the demo.',
-      cta: {
-        label: 'Get in touch',
-        href: '/hire?interest=agent-native-product',
-      },
     },
     {
       id: 'implementation',
       title: 'From report to shipped',
       summary:
         'Take the top priorities from your assessment into working automations, integrations, or internal tools. For teams that need the deck to become delivery, not another slide.',
-      cta: {
-        label: 'Get in touch',
-        href: '/hire?interest=implementation',
-      },
     },
   ] satisfies ServiceOffering[],
   primaryCta: {
