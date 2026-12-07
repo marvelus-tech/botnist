@@ -9,9 +9,11 @@
 
 1. Open [Vercel New Project](https://vercel.com/new) and import `marvelus-tech/botnist`.
 2. Framework preset: **Vite**
-3. Build command: `npm run build` (runs `prebuild` to install Playwright Chromium for prerender snapshots)
+3. Build command: `npm run build` (Vercel skips Playwright prerender; production still ships the Vite `dist` SPA)
 4. Output directory: `dist`
 5. Install command: `npm install` (default)
+
+For full static HTML snapshots (SEO), run `npm run build` on a machine with Playwright browsers installed and deploy that `dist`, or add a CI job that does prerender before upload.
 
 No environment variables are required for v1.
 
