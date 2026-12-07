@@ -4,7 +4,7 @@ import { BrandLockup } from '../brand/BrandLockup'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function HeroSection() {
-  const { eyebrow, headline, subline, primaryCta, secondaryCta, proofChips } = homeHero
+  const { subline, primaryCta, secondaryCta, proofChips } = homeHero
 
   return (
     <section
@@ -13,19 +13,15 @@ export function HeroSection() {
     >
       <StaggerReveal className="flex flex-col gap-10">
         <StaggerItem className="flex flex-col">
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{eyebrow}</p>
-          <h1
-            id="hero-heading"
-            className="font-display mt-6 max-w-3xl text-balance text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[1.05] tracking-tight"
-          >
-            {headline}
-          </h1>
-          <div className="mt-8 max-w-full md:mt-10">
+          <div className="max-w-full">
             <BrandLockup size="heroCompact" className="max-w-full" />
           </div>
-          <p className="mt-8 max-w-2xl font-body text-balance text-xl leading-relaxed text-muted md:mt-10 md:text-2xl">
+          <h1
+            id="hero-heading"
+            className="mt-8 max-w-2xl font-body text-balance text-xl font-normal leading-relaxed text-muted md:mt-10 md:text-2xl"
+          >
             {subline}
-          </p>
+          </h1>
           <div className="mt-8 flex flex-wrap items-center gap-4 md:mt-10">
             <Link
               to={primaryCta.href}

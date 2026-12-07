@@ -418,8 +418,6 @@ export const staffAssessmentPage = {
 } satisfies StaffAssessmentPageContent
 
 export const homeHero = {
-  eyebrow: 'Staff interviews · paperwork · plain language',
-  headline: 'Ask the people doing the work. Then know what to automate.',
   subline:
     'We assist businesses through evidence-driven business solutions from the frontier.',
   primaryCta: {
