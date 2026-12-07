@@ -428,7 +428,6 @@ export const homeHero = {
     label: 'Agent-native build',
     href: '/hire',
   },
-  proofChips: staffAssessmentPage.chips,
 } as const
 
 export const productsSection = {

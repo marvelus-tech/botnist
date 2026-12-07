@@ -4,7 +4,7 @@ import { BrandLockup } from '../brand/BrandLockup'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function HeroSection() {
-  const { subline, primaryCta, secondaryCta, proofChips } = homeHero
+  const { subline, primaryCta, secondaryCta } = homeHero
 
   return (
     <section
@@ -36,16 +36,6 @@ export function HeroSection() {
               {secondaryCta.label}
             </Link>
           </div>
-          <ul className="mt-8 flex flex-wrap gap-3 md:mt-10 md:gap-4">
-            {proofChips.map((chip) => (
-              <li
-                key={chip}
-                className="border border-line bg-paper px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink md:text-[11px]"
-              >
-                {chip}
-              </li>
-            ))}
-          </ul>
         </StaggerItem>
       </StaggerReveal>
     </section>
