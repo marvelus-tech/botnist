@@ -410,6 +410,9 @@ export const staffAssessmentPage = {
 } satisfies StaffAssessmentPageContent
 
 export const homeHero = {
+  imageSrc: '/home/hero-overhead.webp',
+  imageAlt:
+    'Overhead view of three people around a low office table, one presenting a laptop chart while another takes notes.',
   subline:
     'We assist businesses through evidence-driven business solutions from the frontier.',
   primaryCta: {
