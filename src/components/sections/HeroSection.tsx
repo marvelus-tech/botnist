@@ -4,7 +4,7 @@ import { BrandLockup } from '../brand/BrandLockup'
 import { StaggerItem, StaggerReveal } from '../motion/StaggerReveal'
 
 export function HeroSection() {
-  const { subline, primaryCta, secondaryCta } = homeHero
+  const { subline, primaryCta } = homeHero
 
   return (
     <section
@@ -28,12 +28,6 @@ export function HeroSection() {
               className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
             >
               {primaryCta.label}
-            </Link>
-            <Link
-              to={secondaryCta.href}
-              className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
-            >
-              {secondaryCta.label}
             </Link>
           </div>
         </StaggerItem>

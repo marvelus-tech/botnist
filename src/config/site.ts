@@ -416,10 +416,6 @@ export const homeHero = {
     label: 'Read assessment',
     href: '/assessment',
   },
-  secondaryCta: {
-    label: 'Agent-native build',
-    href: '/hire',
-  },
 } as const
 
 export const productsSection = {
