@@ -1,12 +1,22 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { BrandLockup } from '../brand/BrandLockup'
+import { BrandLockup, type BrandLockupTone } from '../brand/BrandLockup'
 import { AnchorNav } from './AnchorNav'
+import { SiteNavMenu } from './SiteNavMenu'
 
 type SiteShellProps = {
   children: ReactNode
   showSideNav?: boolean
-  layout?: 'editorial' | 'marketing'
+  layout?: 'editorial' | 'marketing' | 'home'
+}
+
+type SiteHeaderVariant = 'default' | 'overlay'
+
+export type SiteHeaderProps = {
+  variant?: SiteHeaderVariant
+  tone?: BrandLockupTone
+  showSectionMenu?: boolean
+  className?: string
 }
 
 function NavAside({
@@ -21,23 +31,45 @@ function NavAside({
   )
 }
 
-function SiteHeader() {
+export function SiteHeader({
+  variant = 'default',
+  tone = 'default',
+  showSectionMenu = false,
+  className = '',
+}: SiteHeaderProps) {
+  const overlay = variant === 'overlay'
+  const onDark = tone === 'onDark'
+
+  const headerClass = overlay
+    ? `absolute inset-x-0 top-0 z-10 overflow-visible bg-transparent ${className}`
+    : `sticky top-0 z-20 overflow-visible bg-paper/90 backdrop-blur-sm ${className}`
+
+  const innerClass = overlay
+    ? 'flex items-center justify-between gap-4 overflow-visible px-5 py-4 md:px-10'
+    : 'mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-4'
+
+  const logoOutline = onDark
+    ? 'focus-visible:outline-paper'
+    : 'focus-visible:outline-ink'
+
+  const hireClass = onDark
+    ? 'pixel-border bg-paper text-ink focus-visible:outline-paper'
+    : 'pixel-border bg-ink text-paper focus-visible:outline-ink'
+
   return (
-    <header className="sticky top-0 z-20 overflow-visible bg-paper/90 backdrop-blur-sm">
-      <div
-        className="mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-4"
-        style={{ maxWidth: 'var(--max-content)' }}
-      >
+    <header className={headerClass}>
+      <div className={innerClass} style={overlay ? undefined : { maxWidth: 'var(--max-content)' }}>
         <Link
           to="/"
-          className="inline-flex shrink-0 overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          className={`inline-flex shrink-0 overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${logoOutline}`}
         >
-          <BrandLockup size="header" />
+          <BrandLockup size="header" tone={tone} />
         </Link>
-        <NavAside className="flex shrink-0 items-center gap-6 overflow-visible">
+        <NavAside className="flex shrink-0 items-center gap-3 overflow-visible sm:gap-4">
+          {showSectionMenu ? <SiteNavMenu tone={tone} /> : null}
           <Link
             to="/hire"
-            className="pixel-border inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible bg-ink px-3 py-2 font-mono text-xs uppercase tracking-widest text-paper sm:px-4"
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible px-3 py-2 font-mono text-xs uppercase tracking-widest sm:px-4 ${hireClass}`}
           >
             Hire
           </Link>
@@ -49,7 +81,16 @@ function SiteHeader() {
 
 export function SiteShell({ children, showSideNav = true, layout = 'editorial' }: SiteShellProps) {
   const marketing = layout === 'marketing'
-  const navVisible = marketing ? false : showSideNav
+  const home = layout === 'home'
+  const navVisible = !marketing && !home && showSideNav
+
+  if (home) {
+    return (
+      <div className="min-h-screen bg-paper">
+        <main className="min-w-0">{children}</main>
+      </div>
+    )
+  }
 
   if (marketing) {
     return (

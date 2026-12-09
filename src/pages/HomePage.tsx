@@ -14,14 +14,19 @@ export function HomePage() {
   usePageMeta(seo.home)
 
   return (
-    <SiteShell>
+    <SiteShell layout="home">
       <JsonLd data={[organizationJsonLd(), webSiteJsonLd()]} />
       <HeroSection />
-      <ProjectsSection />
-      <ProductsSection />
-      <HireSection />
-      <CommunitySection />
-      <FooterSection />
+      <div
+        className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
+        style={{ maxWidth: 'var(--max-content)' }}
+      >
+        <ProjectsSection />
+        <ProductsSection />
+        <HireSection />
+        <CommunitySection />
+        <FooterSection />
+      </div>
     </SiteShell>
   )
 }
