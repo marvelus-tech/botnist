@@ -1,10 +1,9 @@
 /**
  * Shared Grok mark eyes in a 100 viewBox.
- * Gaze is up and toward the viewer's left. The eye on that side is foreshortened:
- * smaller, narrower, higher, and rotated harder. The viewer-right eye is larger
- * and more open because it still faces us. Blinks scale back to this rest pose.
- * Disc is r 46 at 50,50. The foreshortened cap stays inside the rim
- * (about 5 units); the open eye sits well inside.
+ * Two equal pills, parallel, tilted so each top points up-left.
+ * Left sits slightly higher and further left, both tucked under the
+ * top of the disc (r 46 at 50,50) with at least 8 units of fill to the rim.
+ * Blinks scale back to this rest pose.
  */
 export const GROK_VIEW = 100
 
@@ -42,11 +41,11 @@ function eye(
   }
 }
 
-/** Viewer-left eye. Leads the glance; foreshortened. */
-export const LEFT_EYE = eye(16, 20, 11, 20, 5.5, -28)
+/** Viewer-left pill. Same size and tilt as the right, tucked higher and further left. */
+export const LEFT_EYE = eye(23, 22, 12, 24, 6, -20)
 
-/** Viewer-right eye. Larger, more open, milder tilt. */
-export const RIGHT_EYE = eye(38, 28, 16, 30, 8, -12)
+/** Viewer-right pill. Same size and tilt, a little lower and to the right. */
+export const RIGHT_EYE = eye(40, 26, 12, 24, 6, -20)
 
 export function grokEyeTransform(eye: GrokEye) {
   return `rotate(${eye.rotate} ${eye.cx} ${eye.cy})`
