@@ -1,5 +1,6 @@
 import { site } from '../../config/site'
 import { GrokBotAnimated } from './GrokBotAnimated'
+import { GrokBotDecal } from './GrokBotDecal'
 
 export type BrandLockupSize =
   | 'hero'
@@ -34,7 +35,7 @@ const scale: Record<
   heroOverlay: {
     text: 'text-[clamp(1.75rem,5.5vw,4.25rem)]',
     gap: 'gap-1.5',
-    animateBot: true,
+    animateBot: false,
     outerPad: '',
   },
   header: {
@@ -87,12 +88,16 @@ export function BrandLockup({
         }`}
       >
         <span className="flex h-[1em] w-[1em] shrink-0 items-center justify-center">
-          <GrokBotAnimated
-            className="h-full w-full"
-            tone={tone}
-            animate={s.animateBot}
-            interactive={heroInteractive}
-          />
+          {size === 'heroOverlay' ? (
+            <GrokBotDecal className="h-full w-full" />
+          ) : (
+            <GrokBotAnimated
+              className="h-full w-full"
+              tone={tone}
+              animate={s.animateBot}
+              interactive={heroInteractive}
+            />
+          )}
         </span>
         <span
           className="font-display italic tracking-tight"
