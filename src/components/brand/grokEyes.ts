@@ -1,9 +1,10 @@
 /**
  * Shared Grok mark eyes in a 100 viewBox.
- * Two equal pills, parallel, tilted so each top points up-left.
- * Left sits slightly higher and further left, both tucked under the
- * top of the disc (r 46 at 50,50) with at least 8 units of fill to the rim.
- * Blinks scale back to this rest pose.
+ * Measured from media/eye-ref.png (236x177): disc center (147.86, 114.54),
+ * r 81.99px, mapped with 46/r onto the disc at (50, 50).
+ * Tops lean up-right (positive SVG rotate, clockwise). Same tilt, different
+ * width: the right pill is wider in the crop. Left sits higher and closer
+ * to the rim. Blinks scale back to this rest pose.
  */
 export const GROK_VIEW = 100
 
@@ -41,11 +42,11 @@ function eye(
   }
 }
 
-/** Viewer-left pill. Same size and tilt as the right, tucked higher and further left. */
-export const LEFT_EYE = eye(23, 22, 12, 24, 6, -20)
+/** Viewer-left pill. Narrower, higher, closer to the rim. Top leans up-right. */
+export const LEFT_EYE = eye(17.47, 16.51, 6.75, 21.93, 3.37, 25.2)
 
-/** Viewer-right pill. Same size and tilt, a little lower and to the right. */
-export const RIGHT_EYE = eye(40, 26, 12, 24, 6, -20)
+/** Viewer-right pill. Wider, a little lower and inward. Same tilt direction. */
+export const RIGHT_EYE = eye(35.44, 20.75, 10.23, 21.29, 5.11, 26.66)
 
 export function grokEyeTransform(eye: GrokEye) {
   return `rotate(${eye.rotate} ${eye.cx} ${eye.cy})`
