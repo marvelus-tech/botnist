@@ -1,8 +1,10 @@
 /**
  * Shared Grok mark eyes in a 100 viewBox.
- * Position is the gaze: both pills sit up-left and tilt toward that corner.
- * The decal mask and the ink lockup must import these so the glance cannot drift.
- * Disc is r 46 at 50,50. These pills stay ~9 units inside that edge.
+ * Gaze is up and toward the viewer's left. The eye on that side is foreshortened:
+ * smaller, narrower, higher, and rotated harder. The viewer-right eye is larger
+ * and more open because it still faces us. Blinks scale back to this rest pose.
+ * Disc is r 46 at 50,50. The foreshortened cap stays inside the rim
+ * (about 5 units); the open eye sits well inside.
  */
 export const GROK_VIEW = 100
 
@@ -25,6 +27,7 @@ function eye(
   y: number,
   w: number,
   h: number,
+  rx: number,
   rotate: number,
 ): GrokEye {
   return {
@@ -32,18 +35,18 @@ function eye(
     y,
     w,
     h,
-    rx: 7,
+    rx,
     rotate,
     cx: x + w / 2,
     cy: y + h / 2,
   }
 }
 
-/** Leads the glance. */
-export const LEFT_EYE = eye(20, 26, 14, 28, -14)
+/** Viewer-left eye. Leads the glance; foreshortened. */
+export const LEFT_EYE = eye(16, 20, 11, 20, 5.5, -28)
 
-/** Trails the left eye, same up-left gaze. */
-export const RIGHT_EYE = eye(40, 30, 14, 26, -10)
+/** Viewer-right eye. Larger, more open, milder tilt. */
+export const RIGHT_EYE = eye(38, 28, 16, 30, 8, -12)
 
 export function grokEyeTransform(eye: GrokEye) {
   return `rotate(${eye.rotate} ${eye.cx} ${eye.cy})`
