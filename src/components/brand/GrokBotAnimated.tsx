@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import {
+  GROK_DISC,
+  GROK_VIEW,
+  LEFT_EYE,
+  RIGHT_EYE,
+  grokEyeTransform,
+  type GrokEye,
+} from './grokEyes'
 
 export type GrokBotTone = 'default' | 'onDark'
 
@@ -14,11 +22,6 @@ type GrokBotAnimatedProps = {
   interactive?: boolean
 }
 
-const VIEW = 100
-
-const LEFT_EYE = { x: 28, y: 38, w: 14, h: 28, cx: 35, cy: 52 }
-const RIGHT_EYE = { x: 50, y: 40, w: 14, h: 26, cx: 57, cy: 53 }
-
 type EyePose = {
   scaleX: number
   scaleY: number
@@ -26,15 +29,19 @@ type EyePose = {
   y: number
 }
 
-const OPEN: EyePose = { scaleX: 1, scaleY: 1, x: 0, y: 0 }
+/**
+ * Open pose is the glance already baked into grokEyes.
+ * x/y here are only nudges away from that rest, never a return to center.
+ */
+const REST: EyePose = { scaleX: 1, scaleY: 1, x: 0, y: 0 }
 
 function randBetween(min: number, max: number) {
   return min + Math.random() * (max - min)
 }
 
 function useBotExpression(enabled: boolean) {
-  const [left, setLeft] = useState<EyePose>(OPEN)
-  const [right, setRight] = useState<EyePose>(OPEN)
+  const [left, setLeft] = useState<EyePose>(REST)
+  const [right, setRight] = useState<EyePose>(REST)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   const clearTimers = useCallback(() => {
@@ -60,25 +67,25 @@ function useBotExpression(enabled: boolean) {
       if (squintFirst) {
         schedule(() => {
           setEyes(
-            { ...OPEN, scaleY: 0.35 },
-            { ...OPEN, scaleY: 0.35 },
+            { ...REST, scaleY: 0.35 },
+            { ...REST, scaleY: 0.35 },
           )
         }, 0)
         schedule(() => {
           setEyes(
-            { ...OPEN, scaleY: 0.08 },
-            { ...OPEN, scaleY: 0.08 },
+            { ...REST, scaleY: 0.08 },
+            { ...REST, scaleY: 0.08 },
           )
         }, 90)
-        schedule(() => setEyes(OPEN, OPEN), 90 + closeMs + openMs)
+        schedule(() => setEyes(REST, REST), 90 + closeMs + openMs)
       } else {
         schedule(() => {
           setEyes(
-            { ...OPEN, scaleY: 0.08 },
-            { ...OPEN, scaleY: 0.08 },
+            { ...REST, scaleY: 0.08 },
+            { ...REST, scaleY: 0.08 },
           )
         }, 0)
-        schedule(() => setEyes(OPEN, OPEN), closeMs + openMs)
+        schedule(() => setEyes(REST, REST), closeMs + openMs)
       }
     },
     [schedule, setEyes],
@@ -90,19 +97,28 @@ function useBotExpression(enabled: boolean) {
   }, [blinkOnce, schedule])
 
   const lookSaccade = useCallback(() => {
-    const dir = Math.random() > 0.5 ? 1 : -1
-    const shift = dir * randBetween(2.5, 5)
+    // A few units around the glance, then back. Not a look that starts at center.
+    const nudgeX = randBetween(-2.4, 2.4)
+    const nudgeY = randBetween(-1.6, 1.6)
     const lead = Math.random() > 0.5 ? 'left' : 'right'
     schedule(() => {
       if (lead === 'left') {
-        setLeft({ ...OPEN, x: shift, scaleX: 0.92 })
-        setRight({ ...OPEN, x: shift * 0.55 })
+        setLeft({ ...REST, x: REST.x + nudgeX, y: REST.y + nudgeY })
+        setRight({
+          ...REST,
+          x: REST.x + nudgeX * 0.65,
+          y: REST.y + nudgeY * 0.65,
+        })
       } else {
-        setRight({ ...OPEN, x: shift, scaleX: 0.92 })
-        setLeft({ ...OPEN, x: shift * 0.55 })
+        setRight({ ...REST, x: REST.x + nudgeX, y: REST.y + nudgeY })
+        setLeft({
+          ...REST,
+          x: REST.x + nudgeX * 0.65,
+          y: REST.y + nudgeY * 0.65,
+        })
       }
     }, 0)
-    schedule(() => setEyes(OPEN, OPEN), randBetween(400, 700))
+    schedule(() => setEyes(REST, REST), randBetween(400, 700))
   }, [schedule, setEyes])
 
   useEffect(() => {
@@ -145,7 +161,7 @@ function EyeGroup({
   eyeFill,
 }: {
   pose: EyePose
-  base: typeof LEFT_EYE
+  base: GrokEye
   reduced: boolean
   eyeFill: string
 }) {
@@ -156,8 +172,9 @@ function EyeGroup({
         y={base.y}
         width={base.w}
         height={base.h}
-        rx={7}
+        rx={base.rx}
         fill={eyeFill}
+        transform={grokEyeTransform(base)}
       />
     )
   }
@@ -165,9 +182,10 @@ function EyeGroup({
   return (
     <motion.g
       style={{
-        transformOrigin: `${base.cx}px ${base.cy}px`,
+        transformOrigin: '50% 50%',
         transformBox: 'fill-box',
       }}
+      initial={false}
       animate={{
         scaleX: pose.scaleX,
         scaleY: pose.scaleY,
@@ -181,8 +199,9 @@ function EyeGroup({
         y={base.y}
         width={base.w}
         height={base.h}
-        rx={7}
+        rx={base.rx}
         fill={eyeFill}
+        transform={grokEyeTransform(base)}
       />
     </motion.g>
   )
@@ -214,8 +233,10 @@ export function GrokBotAnimated({
       const nx = (e.clientX - rect.left) / rect.width - 0.5
       const clamped = Math.max(-0.35, Math.min(0.35, nx))
       const widen = hovering ? 1.12 : 1
-      setLeft({ scaleX: 1, scaleY: widen, x: clamped * 5, y: 0 })
-      setRight({ scaleX: 1, scaleY: widen, x: clamped * 5, y: 0 })
+      const glanceX = REST.x + clamped * 5
+      const glanceY = REST.y
+      setLeft({ scaleX: 1, scaleY: widen, x: glanceX, y: glanceY })
+      setRight({ scaleX: 1, scaleY: widen, x: glanceX, y: glanceY })
     },
     [hovering, interactive, reduced, setLeft, setRight],
   )
@@ -223,8 +244,8 @@ export function GrokBotAnimated({
   const onPointerLeave = useCallback(() => {
     setHovering(false)
     if (!shouldAnimate) return
-    setLeft(OPEN)
-    setRight(OPEN)
+    setLeft(REST)
+    setRight(REST)
   }, [setLeft, setRight, shouldAnimate])
 
   const dropShadow = onDark
@@ -235,7 +256,7 @@ export function GrokBotAnimated({
     <svg
       width={size ?? '100%'}
       height={size ?? '100%'}
-      viewBox={`0 0 ${VIEW} ${VIEW}`}
+      viewBox={`0 0 ${GROK_VIEW} ${GROK_VIEW}`}
       className="relative block h-full w-full"
       aria-hidden
     >
@@ -284,8 +305,18 @@ export function GrokBotAnimated({
           </>
         )}
       </defs>
-      <circle cx="50" cy="50" r="46" fill={`url(#${shadeGradientId})`} />
-      <circle cx="50" cy="50" r="46" fill={`url(#${highlightGradientId})`} />
+      <circle
+        cx={GROK_DISC.cx}
+        cy={GROK_DISC.cy}
+        r={GROK_DISC.r}
+        fill={`url(#${shadeGradientId})`}
+      />
+      <circle
+        cx={GROK_DISC.cx}
+        cy={GROK_DISC.cy}
+        r={GROK_DISC.r}
+        fill={`url(#${highlightGradientId})`}
+      />
       <EyeGroup
         pose={left}
         base={LEFT_EYE}

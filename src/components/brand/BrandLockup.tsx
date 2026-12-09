@@ -15,38 +15,32 @@ const scale: Record<
   BrandLockupSize,
   {
     text: string
-    gap: string
     animateBot: boolean
     outerPad: string
   }
 > = {
   hero: {
     text: 'text-[clamp(2.75rem,8vw,4.5rem)]',
-    gap: 'gap-1.5',
     animateBot: true,
     outerPad: 'p-4 sm:p-5',
   },
   heroCompact: {
     text: 'text-[clamp(2rem,6vw,3.25rem)]',
-    gap: 'gap-1.5',
     animateBot: true,
     outerPad: 'p-3 sm:p-4',
   },
   heroOverlay: {
     text: 'text-[clamp(1.75rem,5.5vw,4.25rem)]',
-    gap: 'gap-1.5',
     animateBot: false,
     outerPad: '',
   },
   header: {
     text: 'text-[1.35rem]',
-    gap: 'gap-1',
     animateBot: false,
     outerPad: 'py-0.5',
   },
   footer: {
     text: 'text-2xl',
-    gap: 'gap-1.5',
     animateBot: false,
     outerPad: 'py-1',
   },
@@ -83,11 +77,12 @@ export function BrandLockup({
       role={decorative || asHeadingText ? undefined : 'img'}
     >
       <span
-        className={`inline-flex max-w-full items-center leading-none ${s.gap} ${s.text} ${
+        className={`inline-flex max-w-full items-center gap-0 leading-none ${s.text} ${
           onDark ? 'text-white' : ''
         }`}
       >
-        <span className="flex h-[1em] w-[1em] shrink-0 items-center justify-center">
+        {/* Same pull on every size: disc almost touches the italic wordmark. */}
+        <span className="-mr-[0.1em] flex h-[1em] w-[1em] shrink-0 items-center justify-center">
           {size === 'heroOverlay' ? (
             <GrokBotDecal className="h-full w-full" />
           ) : (

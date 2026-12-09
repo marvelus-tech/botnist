@@ -1,14 +1,31 @@
 import { useId } from 'react'
-
-const VIEW = 100
-
-const LEFT_EYE = { x: 28, y: 38, w: 14, h: 28, rx: 7 }
-const RIGHT_EYE = { x: 50, y: 40, w: 14, h: 26, rx: 7 }
+import {
+  GROK_DISC,
+  GROK_VIEW,
+  LEFT_EYE,
+  RIGHT_EYE,
+  grokEyeTransform,
+  type GrokEye,
+} from './grokEyes'
 
 type GrokBotDecalProps = {
   className?: string
   /** Fixed px size; omit when parent sets dimensions via className (e.g. 1em lockup box). */
   size?: number
+}
+
+function EyeSlot({ eye }: { eye: GrokEye }) {
+  return (
+    <rect
+      x={eye.x}
+      y={eye.y}
+      width={eye.w}
+      height={eye.h}
+      rx={eye.rx}
+      fill="black"
+      transform={grokEyeTransform(eye)}
+    />
+  )
 }
 
 /** Flat hero-overlay disc: paper-white fill, eye slots punched through to the photo below. */
@@ -20,7 +37,7 @@ export function GrokBotDecal({ className = '', size }: GrokBotDecalProps) {
       <svg
         width={size ?? '100%'}
         height={size ?? '100%'}
-        viewBox={`0 0 ${VIEW} ${VIEW}`}
+        viewBox={`0 0 ${GROK_VIEW} ${GROK_VIEW}`}
         className="relative block h-full w-full"
         aria-hidden
       >
@@ -30,33 +47,19 @@ export function GrokBotDecal({ className = '', size }: GrokBotDecalProps) {
             maskUnits="userSpaceOnUse"
             x="0"
             y="0"
-            width={VIEW}
-            height={VIEW}
+            width={GROK_VIEW}
+            height={GROK_VIEW}
           >
-            <rect width={VIEW} height={VIEW} fill="black" />
-            <circle cx="50" cy="50" r="46" fill="white" />
-            <rect
-              x={LEFT_EYE.x}
-              y={LEFT_EYE.y}
-              width={LEFT_EYE.w}
-              height={LEFT_EYE.h}
-              rx={LEFT_EYE.rx}
-              fill="black"
-            />
-            <rect
-              x={RIGHT_EYE.x}
-              y={RIGHT_EYE.y}
-              width={RIGHT_EYE.w}
-              height={RIGHT_EYE.h}
-              rx={RIGHT_EYE.rx}
-              fill="black"
-            />
+            <rect width={GROK_VIEW} height={GROK_VIEW} fill="black" />
+            <circle cx={GROK_DISC.cx} cy={GROK_DISC.cy} r={GROK_DISC.r} fill="white" />
+            <EyeSlot eye={LEFT_EYE} />
+            <EyeSlot eye={RIGHT_EYE} />
           </mask>
         </defs>
         <circle
-          cx="50"
-          cy="50"
-          r="46"
+          cx={GROK_DISC.cx}
+          cy={GROK_DISC.cy}
+          r={GROK_DISC.r}
           fill="var(--color-paper)"
           mask={`url(#${maskId})`}
         />
