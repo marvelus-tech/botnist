@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { homeHero, site } from '../../config/site'
+import { BrandLockup } from '../brand/BrandLockup'
+import { homeHero } from '../../config/site'
 
 export function HeroSection() {
   const { imageSrc, imageAlt, subline, primaryCta } = homeHero
@@ -43,12 +44,12 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-5 right-5 font-display text-[clamp(1.75rem,5.5vw,4.25rem)] italic leading-none tracking-tight text-white md:bottom-10 md:right-10"
-      >
-        {site.wordmark}
-      </span>
+      <BrandLockup
+        size="heroOverlay"
+        tone="onDark"
+        decorative
+        className="pointer-events-none absolute bottom-5 right-5 md:bottom-10 md:right-10"
+      />
     </section>
   )
 }

@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
+export type GrokBotTone = 'default' | 'onDark'
+
 type GrokBotAnimatedProps = {
   className?: string
+  /** Fixed px size; omit when parent sets dimensions via className (e.g. 1em lockup box). */
   size?: number
+  tone?: GrokBotTone
   /** Hero-style idle personality (blink, look, saccade). */
   animate?: boolean
   /** Hero lockup: hover widen and glance toward pointer. */
@@ -138,10 +142,12 @@ function EyeGroup({
   pose,
   base,
   reduced,
+  eyeFill,
 }: {
   pose: EyePose
   base: typeof LEFT_EYE
   reduced: boolean
+  eyeFill: string
 }) {
   if (reduced) {
     return (
@@ -151,7 +157,7 @@ function EyeGroup({
         width={base.w}
         height={base.h}
         rx={7}
-        fill="var(--color-paper)"
+        fill={eyeFill}
       />
     )
   }
@@ -176,7 +182,7 @@ function EyeGroup({
         width={base.w}
         height={base.h}
         rx={7}
-        fill="var(--color-paper)"
+        fill={eyeFill}
       />
     </motion.g>
   )
@@ -185,18 +191,21 @@ function EyeGroup({
 /** Grok-inspired disc + pill eyes (original asset, not third-party logo). */
 export function GrokBotAnimated({
   className = '',
-  size = 88,
+  size,
+  tone = 'default',
   animate = true,
   interactive = false,
 }: GrokBotAnimatedProps) {
   const systemReduced = useReducedMotion()
   const reduced = Boolean(systemReduced)
   const shouldAnimate = animate && !reduced
+  const onDark = tone === 'onDark'
   const { left, right, setLeft, setRight } = useBotExpression(shouldAnimate)
   const [hovering, setHovering] = useState(false)
   const uid = useId()
   const shadeGradientId = `${uid}-shade`
   const highlightGradientId = `${uid}-highlight`
+  const eyeFill = onDark ? 'var(--color-ink)' : 'var(--color-paper)'
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -218,35 +227,84 @@ export function GrokBotAnimated({
     setRight(OPEN)
   }, [setLeft, setRight, shouldAnimate])
 
+  const dropShadow = onDark
+    ? 'drop-shadow-[0_1px_2px_rgb(0_0_0/0.35),0_4px_12px_rgb(0_0_0/0.18)]'
+    : ''
+
   const svg = (
     <svg
-      width={size}
-      height={size}
+      width={size ?? '100%'}
+      height={size ?? '100%'}
       viewBox={`0 0 ${VIEW} ${VIEW}`}
-      className="relative"
+      className="relative block h-full w-full"
       aria-hidden
     >
       <defs>
-        <radialGradient id={shadeGradientId} cx="34%" cy="30%" r="78%">
-          <stop offset="0%" stopColor="var(--color-ink)" />
-          <stop offset="55%" stopColor="var(--color-ink)" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.88" />
-        </radialGradient>
-        <radialGradient id={highlightGradientId} cx="68%" cy="72%" r="48%">
-          <stop offset="0%" stopColor="var(--color-paper)" stopOpacity="0.36" />
-          <stop offset="50%" stopColor="var(--color-paper)" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
-        </radialGradient>
+        {onDark ? (
+          <>
+            <radialGradient id={shadeGradientId} cx="38%" cy="32%" r="80%">
+              <stop offset="0%" stopColor="var(--color-paper)" />
+              <stop offset="58%" stopColor="var(--color-paper)" />
+              <stop
+                offset="100%"
+                stopColor="var(--color-paper)"
+                stopOpacity="0.9"
+              />
+            </radialGradient>
+            <radialGradient id={highlightGradientId} cx="72%" cy="76%" r="50%">
+              <stop offset="0%" stopColor="rgb(0 0 0 / 0.12)" />
+              <stop offset="55%" stopColor="rgb(0 0 0 / 0.05)" />
+              <stop offset="100%" stopColor="rgb(0 0 0 / 0)" />
+            </radialGradient>
+          </>
+        ) : (
+          <>
+            <radialGradient id={shadeGradientId} cx="34%" cy="30%" r="78%">
+              <stop offset="0%" stopColor="var(--color-ink)" />
+              <stop offset="55%" stopColor="var(--color-ink)" />
+              <stop
+                offset="100%"
+                stopColor="var(--color-ink)"
+                stopOpacity="0.88"
+              />
+            </radialGradient>
+            <radialGradient id={highlightGradientId} cx="68%" cy="72%" r="48%">
+              <stop
+                offset="0%"
+                stopColor="var(--color-paper)"
+                stopOpacity="0.36"
+              />
+              <stop
+                offset="50%"
+                stopColor="var(--color-paper)"
+                stopOpacity="0.14"
+              />
+              <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
+            </radialGradient>
+          </>
+        )}
       </defs>
       <circle cx="50" cy="50" r="46" fill={`url(#${shadeGradientId})`} />
       <circle cx="50" cy="50" r="46" fill={`url(#${highlightGradientId})`} />
-      <EyeGroup pose={left} base={LEFT_EYE} reduced={reduced || !shouldAnimate} />
-      <EyeGroup pose={right} base={RIGHT_EYE} reduced={reduced || !shouldAnimate} />
+      <EyeGroup
+        pose={left}
+        base={LEFT_EYE}
+        reduced={reduced || !shouldAnimate}
+        eyeFill={eyeFill}
+      />
+      <EyeGroup
+        pose={right}
+        base={RIGHT_EYE}
+        reduced={reduced || !shouldAnimate}
+        eyeFill={eyeFill}
+      />
     </svg>
   )
 
+  const baseWrap = `inline-flex items-center justify-center ${dropShadow} ${className}`
+
   if (!shouldAnimate && !interactive) {
-    return <span className={`inline-block ${className}`}>{svg}</span>
+    return <span className={baseWrap.trim()}>{svg}</span>
   }
 
   const wrapProps = interactive
@@ -259,7 +317,7 @@ export function GrokBotAnimated({
 
   if (interactive) {
     return (
-      <span className={`inline-block ${className}`} {...wrapProps}>
+      <span className={baseWrap.trim()} {...wrapProps}>
         <motion.span
           animate={{ y: [0, -2, 0] }}
           transition={{
@@ -267,7 +325,7 @@ export function GrokBotAnimated({
             repeat: Number.POSITIVE_INFINITY,
             ease: 'easeInOut',
           }}
-          style={{ display: 'inline-block' }}
+          className="inline-flex h-full w-full items-center justify-center"
         >
           {svg}
         </motion.span>
@@ -277,7 +335,7 @@ export function GrokBotAnimated({
 
   return (
     <motion.span
-      className={`inline-block ${className}`}
+      className={baseWrap.trim()}
       animate={{ y: [0, -2, 0] }}
       transition={{
         duration: 5,
