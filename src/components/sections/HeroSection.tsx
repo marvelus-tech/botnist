@@ -7,7 +7,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative aspect-[4/5] w-full overflow-hidden md:aspect-[16/10] md:min-h-[70vh]"
+      className="relative aspect-[4/4] w-full overflow-hidden md:aspect-[16/8] md:min-h-[56vh]"
       aria-labelledby="hero-heading"
     >
       {/* Phone crop is tall, so pin the dark sofa to the left. Desktop keeps the open floor on the right. */}
@@ -26,7 +26,7 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(0_0_0/0.42)_0%,rgb(0_0_0/0.22)_36%,transparent_62%)]"
       />
-      <div className="relative flex h-full flex-col justify-end p-5 pb-16 md:p-10">
+      <div className="relative flex h-full flex-col justify-end p-5 pb-12 md:p-10">
         <div className="max-w-[28rem]">
           <h1
             id="hero-heading"
