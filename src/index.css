@@ -44,13 +44,30 @@
 
   .pixel-border {
     position: relative;
+    z-index: 0;
     isolation: isolate;
     margin: 0 var(--pixel-offset) var(--pixel-offset) 0;
     box-shadow: 0 0 0 1px var(--color-ink);
     overflow: visible;
+    background-clip: padding-box;
   }
 
-  /* Dots only in the bottom-right offset; solid button face stays on top */
+  /* Opaque face: inherits bg-ink / bg-paper so halftone cannot show through */
+  .pixel-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: inherit;
+  }
+
+  .pixel-border > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Dots only in the bottom-right extrusion gutter; face stays solid via ::before */
   .pixel-border::after {
     content: '';
     position: absolute;
@@ -58,8 +75,8 @@
     pointer-events: none;
     left: var(--pixel-offset);
     top: var(--pixel-offset);
-    width: calc(100% - var(--pixel-offset));
-    height: calc(100% - var(--pixel-offset));
+    width: 100%;
+    height: 100%;
     background-color: transparent;
     background-image: radial-gradient(
       circle,
@@ -67,17 +84,26 @@
       transparent 0.55px
     );
     background-size: var(--halftone-dot-size) var(--halftone-dot-size);
+    /* L-shaped shadow slab outside the face rect */
+    clip-path: polygon(
+      var(--pixel-offset) 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 var(--pixel-offset),
+      var(--pixel-offset) var(--pixel-offset)
+    );
     mask-image: radial-gradient(
-      ellipse 120% 120% at 100% 100%,
-      black 8%,
-      black 55%,
-      transparent 88%
+      ellipse 90% 90% at 100% 100%,
+      black 12%,
+      black 48%,
+      transparent 82%
     );
     -webkit-mask-image: radial-gradient(
-      ellipse 120% 120% at 100% 100%,
-      black 8%,
-      black 55%,
-      transparent 88%
+      ellipse 90% 90% at 100% 100%,
+      black 12%,
+      black 48%,
+      transparent 82%
     );
     transition:
       left 150ms ease-out,
