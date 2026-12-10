@@ -1,6 +1,6 @@
 import type { FieldNoteArticle } from '../content/fieldNotes'
 import { fieldNoteArticles } from '../content/fieldNotes'
-import { seo, site, social, staffAssessmentPage } from '../config/site'
+import { homeFaqs, seo, site, social, staffAssessmentPage } from '../config/site'
 
 const base = site.canonicalUrl
 
@@ -23,6 +23,21 @@ export function webSiteJsonLd() {
     name: site.name,
     url: base,
     description: seo.home.description,
+  }
+}
+
+export function homeFaqJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.items.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
   }
 }
 

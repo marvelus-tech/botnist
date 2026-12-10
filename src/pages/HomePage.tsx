@@ -2,6 +2,7 @@ import { CommunitySection } from '../components/sections/CommunitySection'
 import { FooterSection } from '../components/sections/FooterSection'
 import { HeroSection } from '../components/sections/HeroSection'
 import { HomeStatementSection } from '../components/sections/HomeStatementSection'
+import { FaqSection } from '../components/sections/FaqSection'
 import { HireSection } from '../components/sections/HireSection'
 import { ProductsSection } from '../components/sections/ProductsSection'
 import { ProjectsSection } from '../components/sections/ProjectsSection'
@@ -9,14 +10,14 @@ import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { organizationJsonLd, webSiteJsonLd } from '../lib/structuredData'
+import { homeFaqJsonLd, organizationJsonLd, webSiteJsonLd } from '../lib/structuredData'
 
 export function HomePage() {
   usePageMeta(seo.home)
 
   return (
     <SiteShell layout="home">
-      <JsonLd data={[organizationJsonLd(), webSiteJsonLd()]} />
+      <JsonLd data={[organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]} />
       <HeroSection />
       <div
         className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
@@ -26,6 +27,7 @@ export function HomePage() {
         <ProjectsSection />
         <ProductsSection />
         <HireSection />
+        <FaqSection />
         <CommunitySection />
         <FooterSection />
       </div>

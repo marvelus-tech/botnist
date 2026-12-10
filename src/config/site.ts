@@ -63,6 +63,21 @@ export type StaffAssessmentTrustColumn = {
   body: string
 }
 
+export type FaqItem = {
+  question: string
+  answer: string
+  imageSrc?: string
+  imageAlt?: string
+  cta?: { label: string; href: string; external?: boolean }
+}
+
+export type FaqBlock = {
+  eyebrow: string
+  title: string
+  intro: string
+  items: FaqItem[]
+}
+
 export type StaffAssessmentPageContent = {
   hero: {
     headline: string
@@ -109,7 +124,7 @@ export type StaffAssessmentPageContent = {
     reportNote: string
     creditNote: string
   }
-  faqs: { question: string; answer: string }[]
+  faqs: FaqItem[]
   stats: StaffAssessmentStat[]
   trust: {
     imageSrc: string
@@ -353,11 +368,16 @@ export const staffAssessmentPage = {
       question: 'What happens in the assessment?',
       answer:
         'We run a short staff survey and confidential chats by role, map how work actually moves through your week, and rank repeat tasks by hours and cost. You get a leadership readout with top opportunities, build order, and expected return before any bigger commitment, plus a demo on redacted paperwork. Staff time is usually a survey plus one role conversation; owners join one coordination call.',
+      imageSrc: '/assessment/part-03-presentation.webp',
+      imageAlt:
+        'Front-row phone snapshot of a mixed audience watching a presenter gesture at soft slides',
     },
     {
       question: 'Does the assessment include implementation?',
       answer:
         'No. The assessment is a standalone engagement: interviews, ranked findings, readout, and demo. Implementation is a separate hire path if you want us to build after you see the numbers.',
+      imageSrc: '/assessment/mock-report.webp',
+      imageAlt: 'Assessment report cover sheet beside a laptop on a desk',
     },
     {
       question: 'What if you cannot find enough savings?',
@@ -368,6 +388,7 @@ export const staffAssessmentPage = {
       question: 'Do we keep the report if we do not hire you?',
       answer:
         'Yes. The findings report and roadmap are yours to keep and to use with any team. There is no obligation to implement with BOTNIST.',
+      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
     },
   ],
   stats: [
@@ -451,6 +472,51 @@ export const homeStatement = {
 export const productsSection = {
   eyebrow: 'Start here',
 } as const
+
+export const homeFaqs: FaqBlock = {
+  eyebrow: 'FAQ',
+  title: 'Questions owners ask before they hire us',
+  intro:
+    'Straight answers on how we work, what an assessment covers, and when it makes sense to build. Open a row for detail; most teams start with the assessment path.',
+  items: [
+    {
+      question: 'What does BOTNIST actually do?',
+      answer:
+        'We help growing teams find repeat work that eats hours, then automate the parts worth fixing. That usually starts with staff interviews and a ranked findings report, then optional build if the numbers justify it.',
+      imageSrc: '/assessment/trust-desk.webp',
+      imageAlt:
+        'Close-up of a desk with folders, a phone, and paperwork suggesting confidential operational work',
+    },
+    {
+      question: 'How do engagements usually start?',
+      answer:
+        'Most owners book a staff assessment first. We talk to people doing the work, map workflows, and return a leadership readout with priorities and a demo on redacted paperwork. Build and ongoing support are separate if you want us to implement after you see the evidence.',
+      cta: { label: 'See services', href: '#hire' },
+    },
+    {
+      question: 'Assessment only, or implementation too?',
+      answer:
+        'The assessment is standalone: survey, confidential role chats, findings report, readout, and one demo. Implementation is a different hire path once you have ranked opportunities and expected return.',
+      cta: { label: 'Staff assessment', href: '/assessment' },
+    },
+    {
+      question: 'Is staff input confidential?',
+      answer:
+        'Yes. Interviews stay between your team and ours. Findings are grouped by task and role with no names in the report. Leadership gets priorities and hours saved, not a performance review.',
+    },
+    {
+      question: 'Remote or on site?',
+      answer:
+        'We are remote-first: surveys, interviews, and working sessions run online by default. We can join on site when seeing paperwork and handoffs in person sharpens the map.',
+    },
+    {
+      question: 'Who is this a fit for?',
+      answer:
+        'Founders and operators with real repeat work in quoting, inbox chasing, data entry, and follow-up. If you already know exactly what to build, you may skip straight to hire. If you need evidence first, start with assessment.',
+      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+    },
+  ],
+}
 
 export const community = {
   headline: 'Stay in the loop without another noisy feed',
