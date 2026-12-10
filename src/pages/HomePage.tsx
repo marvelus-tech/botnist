@@ -1,6 +1,7 @@
 import { CommunitySection } from '../components/sections/CommunitySection'
 import { FooterSection } from '../components/sections/FooterSection'
 import { HeroSection } from '../components/sections/HeroSection'
+import { HomeStatementSection } from '../components/sections/HomeStatementSection'
 import { HireSection } from '../components/sections/HireSection'
 import { ProductsSection } from '../components/sections/ProductsSection'
 import { ProjectsSection } from '../components/sections/ProjectsSection'
@@ -21,6 +22,7 @@ export function HomePage() {
         className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
         style={{ maxWidth: 'var(--max-content)' }}
       >
+        <HomeStatementSection />
         <ProjectsSection />
         <ProductsSection />
         <HireSection />

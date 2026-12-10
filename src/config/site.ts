@@ -421,6 +421,26 @@ export const homeHero = {
   },
 } as const
 
+export type HomeStatementSegment =
+  | { type: 'text'; value: string }
+  | { type: 'bot' }
+
+export const homeStatement = {
+  segments: [
+    { type: 'text', value: 'Your leadership story sounds certain. ' },
+    { type: 'bot' },
+    {
+      type: 'text',
+      value:
+        ' Staff paperwork usually tells a different one. We find the gap between ego and ',
+    },
+    { type: 'bot' },
+    { type: 'text', value: ' evidence, rank what repeat work actually ' },
+    { type: 'bot' },
+    { type: 'text', value: ' costs, and ship automations your team will use.' },
+  ],
+} as const satisfies { segments: readonly HomeStatementSegment[] }
+
 export const productsSection = {
   eyebrow: 'Start here',
 } as const
