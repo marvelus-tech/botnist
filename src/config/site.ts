@@ -421,22 +421,29 @@ export const homeHero = {
   },
 } as const
 
+export type HomeStatementBotColor = 'orange' | 'green' | 'blue'
+export type HomeStatementBotFacing = 'left' | 'right'
+
 export type HomeStatementSegment =
   | { type: 'text'; value: string }
-  | { type: 'bot' }
+  | {
+      type: 'bot'
+      color: HomeStatementBotColor
+      facing?: HomeStatementBotFacing
+    }
 
 export const homeStatement = {
   segments: [
     { type: 'text', value: 'Your leadership story sounds certain. ' },
-    { type: 'bot' },
+    { type: 'bot', color: 'orange', facing: 'left' },
     {
       type: 'text',
       value:
         ' Staff paperwork usually tells a different one. We find the gap between ego and ',
     },
-    { type: 'bot' },
+    { type: 'bot', color: 'green', facing: 'right' },
     { type: 'text', value: ' evidence, rank what repeat work actually ' },
-    { type: 'bot' },
+    { type: 'bot', color: 'blue', facing: 'right' },
     { type: 'text', value: ' costs, and ship automations your team will use.' },
   ],
 } as const satisfies { segments: readonly HomeStatementSegment[] }

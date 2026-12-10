@@ -1,15 +1,35 @@
-import { GrokBotAnimated } from '../brand/GrokBotAnimated'
-import { homeStatement } from '../../config/site'
+import { GrokBotAnimated, type GrokBotDiscPalette } from '../brand/GrokBotAnimated'
+import {
+  homeStatement,
+  type HomeStatementBotColor,
+  type HomeStatementBotFacing,
+} from '../../config/site'
 
-function InlineBotChip() {
+const PALETTE_BY_COLOR: Record<HomeStatementBotColor, GrokBotDiscPalette> = {
+  orange: 'orange',
+  green: 'green',
+  blue: 'blue',
+}
+
+function InlineBotChip({
+  color,
+  facing = 'left',
+}: {
+  color: HomeStatementBotColor
+  facing?: HomeStatementBotFacing
+}) {
   return (
     <span
       aria-hidden
-      className="mx-1.5 inline-block align-middle rounded-md bg-[color-mix(in_srgb,var(--color-muted)_12%,var(--color-paper))] px-1.5 py-0.5 opacity-90 saturate-[0.72] contrast-[0.95]"
+      className="mx-1 inline-block h-[0.85em] w-[0.85em] align-middle"
     >
-      <span className="inline-flex h-[0.85em] w-[0.85em] items-center justify-center">
-        <GrokBotAnimated className="h-full w-full" animate interactive={false} />
-      </span>
+      <GrokBotAnimated
+        className="h-full w-full"
+        discPalette={PALETTE_BY_COLOR[color]}
+        facing={facing}
+        animate
+        interactive={false}
+      />
     </span>
   )
 }
@@ -23,7 +43,13 @@ export function HomeStatementSection() {
       >
         {homeStatement.segments.map((segment, index) => {
           if (segment.type === 'bot') {
-            return <InlineBotChip key={`bot-${index}`} />
+            return (
+              <InlineBotChip
+                key={`bot-${index}`}
+                color={segment.color}
+                facing={segment.facing}
+              />
+            )
           }
           return <span key={`text-${index}`}>{segment.value}</span>
         })}

@@ -10,12 +10,101 @@ import {
 } from './grokEyes'
 
 export type GrokBotTone = 'default' | 'onDark'
+export type GrokBotDiscPalette = 'ink' | 'orange' | 'green' | 'blue'
+export type GrokBotExpressionProfile = 'default' | 'curious' | 'watchful' | 'playful'
+export type GrokBotFacing = 'left' | 'right'
+
+const DISC_INK: Record<GrokBotDiscPalette, string> = {
+  ink: 'var(--color-ink)',
+  orange: '#c95a28',
+  green: '#2f6b4f',
+  blue: '#2a5f9e',
+}
+
+const EXPRESSION_PROFILES = {
+  default: {
+    blinkMin: 3000,
+    blinkMax: 7000,
+    lookMin: 8000,
+    lookMax: 12000,
+    startOffset: 0,
+    saccadeX: 2.4,
+    saccadeY: 1.6,
+    biasX: 0,
+    biasY: 0,
+    doubleBlinkChance: 0.22,
+    squintChance: 0.35,
+    bobDuration: 5,
+  },
+  curious: {
+    blinkMin: 2000,
+    blinkMax: 4500,
+    lookMin: 1800,
+    lookMax: 3800,
+    startOffset: 120,
+    saccadeX: 3.4,
+    saccadeY: 2.2,
+    biasX: 1.4,
+    biasY: -0.6,
+    doubleBlinkChance: 0.12,
+    squintChance: 0.28,
+    bobDuration: 4.2,
+  },
+  watchful: {
+    blinkMin: 4500,
+    blinkMax: 9500,
+    lookMin: 2200,
+    lookMax: 4800,
+    startOffset: 800,
+    saccadeX: 2.2,
+    saccadeY: 1.4,
+    biasX: -1.2,
+    biasY: -1.1,
+    doubleBlinkChance: 0.08,
+    squintChance: 0.42,
+    bobDuration: 6.4,
+  },
+  playful: {
+    blinkMin: 2400,
+    blinkMax: 5200,
+    lookMin: 1600,
+    lookMax: 3400,
+    startOffset: 440,
+    saccadeX: 3,
+    saccadeY: 2.8,
+    biasX: 0.6,
+    biasY: 1,
+    doubleBlinkChance: 0.38,
+    squintChance: 0.2,
+    bobDuration: 3.6,
+  },
+} as const satisfies Record<
+  GrokBotExpressionProfile,
+  {
+    blinkMin: number
+    blinkMax: number
+    lookMin: number
+    lookMax: number
+    startOffset: number
+    saccadeX: number
+    saccadeY: number
+    biasX: number
+    biasY: number
+    doubleBlinkChance: number
+    squintChance: number
+    bobDuration: number
+  }
+>
 
 type GrokBotAnimatedProps = {
   className?: string
   /** Fixed px size; omit when parent sets dimensions via className (e.g. 1em lockup box). */
   size?: number
   tone?: GrokBotTone
+  discPalette?: GrokBotDiscPalette
+  expressionProfile?: GrokBotExpressionProfile
+  /** Mirror the mark so the baked glance reads toward the right. Statement chips only. */
+  facing?: GrokBotFacing
   /** Hero-style idle personality (blink, look, saccade). */
   animate?: boolean
   /** Hero lockup: hover widen and glance toward pointer. */
@@ -39,7 +128,13 @@ function randBetween(min: number, max: number) {
   return min + Math.random() * (max - min)
 }
 
-function useBotExpression(enabled: boolean) {
+function useBotExpression(
+  enabled: boolean,
+  profile: GrokBotExpressionProfile,
+  facing: GrokBotFacing,
+) {
+  const cfg = EXPRESSION_PROFILES[profile]
+  const mirror = facing === 'right' ? -1 : 1
   const [left, setLeft] = useState<EyePose>(REST)
   const [right, setRight] = useState<EyePose>(REST)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -97,9 +192,9 @@ function useBotExpression(enabled: boolean) {
   }, [blinkOnce, schedule])
 
   const lookSaccade = useCallback(() => {
-    // A few units around the glance, then back. Not a look that starts at center.
-    const nudgeX = randBetween(-2.4, 2.4)
-    const nudgeY = randBetween(-1.6, 1.6)
+    const nudgeX =
+      randBetween(-cfg.saccadeX, cfg.saccadeX) * mirror + cfg.biasX * mirror
+    const nudgeY = randBetween(-cfg.saccadeY, cfg.saccadeY) + cfg.biasY
     const lead = Math.random() > 0.5 ? 'left' : 'right'
     schedule(() => {
       if (lead === 'left') {
@@ -118,8 +213,8 @@ function useBotExpression(enabled: boolean) {
         })
       }
     }, 0)
-    schedule(() => setEyes(REST, REST), randBetween(400, 700))
-  }, [schedule, setEyes])
+    schedule(() => setEyes(REST, REST), randBetween(350, 820))
+  }, [cfg.biasX, cfg.biasY, cfg.saccadeX, cfg.saccadeY, mirror, schedule, setEyes])
 
   useEffect(() => {
     if (!enabled) {
@@ -128,10 +223,10 @@ function useBotExpression(enabled: boolean) {
     }
 
     const queueIdleBlink = () => {
-      const delay = randBetween(3000, 7000)
+      const delay = randBetween(cfg.blinkMin, cfg.blinkMax)
       schedule(() => {
-        const double = Math.random() < 0.22
-        const squint = !double && Math.random() < 0.35
+        const double = Math.random() < cfg.doubleBlinkChance
+        const squint = !double && Math.random() < cfg.squintChance
         if (double) doubleBlink()
         else blinkOnce(squint)
         queueIdleBlink()
@@ -139,17 +234,33 @@ function useBotExpression(enabled: boolean) {
     }
 
     const queueLook = () => {
-      const delay = randBetween(8000, 12000)
+      const delay = randBetween(cfg.lookMin, cfg.lookMax)
       schedule(() => {
         lookSaccade()
         queueLook()
       }, delay)
     }
 
-    queueIdleBlink()
-    queueLook()
+    schedule(() => {
+      queueIdleBlink()
+      queueLook()
+    }, cfg.startOffset)
     return clearTimers
-  }, [enabled, clearTimers, blinkOnce, doubleBlink, lookSaccade, schedule])
+  }, [
+    enabled,
+    cfg.blinkMin,
+    cfg.blinkMax,
+    cfg.doubleBlinkChance,
+    cfg.lookMin,
+    cfg.lookMax,
+    cfg.squintChance,
+    cfg.startOffset,
+    clearTimers,
+    blinkOnce,
+    doubleBlink,
+    lookSaccade,
+    schedule,
+  ])
 
   return { left, right, setLeft, setRight }
 }
@@ -208,10 +319,22 @@ function EyeGroup({
 }
 
 /** Grok-inspired disc + pill eyes (original asset, not third-party logo). */
+const PROFILE_BY_PALETTE: Record<
+  Exclude<GrokBotDiscPalette, 'ink'>,
+  GrokBotExpressionProfile
+> = {
+  orange: 'curious',
+  green: 'watchful',
+  blue: 'playful',
+}
+
 export function GrokBotAnimated({
   className = '',
   size,
   tone = 'default',
+  discPalette = 'ink',
+  expressionProfile,
+  facing = 'left',
   animate = true,
   interactive = false,
 }: GrokBotAnimatedProps) {
@@ -219,12 +342,22 @@ export function GrokBotAnimated({
   const reduced = Boolean(systemReduced)
   const shouldAnimate = animate && !reduced
   const onDark = tone === 'onDark'
-  const { left, right, setLeft, setRight } = useBotExpression(shouldAnimate)
+  const resolvedProfile =
+    expressionProfile ??
+    (discPalette === 'ink' ? 'default' : PROFILE_BY_PALETTE[discPalette])
+  const { left, right, setLeft, setRight } = useBotExpression(
+    shouldAnimate,
+    resolvedProfile,
+    facing,
+  )
+  const bobDuration = EXPRESSION_PROFILES[resolvedProfile].bobDuration
   const [hovering, setHovering] = useState(false)
   const uid = useId()
   const shadeGradientId = `${uid}-shade`
   const highlightGradientId = `${uid}-highlight`
   const eyeFill = onDark ? 'var(--color-ink)' : 'var(--color-paper)'
+  const discInk = DISC_INK[discPalette]
+  const mirrorMark = facing === 'right'
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -281,13 +414,9 @@ export function GrokBotAnimated({
         ) : (
           <>
             <radialGradient id={shadeGradientId} cx="34%" cy="30%" r="78%">
-              <stop offset="0%" stopColor="var(--color-ink)" />
-              <stop offset="55%" stopColor="var(--color-ink)" />
-              <stop
-                offset="100%"
-                stopColor="var(--color-ink)"
-                stopOpacity="0.88"
-              />
+              <stop offset="0%" stopColor={discInk} />
+              <stop offset="55%" stopColor={discInk} />
+              <stop offset="100%" stopColor={discInk} stopOpacity="0.88" />
             </radialGradient>
             <radialGradient id={highlightGradientId} cx="68%" cy="72%" r="48%">
               <stop
@@ -305,30 +434,36 @@ export function GrokBotAnimated({
           </>
         )}
       </defs>
-      <circle
-        cx={GROK_DISC.cx}
-        cy={GROK_DISC.cy}
-        r={GROK_DISC.r}
-        fill={`url(#${shadeGradientId})`}
-      />
-      <circle
-        cx={GROK_DISC.cx}
-        cy={GROK_DISC.cy}
-        r={GROK_DISC.r}
-        fill={`url(#${highlightGradientId})`}
-      />
-      <EyeGroup
-        pose={left}
-        base={LEFT_EYE}
-        reduced={reduced || !shouldAnimate}
-        eyeFill={eyeFill}
-      />
-      <EyeGroup
-        pose={right}
-        base={RIGHT_EYE}
-        reduced={reduced || !shouldAnimate}
-        eyeFill={eyeFill}
-      />
+      <g
+        transform={
+          mirrorMark ? `translate(${GROK_VIEW} 0) scale(-1 1)` : undefined
+        }
+      >
+        <circle
+          cx={GROK_DISC.cx}
+          cy={GROK_DISC.cy}
+          r={GROK_DISC.r}
+          fill={`url(#${shadeGradientId})`}
+        />
+        <circle
+          cx={GROK_DISC.cx}
+          cy={GROK_DISC.cy}
+          r={GROK_DISC.r}
+          fill={`url(#${highlightGradientId})`}
+        />
+        <EyeGroup
+          pose={left}
+          base={LEFT_EYE}
+          reduced={reduced || !shouldAnimate}
+          eyeFill={eyeFill}
+        />
+        <EyeGroup
+          pose={right}
+          base={RIGHT_EYE}
+          reduced={reduced || !shouldAnimate}
+          eyeFill={eyeFill}
+        />
+      </g>
     </svg>
   )
 
@@ -352,7 +487,7 @@ export function GrokBotAnimated({
         <motion.span
           animate={{ y: [0, -2, 0] }}
           transition={{
-            duration: 5,
+            duration: bobDuration,
             repeat: Number.POSITIVE_INFINITY,
             ease: 'easeInOut',
           }}
@@ -369,7 +504,7 @@ export function GrokBotAnimated({
       className={baseWrap.trim()}
       animate={{ y: [0, -2, 0] }}
       transition={{
-        duration: 5,
+        duration: bobDuration,
         repeat: Number.POSITIVE_INFINITY,
         ease: 'easeInOut',
       }}
