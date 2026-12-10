@@ -57,7 +57,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
     background-color: inherit;
   }
@@ -71,7 +71,7 @@
   .pixel-border::after {
     content: '';
     position: absolute;
-    z-index: -1;
+    z-index: -2;
     pointer-events: none;
     left: var(--pixel-offset);
     top: var(--pixel-offset);

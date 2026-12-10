@@ -51,14 +51,14 @@ export function HireSection() {
               href={secondary.href}
               target="_blank"
               rel="noreferrer"
-              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest"
+              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
             >
               {secondary.label}
             </a>
           ) : (
             <Link
               to={secondary.href}
-              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest"
+              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
             >
               {secondary.label}
             </Link>
