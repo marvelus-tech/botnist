@@ -2,9 +2,12 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   hireForm,
+  hireQualifiers,
   hireServiceInterestOptions,
   supplementalHireInterestOptions,
 } from '../../config/site'
+
+/** Formspree fields: teamSize, automationMaturity, qualifierTopic for inbox filtering. */
 
 const BUDGET_OPTIONS = [
   { value: '', label: 'Select a range' },
@@ -89,6 +92,53 @@ export function HireInquiryForm() {
           Company / role
         </label>
         <input id="hire-company" name="company" type="text" autoComplete="organization" className={fieldClass} />
+      </div>
+
+      <fieldset>
+        <legend className={labelClass}>{hireQualifiers.teamSize.legend}</legend>
+        <div className="mt-3 space-y-2">
+          {hireQualifiers.teamSize.options.map((opt) => (
+            <label key={opt.value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input
+                type="radio"
+                name={hireQualifiers.teamSize.name}
+                value={opt.value}
+                className="size-4 border-line text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              />
+              <span>{opt.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className={labelClass}>{hireQualifiers.automationMaturity.legend}</legend>
+        <div className="mt-3 space-y-2">
+          {hireQualifiers.automationMaturity.options.map((opt) => (
+            <label key={opt.value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input
+                type="radio"
+                name={hireQualifiers.automationMaturity.name}
+                value={opt.value}
+                className="size-4 border-line text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              />
+              <span>{opt.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <label className={labelClass} htmlFor="hire-qualifier-topic">
+          {hireQualifiers.topic.label}
+        </label>
+        <input
+          id="hire-qualifier-topic"
+          name={hireQualifiers.topic.name}
+          type="text"
+          className={fieldClass}
+          placeholder={hireQualifiers.topic.placeholder}
+        />
       </div>
 
       <div>

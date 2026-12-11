@@ -119,10 +119,17 @@ export type StaffAssessmentPageContent = {
     range: string
     body: string
     steps: string[]
+    buyerJourney: string[]
     timeline: string
     guarantee: string
     reportNote: string
     creditNote: string
+  }
+  sampleReportCta: {
+    headline: string
+    body: string
+    href: string
+    label: string
   }
   faqs: FaqItem[]
   stats: StaffAssessmentStat[]
@@ -221,6 +228,16 @@ export const services = {
       summary:
         'Take the top priorities from your assessment into working automations, integrations, or internal tools. For teams that need the deck to become delivery, not another slide.',
     },
+    {
+      id: 'ongoing-build-support',
+      title: 'Ongoing build, training, and emerging technology support',
+      summary:
+        'Monthly support after go-live: extend what we built, train your team as workflows change, and stay alongside you on new automation and AI tools so you are not guessing alone. Assessment fee credits toward the first month if you continue.',
+      cta: {
+        label: 'How we measure results',
+        href: '/results',
+      },
+    },
   ] satisfies ServiceOffering[],
   primaryCta: {
     label: 'Start a project',
@@ -238,12 +255,207 @@ export const services = {
   secondaryCta?: ServiceCta
 }
 
+export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as const
+
+export type SnapshotStat = { value: string; label: string }
+
+export const homeSnapshot = {
+  eyebrow: 'Fit',
+  stats: [
+    { value: '1 to many', label: 'Staff on your team' },
+    { value: '~15 min', label: 'Per role conversation (guide)' },
+    { value: '3 parts', label: 'Survey, report, readout' },
+    { value: 'No names', label: 'In the findings report' },
+  ],
+} as const satisfies { eyebrow: string; stats: SnapshotStat[] }
+
+export const dollarMaths = {
+  eyebrow: 'Show the maths',
+  headline: 'Repeat work has a number on it',
+  formula:
+    'Times per week × minutes each × pay rate × 52 weeks = dollars per year. We count events with your team, not vague annual guesses.',
+  honesty:
+    'Recovered time is real capacity, but dollars only land when spend stops, a hire is avoided, or waiting work gets done. We say so in the report.',
+  example: {
+    label: 'Illustrative task',
+    timesPerWeek: '12',
+    minutes: '8',
+    annualHours: '~83 hrs',
+    note: 'Ranked beside other repeat work in your findings report.',
+  },
+} as const
+
+export type IndustryCard = { id: string; title: string; hook: string }
+
+export const industries = {
+  eyebrow: 'Industries',
+  headline: 'Where repeat paperwork shows up',
+  items: [
+    { id: 'professional', title: 'Professional services', hook: 'Quotes, proposals, and status chasing' },
+    { id: 'trades', title: 'Trades and field service', hook: 'Job sheets, scheduling, and supplier follow-up' },
+    { id: 'health', title: 'Clinics and care', hook: 'Intake, reminders, and admin between visits' },
+    { id: 'hospitality', title: 'Hospitality and venues', hook: 'Rostering, suppliers, and event paperwork' },
+    { id: 'retail', title: 'Retail and e-commerce ops', hook: 'Orders, returns, and inventory updates' },
+    { id: 'property', title: 'Property and facilities', hook: 'Tenancy paperwork and maintenance coordination' },
+    { id: 'nonprofit', title: 'Associations and programs', hook: 'Grants, reporting, and member admin' },
+  ] satisfies IndustryCard[],
+  other: {
+    title: 'Something else?',
+    hook: 'If the work repeats every week, the assessment still fits.',
+    cta: { label: 'Tell us your context', href: '/hire' },
+  },
+} as const
+
+export type ApproachStep = { number: string; title: string; body: string }
+
+export const approachSteps = {
+  eyebrow: 'Approach',
+  headline: 'How we choose what to do first',
+  items: [
+    { number: '01', title: 'Look.', body: 'We start with how the work really runs, not with a tool catalog.' },
+    { number: '02', title: 'Count.', body: 'We put hours and dollars on what we find, with plain assumptions.' },
+    { number: '03', title: 'Rank.', body: 'The biggest, safest fix goes first when the numbers justify it.' },
+    { number: '04', title: 'Prove.', body: 'We measure against the baseline we agreed before we call it done.' },
+  ] satisfies ApproachStep[],
+} as const
+
+export const proofMethodology = {
+  eyebrow: 'Results',
+  headline: 'We are early. Here is how we show value.',
+  intro:
+    'We do not paste logo walls or invented case studies. We show ranked findings, a demo on your paperwork, and a measurement plan you can hold us to.',
+  remeasure: {
+    headline: '30, 60, and 90 days',
+    body:
+      'When we build after the assessment, we agree a baseline before launch and re-check hours saved or throughput gained at 30, 60, and 90 days. If the number does not move, we fix the workflow or say the project should stop.',
+  },
+  honesty: {
+    headline: 'When we will tell you not to buy',
+    body:
+      'If a simpler process, a setting in software you already pay for, or an internal conversation will do the job, we say so. If the maths do not justify a project, we say that too. A smaller honest job beats a bigger one that disappoints you.',
+  },
+  notPromised: {
+    headline: 'What we do not promise',
+    bullets: [
+      'Every AI headline in your industry',
+      'Unlimited scope for a fixed fee without re-scoping',
+      'Legal, cyber, or compliance sign-off (we flag when you need specialists)',
+    ],
+  },
+  cta: {
+    label: 'Book assessment',
+    href: staffAssessmentBookHref,
+  },
+} as const
+
+export type SampleReportRow = {
+  rank: number
+  task: string
+  role: string
+  timesPerWeek: string
+  minutes: string
+  annualDollars: string
+}
+
+export const sampleReport = {
+  eyebrow: 'Sample report',
+  title: 'Illustrative staff findings',
+  disclaimer:
+    'Sample only. No real client data. Numbers are fictional but structured the way we deliver ranked findings to leadership.',
+  coverImage: '/assessment/mock-report.webp',
+  coverImageAlt: 'Assessment report cover sheet beside a laptop on a desk',
+  summary:
+    'Leadership sees repeat work ranked by annual cost, grouped by role, with no names. This sample shows the shape of Part 2 after interviews.',
+  rows: [
+    {
+      rank: 1,
+      task: 'Rebuild quote packages from email threads',
+      role: 'Sales coordinator',
+      timesPerWeek: '18',
+      minutes: '25',
+      annualDollars: '$18,200',
+    },
+    {
+      rank: 2,
+      task: 'Copy job details into scheduling spreadsheet',
+      role: 'Operations',
+      timesPerWeek: '14',
+      minutes: '12',
+      annualDollars: '$9,100',
+    },
+    {
+      rank: 3,
+      task: 'Chase missing supplier paperwork',
+      role: 'Admin',
+      timesPerWeek: '9',
+      minutes: '20',
+      annualDollars: '$7,800',
+    },
+    {
+      rank: 4,
+      task: 'Status updates to customers by phone and email',
+      role: 'Front desk',
+      timesPerWeek: '22',
+      minutes: '6',
+      annualDollars: '$6,400',
+    },
+  ] satisfies SampleReportRow[],
+  footnote:
+    'Full reports include assumptions on pay rates, task definitions, and what we excluded. Demos during readout show one priority on redacted documents.',
+} as const
+
+export const honestProofTeaser = {
+  eyebrow: 'Proof',
+  headline: 'Measured, not marketed',
+  body:
+    'Ranked findings and a demo on your docs first. When we build, we agree a baseline and re-measure at 30, 60, and 90 days.',
+  href: '/results',
+  linkLabel: 'How we measure results',
+} as const
+
+export const resultsPage = {
+  hero: {
+    eyebrow: 'Results',
+    headline: proofMethodology.headline,
+    body: proofMethodology.intro,
+  },
+} as const
+
 /** Short copy for the /hire inquiry form only (homepage services live in `services`). */
 export const hire = {
   headline: 'Tell us what you need',
   subline:
-    'Assessment, a new agent-native product, or implementation after a report. A few fields below and we reply with sensible next steps.',
+    'Assessment, agent-native product work, implementation after a report, or monthly support on emerging tools. A few fields below and we reply with sensible next steps.',
 }
+
+export const hireQualifiers = {
+  teamSize: {
+    legend: 'Team size (optional)',
+    name: 'teamSize',
+    options: [
+      { value: 'solo', label: 'Solo or 1 to 5' },
+      { value: '6-15', label: '6 to 15' },
+      { value: '16-50', label: '16 to 50' },
+      { value: '51-150', label: '51 to 150' },
+      { value: '150-plus', label: '150+' },
+    ],
+  },
+  automationMaturity: {
+    legend: 'Automation today (optional)',
+    name: 'automationMaturity',
+    options: [
+      { value: 'mostly-manual', label: 'Mostly manual' },
+      { value: 'some-tools', label: 'Some tools, not connected' },
+      { value: 'integrated', label: 'Integrated systems' },
+      { value: 'unsure', label: 'Not sure' },
+    ],
+  },
+  topic: {
+    label: 'Topic in one line (optional)',
+    name: 'qualifierTopic',
+    placeholder: 'e.g. quoting, inbox triage, scheduling',
+  },
+} as const
 
 /** Formspree endpoint for hire + future on-site captures (same form, distinguish via `formType`). */
 export const formspreeEndpoint = 'https://formspree.io/f/xkjbwwqq' as const
@@ -261,8 +473,6 @@ export const hireForm = {
   actionUrl: formspreeEndpoint,
   method: 'POST' as const,
 }
-
-export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as const
 
 export const staffAssessmentPage = {
   hero: {
@@ -354,6 +564,12 @@ export const staffAssessmentPage = {
       'Leadership readout with top opportunities, what to build first, and expected return before a bigger commitment.',
       'Working demo on your redacted paperwork during the readout.',
     ],
+    buyerJourney: [
+      'Short fit conversation on scope, timing, and whether assessment is the right first step.',
+      'Paid assessment: survey, confidential role interviews, ranked findings report.',
+      'Leadership readout with priorities, expected return, and one demo on redacted paperwork.',
+      'Optional monthly build and support: we implement top priorities and stay alongside your team on emerging tools.',
+    ],
     timeline:
       'Typical engagement runs about two weeks from kickoff to readout. Scope scales with headcount.',
     guarantee:
@@ -361,7 +577,14 @@ export const staffAssessmentPage = {
     reportNote:
       'The roadmap and report are yours to keep whether or not you hire us for build.',
     creditNote:
-      'If you continue into monthly build and support, your assessment fee credits toward the first month.',
+      'If you continue into monthly build and support, your assessment fee credits toward the first month. That retainer is where we extend what we built, train your team, and help you navigate new automation and AI capability without turning every update into a science project.',
+  },
+  sampleReportCta: {
+    headline: 'See the shape of the findings report',
+    body:
+      'Illustrative sample only: ranked tasks, hours, and dollars with no names. Your report uses your interviews and your assumptions.',
+    href: '/report/sample',
+    label: 'View sample report',
   },
   faqs: [
     {
@@ -389,6 +612,11 @@ export const staffAssessmentPage = {
       answer:
         'Yes. The findings report and roadmap are yours to keep and to use with any team. There is no obligation to implement with BOTNIST.',
       cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+    },
+    {
+      question: 'What does monthly build and support cover?',
+      answer:
+        'Continued implementation on priorities from your report, hands-on training as roles and software change, and practical guidance on emerging automation and AI so you are not guessing alone. It is not a second assessment and not unlimited net-new product scope without re-scoping.',
     },
   ],
   stats: [
@@ -515,6 +743,12 @@ export const homeFaqs: FaqBlock = {
         'Founders and operators with real repeat work in quoting, inbox chasing, data entry, and follow-up. If you already know exactly what to build, you may skip straight to hire. If you need evidence first, start with assessment.',
       cta: { label: 'Book assessment', href: staffAssessmentBookHref },
     },
+    {
+      question: 'What does monthly support cover after go-live?',
+      answer:
+        'We extend what we built, train your team as workflows change, and stay alongside you on emerging technology: what to adopt, what to skip, and how to run it in production. Your assessment fee credits to the first month if you continue.',
+      cta: { label: 'How we measure', href: '/results' },
+    },
   ],
 }
 
@@ -562,6 +796,19 @@ export const seo = {
     description:
       'Field Notes from BOTNIST: practical articles on AI agents, evals, and automation. Expert guidance for teams building agent-native products, free to read.',
     path: '/field-notes',
+  },
+  results: {
+    title: 'How we measure results | BOTNIST',
+    description:
+      'How BOTNIST proves value without fake logos: Look, Count, Rank, Prove, plus 30/60/90 day re-measure when we build after your staff assessment report.',
+    path: '/results',
+  },
+  sampleReport: {
+    title: 'Sample staff assessment report | BOTNIST',
+    description:
+      'Illustrative ranked findings report sample: repeat tasks in hours and dollars by role, no names. See what leadership receives after a BOTNIST staff assessment.',
+    path: '/report/sample',
+    ogImage: '/assessment/mock-report.webp',
   },
 } satisfies Record<string, RouteSeo>
 

@@ -1,4 +1,7 @@
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
+import { AssessmentDollarMaths } from '../components/assessment/AssessmentDollarMaths'
+import { AssessmentIndustryFit } from '../components/assessment/AssessmentIndustryFit'
+import { AssessmentSampleReportCta } from '../components/assessment/AssessmentSampleReportCta'
 import { AssessmentFaqs } from '../components/assessment/AssessmentFaqs'
 import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
@@ -29,7 +32,10 @@ export function StaffAssessmentPage() {
       <AssessmentValueIntro />
       <AssessmentSplitFeatures />
       <AssessmentTasksNotJobs />
+      <AssessmentDollarMaths />
+      <AssessmentIndustryFit />
       <AssessmentWideBand />
+      <AssessmentSampleReportCta />
       <AssessmentPricing />
       <AssessmentFaqs />
       <AssessmentStats />

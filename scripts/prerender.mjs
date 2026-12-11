@@ -41,7 +41,7 @@ const baseUrl = `http://127.0.0.1:${port}`
 
 /** @type {{ path: string, out: string, waitSelector: string, minText: number }[]} */
 const ROUTES = [
-  { path: '/', out: 'index.html', waitSelector: '#hero-heading', minText: 400 },
+  { path: '/', out: 'index.html', waitSelector: '#hero-heading', minText: 900 },
   {
     path: '/assessment',
     out: 'assessment/index.html',
@@ -62,6 +62,8 @@ const ROUTES = [
     waitSelector: 'h1',
     minText: 1200,
   },
+  { path: '/results', out: 'results/index.html', waitSelector: 'h1', minText: 400 },
+  { path: '/report/sample', out: 'report/sample/index.html', waitSelector: 'h1', minText: 350 },
 ]
 
 function waitForServer(url, timeoutMs = 60_000) {

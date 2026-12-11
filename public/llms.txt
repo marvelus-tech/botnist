@@ -17,7 +17,13 @@
 3. Leadership readout with build order and expected return before any bigger commitment
 4. One working demo on your redacted paperwork during the readout
 
-Implementation and ongoing build are separate engagements after the assessment. The findings report is yours to keep whether or not you hire BOTNIST for build.
+Implementation and monthly build and support are separate engagements after the assessment. Monthly support covers continued build, hands-on training, and practical guidance on emerging automation and AI tools after go-live. The assessment fee credits toward the first month if you continue. The findings report is yours to keep whether or not you hire BOTNIST for build.
+
+## Sample report and results methodology
+
+- Illustrative sample report: https://botnist.com/report/sample
+- How we measure results (30/60/90): https://botnist.com/results
+- Agent manifest: https://botnist.com/agents.json
 
 ## Field Notes (articles hub)
 

@@ -16,7 +16,23 @@ export function AssessmentPricing() {
         </h2>
         <p className="mt-6 text-center font-display text-4xl md:text-5xl">{pricing.range}</p>
         <p className="mt-4 text-center text-muted">{pricing.body}</p>
-        <ol className="mt-10 space-y-4 text-muted">
+        <h3 className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
+          Typical journey
+        </h3>
+        <ol className="mt-6 space-y-4 text-muted">
+          {pricing.buyerJourney.map((step, index) => (
+            <li key={step} className="flex gap-4 leading-relaxed">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink/70">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <h3 className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
+          What the assessment includes
+        </h3>
+        <ol className="mt-6 space-y-4 text-muted">
           {pricing.steps.map((step, index) => (
             <li key={step} className="flex gap-4 leading-relaxed">
               <span className="font-mono text-[11px] uppercase tracking-widest text-ink/70">

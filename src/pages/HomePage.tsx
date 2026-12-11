@@ -1,7 +1,11 @@
 import { CommunitySection } from '../components/sections/CommunitySection'
+import { DollarMathsTeaserSection } from '../components/sections/DollarMathsTeaserSection'
+import { FitSnapshotSection } from '../components/sections/FitSnapshotSection'
 import { FooterSection } from '../components/sections/FooterSection'
 import { HeroSection } from '../components/sections/HeroSection'
+import { HonestProofTeaserSection } from '../components/sections/HonestProofTeaserSection'
 import { HomeStatementSection } from '../components/sections/HomeStatementSection'
+import { IndustryGridSection } from '../components/sections/IndustryGridSection'
 import { FaqSection } from '../components/sections/FaqSection'
 import { HireSection } from '../components/sections/HireSection'
 import { ProductsSection } from '../components/sections/ProductsSection'
@@ -24,9 +28,13 @@ export function HomePage() {
         style={{ maxWidth: 'var(--max-content)' }}
       >
         <HomeStatementSection />
+        <FitSnapshotSection />
         <ProjectsSection />
+        <DollarMathsTeaserSection />
+        <IndustryGridSection />
         <ProductsSection />
         <HireSection />
+        <HonestProofTeaserSection />
         <FaqSection />
         <CommunitySection />
         <FooterSection />

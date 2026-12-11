@@ -13,6 +13,8 @@ import { HireInquiryPage } from './pages/HireInquiryPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { FieldNotesArticlePage } from './pages/FieldNotesArticlePage'
 import { FieldNotesIndexPage } from './pages/FieldNotesIndexPage'
+import { ResultsPage } from './pages/ResultsPage'
+import { SampleReportPage } from './pages/SampleReportPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
 
 const router = createBrowserRouter([
@@ -21,6 +23,8 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/assessment', element: <StaffAssessmentPage /> },
+      { path: '/results', element: <ResultsPage /> },
+      { path: '/report/sample', element: <SampleReportPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '/field-notes', element: <FieldNotesIndexPage /> },
