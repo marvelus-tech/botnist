@@ -7,6 +7,7 @@ import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
 import { AssessmentPricing } from '../components/assessment/AssessmentPricing'
 import { AssessmentProblemMethod } from '../components/assessment/AssessmentProblemMethod'
+import { AssessmentTimeReclaimDiagram } from '../components/assessment/AssessmentTimeReclaimDiagram'
 import { AssessmentSplitFeatures } from '../components/assessment/AssessmentSplitFeatures'
 import { AssessmentStats } from '../components/assessment/AssessmentStats'
 import { AssessmentTasksNotJobs } from '../components/assessment/AssessmentTasksNotJobs'
@@ -29,6 +30,7 @@ export function StaffAssessmentPage() {
       <AssessmentHero />
       <AssessmentChips />
       <AssessmentProblemMethod />
+      <AssessmentTimeReclaimDiagram />
       <AssessmentValueIntro />
       <AssessmentSplitFeatures />
       <AssessmentTasksNotJobs />

@@ -91,6 +91,22 @@ export type StaffAssessmentPageContent = {
     body: string
     points: string[]
   }
+  timeReclaimDiagram: {
+    headline: string
+    subcopy: string
+    legendRote: string
+    legendStrategic: string
+    columnToday: string
+    columnAfter: string
+    hourRangeLabel: string
+    productivityBlockLabel: string
+    railClockLabel: string
+    railHeading: string
+    railTasks: string
+    railAgentsLabel: string
+    railNote: string
+    longDescription: string
+  }
   valueIntro: {
     eyebrow: string
     headline: string
@@ -494,6 +510,24 @@ export const staffAssessmentPage = {
       'The same details typed into spreadsheets, CRM, and accounting software.',
       "Follow-up that lives in memory, sticky notes, or someone's inbox instead of a system.",
     ],
+  },
+  timeReclaimDiagram: {
+    headline: 'The week is not short on hours. It is short on uninterrupted hours.',
+    subcopy:
+      'Repeat tasks fracture the day. Automation can absorb the rote blocks so people get longer runs for quotes, clients, and decisions.',
+    legendRote: 'Rote, repetitive tasks',
+    legendStrategic: 'Strategic, high-value work',
+    columnToday: 'Today',
+    columnAfter: 'After automation',
+    hourRangeLabel: '9am to 5pm',
+    productivityBlockLabel: 'Deep work block',
+    railClockLabel: 'Operating 24/7',
+    railHeading: 'Running outside the 9 to 5',
+    railTasks: 'Inbox triage · status updates · data entry',
+    railAgentsLabel: 'Agents on repeat work',
+    railNote: 'Illustrative: agents handle repeat steps; people keep judgment calls.',
+    longDescription:
+      'Diagram comparing one workday before and after automation. Today shows a nine-to-five hour grid mixing rote tasks (rose blocks) and strategic work (green blocks). After automation shows upper hours freed (outlined) and a consolidated green block for uninterrupted strategic work. A side panel notes that inbox triage, status updates, and data entry can run around the clock via agents while people retain judgment calls.',
   },
   valueIntro: {
     eyebrow: 'Staff AI assessment',
