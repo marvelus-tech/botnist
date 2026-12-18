@@ -289,7 +289,13 @@ export const dollarMaths = {
   },
 } as const
 
-export type IndustryCard = { id: string; title: string; hook: string }
+export type IndustryCard = {
+  id: string
+  title: string
+  hook: string
+  href?: string
+  linkLabel?: string
+}
 
 export const industries = {
   eyebrow: 'Industries',
@@ -299,6 +305,13 @@ export const industries = {
     { id: 'trades', title: 'Trades and field service', hook: 'Job sheets, scheduling, and supplier follow-up' },
     { id: 'health', title: 'Clinics and care', hook: 'Intake, reminders, and admin between visits' },
     { id: 'hospitality', title: 'Hospitality and venues', hook: 'Rostering, suppliers, and event paperwork' },
+    {
+      id: 'manufacturing',
+      title: 'Manufacturing and distribution',
+      hook: 'Customer PO PDFs retyped into Sage, Epicor, NetSuite, or similar',
+      href: '/order-entry',
+      linkLabel: 'Manual order entry hub',
+    },
     { id: 'retail', title: 'Retail and e-commerce ops', hook: 'Orders, returns, and inventory updates' },
     { id: 'property', title: 'Property and facilities', hook: 'Tenancy paperwork and maintenance coordination' },
     { id: 'nonprofit', title: 'Associations and programs', hook: 'Grants, reporting, and member admin' },
@@ -835,10 +848,126 @@ export const seo = {
   sampleOrderEntry: {
     title: 'Sample order entry workflow | BOTNIST',
     description:
-      'Interactive sample: a customer PO is read, flagged for review, and approved before anything hits your ERP. For US distributors on Sage, Epicor, NetSuite, and similar.',
+      'Interactive sample: customer PO read, flagged for review, and approved before your ERP. For US distributors on Sage, Epicor, NetSuite, and similar.',
     path: '/sample-order-entry',
   },
+  orderEntry: {
+    title: 'Manual order entry into your ERP | BOTNIST',
+    description:
+      'Stop retyping customer PO PDFs into Sage, Epicor, or NetSuite. Human-reviewed order entry: read, check, approve. Your ERP stays the system of record.',
+    path: '/order-entry',
+  },
 } satisfies Record<string, RouteSeo>
+
+export const orderEntryPage = {
+  eyebrow: 'Order entry automation',
+  title: 'Manual order entry into your ERP without hiring another clerk',
+  intro:
+    'Mid-market distributors and manufacturers still intake most customer orders as email attachments, portal downloads, and one-off PDF layouts. The work lands on order desk staff who retype lines into Sage, Epicor, Acumatica, NetSuite, QuickBooks, or ServiceTitan. BOTNIST helps you automate the read-and-check steps while your team approves before anything posts.',
+  problem: {
+    headline: 'The inbox is the real bottleneck',
+    body:
+      'Your ERP is built for structured sales orders. Your customers send unstructured documents. Every buyer uses a different PDF template, spreadsheet habit, or subject-line convention. CSRs spend their day copying ship-to addresses, line quantities, unit prices, and notes from attachments into fields the ERP already owns.',
+    bullets: [
+      'Hundreds of PO formats from long-tail customers who will never join a full EDI program.',
+      'Typos and wrong revisions caught late, after picks or production already started.',
+      'Duplicate entry when the same facts live in email, a shared drive folder, and the ERP.',
+      'Hiring another clerk scales cost linearly while format chaos stays the same.',
+    ],
+  },
+  ediOcr: {
+    headline: 'Why EDI and OCR alone disappoint mid-market teams',
+    body:
+      'EDI is the right answer when a retailer or OEM mandates it and both sides can fund mapping and testing. For everyone else, the PO still arrives as a PDF. OCR and scan-to-ERP tools can extract fields quickly, but forums and shop floors report the same failure mode: review fatigue. When every order still needs a human glance, savings disappear and mis-ships creep in if someone rushes the queue.',
+    bullets: [
+      'EDI: high setup cost per trading partner, brittle when customers change formats or order occasionally.',
+      'OCR-only: fast first pass, weak accountability when ship-to, UOM, or price checks are skipped.',
+      'Clipboard AI hacks: no audit trail, no confidence scores, and no handoff your CSRs trust at month end.',
+    ],
+  },
+  approach: {
+    headline: 'The BOTNIST approach: read, check, approve',
+    body:
+      'We do not replace your ERP or ask you to retrain buyers. We build a workflow layer between intake and post: AI reads the document, code maps fields to your sales order shape, and your team approves exceptions on a short queue. Matched lines flow fast. Uncertain lines get a second look with plain language flags, not a wall of raw OCR junk.',
+    steps: [
+      'Intake stays where it is today: shared mailbox, folder, or light portal export.',
+      'Extraction produces structured lines with confidence hints and a side-by-side view.',
+      'Approvers fix exceptions once; approved packets post to your ERP with an audit log.',
+      'Monthly support keeps mappings current when customers send new PDF layouts.',
+    ],
+  },
+  comparison: {
+    headline: 'Email PDF vs EDI vs human-reviewed automation',
+    columns: ['Email PDF (manual)', 'EDI', 'Human-reviewed automation'],
+    rows: [
+      {
+        label: 'Best fit',
+        values: [
+          'Very low order volume or one-off formats',
+          'Large retailers with mandated EDI programs',
+          'Mid-market mix of PDF email orders and ERP discipline',
+        ],
+      },
+      {
+        label: 'Upfront cost',
+        values: ['Labor only', 'High per-partner mapping and testing', 'Scoped build after assessment or sample walkthrough'],
+      },
+      {
+        label: 'Format flexibility',
+        values: ['Total (humans adapt)', 'Low (strict segments)', 'High (models plus rules per customer)'],
+      },
+      {
+        label: 'Error control',
+        values: ['Depends on CSR focus under load', 'Strong when maps are stable', 'Mandatory approval gate before ERP post'],
+      },
+      {
+        label: 'Audit trail',
+        values: ['Usually informal', 'Strong in mature programs', 'Logged reads, edits, and approver on each order'],
+      },
+    ],
+  },
+  ctas: {
+    primary: { label: 'Try sample workflow', href: '/sample-order-entry' },
+    secondary: { label: 'Book assessment', href: staffAssessmentBookHref },
+    tertiary: { label: 'Start a project', href: '/hire' },
+  },
+} as const
+
+export const orderEntryFaqs: FaqBlock = {
+  eyebrow: 'FAQ',
+  title: 'Questions ops leaders ask about order entry automation',
+  intro:
+    'Plain answers on control, ERP safety, and where to start. For a visual walkthrough, open the sample workflow first.',
+  items: [
+    {
+      question: 'Do we have to replace our ERP or change how customers order?',
+      answer:
+        'No. The goal is to stop retyping into the ERP you already run. Customer habits can stay on email PDFs while your team moves to approve-then-post inside your existing sales order screens.',
+    },
+    {
+      question: 'How is this different from OCR or scan-to-ERP software?',
+      answer:
+        'Extraction is only step one. BOTNIST designs for a mandatory human approval queue, confidence flags on risky lines, and an audit log before post. That matches how CSRs actually catch wrong ship-to, UOM, and price mistakes.',
+    },
+    {
+      question: 'What if we are not ready to buy software yet?',
+      answer:
+        'Start with the staff assessment. We interview the people doing order entry, rank hours and dollars, and demo on redacted paperwork. You get evidence before a build commitment.',
+      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+    },
+    {
+      question: 'Which ERPs do you work with?',
+      answer:
+        'We integrate with the systems mid-market teams already use: Sage, Epicor, Acumatica, NetSuite, QuickBooks, ServiceTitan, and similar. Scope depends on your edition, APIs, and how orders enter today.',
+    },
+    {
+      question: 'Can we see the workflow before a sales call?',
+      answer:
+        'Yes. The sample order entry page is a mock queue that shows read, check, and approve in about a minute, then you can book a short chat.',
+      cta: { label: 'Open sample workflow', href: '/sample-order-entry' },
+    },
+  ],
+}
 
 /** Hire form only: not listed on homepage service cards. */
 export const supplementalHireInterestOptions = [

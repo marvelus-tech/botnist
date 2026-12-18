@@ -1,0 +1,148 @@
+import { Link } from 'react-router-dom'
+import { FaqAccordion } from '../components/faq/FaqAccordion'
+import { ContentPageLayout } from '../components/layout/ContentPageLayout'
+import { JsonLd } from '../components/seo/JsonLd'
+import { orderEntryFaqs, orderEntryPage, seo } from '../config/site'
+import { usePageMeta } from '../hooks/usePageMeta'
+import { orderEntryFaqJsonLd, webPageJsonLd } from '../lib/structuredData'
+
+export function OrderEntryPage() {
+  usePageMeta(seo.orderEntry)
+
+  return (
+    <ContentPageLayout
+      breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Order entry' }]}
+      eyebrow={orderEntryPage.eyebrow}
+      title={orderEntryPage.title}
+      intro={orderEntryPage.intro}
+    >
+      <JsonLd
+        data={webPageJsonLd(seo.orderEntry.path, seo.orderEntry.title, seo.orderEntry.description)}
+      />
+      <JsonLd data={orderEntryFaqJsonLd()} />
+
+      <div className="mt-10 flex flex-wrap gap-4">
+        <Link
+          to={orderEntryPage.ctas.primary.href}
+          className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
+        >
+          {orderEntryPage.ctas.primary.label}
+        </Link>
+        <Link
+          to={orderEntryPage.ctas.secondary.href}
+          className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
+        >
+          {orderEntryPage.ctas.secondary.label}
+        </Link>
+      </div>
+
+      <section className="py-12 md:py-16" aria-labelledby="order-entry-problem-heading">
+        <h2 id="order-entry-problem-heading" className="font-display text-3xl md:text-4xl">
+          {orderEntryPage.problem.headline}
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">{orderEntryPage.problem.body}</p>
+        <ul className="mt-6 max-w-2xl list-disc space-y-2 pl-5 text-muted">
+          {orderEntryPage.problem.bullets.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-edi-heading">
+        <h2 id="order-entry-edi-heading" className="font-display text-3xl md:text-4xl">
+          {orderEntryPage.ediOcr.headline}
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">{orderEntryPage.ediOcr.body}</p>
+        <ul className="mt-6 max-w-2xl list-disc space-y-2 pl-5 text-muted">
+          {orderEntryPage.ediOcr.bullets.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-approach-heading">
+        <h2 id="order-entry-approach-heading" className="font-display text-3xl md:text-4xl">
+          {orderEntryPage.approach.headline}
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">{orderEntryPage.approach.body}</p>
+        <ol className="mt-8 max-w-2xl space-y-4">
+          {orderEntryPage.approach.steps.map((step, index) => (
+            <li key={step} className="flex gap-4 leading-relaxed text-muted">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink/70">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-compare-heading">
+        <h2 id="order-entry-compare-heading" className="font-display text-3xl md:text-4xl">
+          {orderEntryPage.comparison.headline}
+        </h2>
+        <div className="mt-8 overflow-x-auto">
+          <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-line">
+                <th scope="col" className="py-3 pr-4 font-mono text-[10px] uppercase tracking-widest text-muted">
+                  Topic
+                </th>
+                {orderEntryPage.comparison.columns.map((col) => (
+                  <th
+                    key={col}
+                    scope="col"
+                    className="py-3 pr-4 font-body text-sm font-semibold text-ink last:pr-0"
+                  >
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {orderEntryPage.comparison.rows.map((row) => (
+                <tr key={row.label} className="border-b border-line align-top">
+                  <th scope="row" className="py-4 pr-4 font-medium text-ink">
+                    {row.label}
+                  </th>
+                  {row.values.map((cell, cellIndex) => (
+                    <td key={`${row.label}-${cellIndex}`} className="py-4 pr-4 text-muted last:pr-0">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-faq-heading">
+        <FaqAccordion block={orderEntryFaqs} idPrefix="order-entry-faq" defaultOpenIndex={0} />
+      </section>
+
+      <section className="border-t border-line py-12 md:py-20">
+        <div className="flex flex-wrap gap-4">
+          <Link
+            to={orderEntryPage.ctas.primary.href}
+            className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
+          >
+            {orderEntryPage.ctas.primary.label}
+          </Link>
+          <Link
+            to={orderEntryPage.ctas.secondary.href}
+            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
+          >
+            {orderEntryPage.ctas.secondary.label}
+          </Link>
+          <Link
+            to={orderEntryPage.ctas.tertiary.href}
+            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
+          >
+            {orderEntryPage.ctas.tertiary.label}
+          </Link>
+        </div>
+      </section>
+    </ContentPageLayout>
+  )
+}
