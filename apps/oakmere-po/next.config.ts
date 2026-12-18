@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: false,
+  serverExternalPackages: ["unpdf"],
   turbopack: {
     root: import.meta.dirname,
     rules: {
