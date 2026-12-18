@@ -45,6 +45,21 @@ export function SampleOrderEntryPage() {
           Watch how a customer purchase order is read, checked and approved in about 60 seconds. Then book a free chat
           about your own paperwork.
         </p>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+          US{' '}
+          <Link to="/manufacturing" className="font-medium text-ink underline underline-offset-2">
+            manufacturing
+          </Link>{' '}
+          and{' '}
+          <Link to="/distribution" className="font-medium text-ink underline underline-offset-2">
+            distribution
+          </Link>{' '}
+          ops teams use this demo alongside the{' '}
+          <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
+            order entry hub
+          </Link>
+          .
+        </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <Link
             to="/order-entry"

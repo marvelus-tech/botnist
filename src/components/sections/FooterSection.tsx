@@ -51,9 +51,20 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
             </Link>
           </li>
           <li>
-            <Link to="/distribution" className="hover:underline">
-              Distribution
-            </Link>
+            <div className="flex flex-col gap-1.5">
+              <Link to="/distribution" className="hover:underline">
+                Distribution
+              </Link>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] normal-case tracking-normal text-muted">
+                <Link to="/distribution/food" className="hover:text-ink hover:underline">
+                  Food
+                </Link>
+                <span aria-hidden>·</span>
+                <Link to="/distribution/parts" className="hover:text-ink hover:underline">
+                  Parts
+                </Link>
+              </span>
+            </div>
           </li>
           <li>
             <Link to="/order-entry/hours-calculator" className="hover:underline">
