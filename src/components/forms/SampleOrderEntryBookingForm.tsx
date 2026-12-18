@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { hireForm } from '../../config/site'
+import { trackEvent } from '../../lib/analytics'
 
 const fieldClass =
   'mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-ink placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
@@ -43,6 +44,11 @@ export function SampleOrderEntryBookingForm() {
         throw new Error(data?.error ?? `Submission failed (${res.status})`)
       }
       setSubmitState('success')
+      trackEvent('form_submit', {
+        src: tracking.src,
+        batch: tracking.batch,
+        formType: 'sample-order-entry',
+      })
       form.reset()
     } catch (err) {
       setSubmitState('error')

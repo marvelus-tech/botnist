@@ -62,6 +62,12 @@ const ROUTES = [
     waitSelector: 'h1',
     minText: 1200,
   },
+  {
+    path: '/field-notes/trust-before-you-automate-repeat-work',
+    out: 'field-notes/trust-before-you-automate-repeat-work/index.html',
+    waitSelector: 'h1',
+    minText: 1200,
+  },
   { path: '/results', out: 'results/index.html', waitSelector: 'h1', minText: 400 },
   { path: '/report/sample', out: 'report/sample/index.html', waitSelector: 'h1', minText: 350 },
   {

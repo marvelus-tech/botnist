@@ -43,7 +43,9 @@ Implementation and monthly build and support are separate engagements after the 
 ## Field Notes (articles hub)
 
 - Hub: https://botnist.com/field-notes
-- First article: https://botnist.com/field-notes/how-to-know-your-agent-works
+- Ops adoption: https://botnist.com/field-notes/trust-before-you-automate-repeat-work
+- Summary: Staff trust, confidential interviews, and human-reviewed automation adoption before ERP projects stall.
+- Agent evals article: https://botnist.com/field-notes/how-to-know-your-agent-works
 - Summary: How to run agent evals with functional, behavioral, and experiential scores, golden test sets, release gates, and the difference between a demo and a product.
 - Interest form on article for help standing up an eval program; hire link: https://botnist.com/hire?interest=agent-evals-program
 
