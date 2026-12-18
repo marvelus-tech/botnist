@@ -273,18 +273,6 @@ export const services = {
 
 export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as const
 
-export type SnapshotStat = { value: string; label: string }
-
-export const homeSnapshot = {
-  eyebrow: 'Fit',
-  stats: [
-    { value: '1 to many', label: 'Staff on your team' },
-    { value: '~15 min', label: 'Per role conversation (guide)' },
-    { value: '3 parts', label: 'Survey, report, readout' },
-    { value: 'No names', label: 'In the findings report' },
-  ],
-} as const satisfies { eyebrow: string; stats: SnapshotStat[] }
-
 export const dollarMaths = {
   eyebrow: 'Show the maths',
   headline: 'Repeat work has a number on it',
