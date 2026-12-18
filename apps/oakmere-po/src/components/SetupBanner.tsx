@@ -3,7 +3,7 @@ import { getEnvChecklist, hasBackendConfig, missingEnvLabels } from "@/lib/env";
 export function SetupBanner({ compact = false }: { compact?: boolean }) {
   const checklist = getEnvChecklist();
   const fullReady =
-    hasBackendConfig() && checklist.anthropic && checklist.demoEmail;
+    hasBackendConfig() && checklist.xai && checklist.demoEmail;
 
   if (fullReady) return null;
 
@@ -23,7 +23,7 @@ export function SetupBanner({ compact = false }: { compact?: boolean }) {
         <p className="mt-1 text-sm text-[var(--color-muted)]">
           Add these in the Vercel project <strong>oakmere-po</strong> → Settings →
           Environment Variables (Preview). The login page and shell still load;
-          upload and approve need Supabase + Anthropic.
+          upload and approve need Supabase + xAI (Grok).
         </p>
       ) : null}
       <ul className="mt-2 list-inside list-disc font-mono-ui text-xs text-[var(--color-ink)]">

@@ -1,7 +1,7 @@
 export type EnvChecklist = {
   supabasePublic: boolean;
   supabaseAdmin: boolean;
-  anthropic: boolean;
+  xai: boolean;
   resend: boolean;
   demoEmail: boolean;
 };
@@ -13,7 +13,7 @@ export function getEnvChecklist(): EnvChecklist {
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     ),
     supabaseAdmin: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-    anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
+    xai: Boolean(process.env.XAI_API_KEY),
     resend: Boolean(process.env.RESEND_API_KEY),
     demoEmail: Boolean(process.env.DEMO_EMAIL_TO),
   };
@@ -35,7 +35,7 @@ export function hasBackendConfig(): boolean {
 export function hasFullDemoConfig(): boolean {
   const c = getEnvChecklist();
   return (
-    hasBackendConfig() && c.anthropic && c.demoEmail
+    hasBackendConfig() && c.xai && c.demoEmail
   );
 }
 
@@ -46,7 +46,7 @@ export function missingEnvLabels(): string[] {
     missing.push("NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY");
   }
   if (!c.supabaseAdmin) missing.push("SUPABASE_SERVICE_ROLE_KEY");
-  if (!c.anthropic) missing.push("ANTHROPIC_API_KEY");
+  if (!c.xai) missing.push("XAI_API_KEY");
   if (!c.resend) missing.push("RESEND_API_KEY (optional until approve email step)");
   if (!c.demoEmail) missing.push("DEMO_EMAIL_TO");
   if (!process.env.RESEND_FROM_EMAIL) {

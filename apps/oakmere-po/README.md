@@ -1,6 +1,6 @@
 # Oakmere PO automation (BOTNIST client demo)
 
-Next.js App Router demo for **Oakmere Industrial** purchase-order automation: PDF upload → Claude Haiku extraction → validation chips → human review → five simulated writes (ERP, CRM, customer folder, order log, Resend email).
+Next.js App Router demo for **Oakmere Industrial** purchase-order automation: PDF upload → xAI Grok extraction → validation chips → human review → five simulated writes (ERP, CRM, customer folder, order log, Resend email).
 
 Lives under `apps/oakmere-po` so the main [botnist.com](https://botnist.com) Vite marketing site is unchanged.
 
@@ -9,7 +9,7 @@ Lives under `apps/oakmere-po` so the main [botnist.com](https://botnist.com) Vit
 ```bash
 cd apps/oakmere-po
 cp .env.example .env.local
-# Fill in Supabase, Anthropic, and Resend values (see below)
+# Fill in Supabase, xAI, and Resend values (see below)
 npm install
 npm run dev
 ```
@@ -48,7 +48,8 @@ See `.env.example`. Required for full flow:
 |----------|---------|
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server auth |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server APIs (upload, extract, approve) |
-| `ANTHROPIC_API_KEY` | Haiku PDF extraction (server only) |
+| `XAI_API_KEY` | Grok PDF extraction (server only) |
+| `XAI_MODEL` | Optional; default `grok-4-fast-non-reasoning` |
 | `RESEND_API_KEY` | Demo confirmation emails |
 | `DEMO_EMAIL_TO` | **All** outbound mail goes here — never the PO buyer address |
 | `RESEND_FROM_EMAIL` | Verified sender in Resend |
@@ -58,7 +59,7 @@ See `.env.example`. Required for full flow:
 
 - Auth gate + RLS on org-scoped tables
 - PO PDF upload with **50 uploads / user / hour** in-memory rate limit stub
-- Anthropic Haiku read (no tools; PO treated as untrusted data)
+- xAI Grok read from parsed PDF text (PO wrapped as untrusted data)
 - Review UI: PDF left, editable fields + email draft right
 - Approve → pipeline animation + receipt (timings + token cost estimate)
 - Pages: pipeline, queue, ERP, CRM, customer folders, order log (Excel export), outbox, activity log

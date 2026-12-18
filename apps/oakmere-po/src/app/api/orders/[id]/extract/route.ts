@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { extractPoFromPdf } from "@/lib/anthropic-extract";
+import { extractPoFromPdf } from "@/lib/xai-extract";
 import { validatePurchaseOrder, defaultEmailDraft } from "@/lib/validation";
 import { logActivity, logPipeline } from "@/lib/audit";
 import type { ExtractedPo } from "@/lib/types";

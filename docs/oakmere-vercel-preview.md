@@ -27,12 +27,13 @@ Set in **oakmere-po** → Settings → Environment Variables → **Preview** (an
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sign-in, client | Same |
 | `SUPABASE_SERVICE_ROLE_KEY` | Upload, extract, approve | Server only — never expose to client |
 | `OAKMERE_DEMO_ORG_ID` | Seed org | Default `11111111-1111-4111-8111-111111111111` |
-| `ANTHROPIC_API_KEY` | PDF extraction | Haiku read |
+| `XAI_API_KEY` | PDF extraction | Grok via xAI API |
+| `XAI_MODEL` | PDF extraction | Optional; default `grok-4-fast-non-reasoning` |
 | `DEMO_EMAIL_TO` | Safe demo email | All Resend mail goes here |
 | `RESEND_API_KEY` | Confirmation email | Optional until approve step |
 | `RESEND_FROM_EMAIL` | Confirmation email | Verified domain in Resend |
-| `HAIKU_INPUT_COST_PER_M` | Receipt display | Optional |
-| `HAIKU_OUTPUT_COST_PER_M` | Receipt display | Optional |
+| `GROK_INPUT_COST_PER_M` | Receipt display | Optional |
+| `GROK_OUTPUT_COST_PER_M` | Receipt display | Optional |
 
 Without Preview env vars, the deployment still shows **BOTNIST shell + login** with a setup banner listing missing keys.
 
