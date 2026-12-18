@@ -107,6 +107,18 @@ const ROUTES = [
     minText: 2000,
   },
   {
+    path: '/order-entry/edi-vs-human-review',
+    out: 'order-entry/edi-vs-human-review/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/ocr-needs-human-review',
+    out: 'order-entry/ocr-needs-human-review/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
     path: '/sample-order-entry',
     out: 'sample-order-entry/index.html',
     waitSelector: 'h1',

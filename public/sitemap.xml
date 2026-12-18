@@ -66,6 +66,16 @@
     <priority>0.74</priority>
   </url>
   <url>
+    <loc>https://botnist.com/order-entry/edi-vs-human-review</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.74</priority>
+  </url>
+  <url>
+    <loc>https://botnist.com/order-entry/ocr-needs-human-review</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.74</priority>
+  </url>
+  <url>
     <loc>https://botnist.com/sample-order-entry</loc>
     <changefreq>monthly</changefreq>
     <priority>0.72</priority>

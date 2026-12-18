@@ -80,6 +80,18 @@
       "name": "ServiceTitan and QuickBooks seam guide",
       "url": "https://botnist.com/order-entry/servicetitan",
       "summary": "Reduce duplicate entry between ServiceTitan operations and QuickBooks accounting."
+    },
+    {
+      "id": "order-entry-edi-vs-human-review",
+      "name": "EDI vs human-reviewed order entry",
+      "url": "https://botnist.com/order-entry/edi-vs-human-review",
+      "summary": "When EDI fits mandated accounts and how mid-market teams handle PDF and email POs with hybrid intake."
+    },
+    {
+      "id": "order-entry-ocr-needs-human-review",
+      "name": "OCR and PO scanning with human review",
+      "url": "https://botnist.com/order-entry/ocr-needs-human-review",
+      "summary": "OCR failure modes, review fatigue, and approve-before-post design for scan-to-ERP workflows."
     }
   ]
 }

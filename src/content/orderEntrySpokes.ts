@@ -13,6 +13,10 @@ import sageBody from './order-entry/sage.body.md?raw'
 import sageMeta from './order-entry/sage.meta.json'
 import servicetitanBody from './order-entry/servicetitan.body.md?raw'
 import servicetitanMeta from './order-entry/servicetitan.meta.json'
+import ediVsHumanReviewBody from './order-entry/edi-vs-human-review.body.md?raw'
+import ediVsHumanReviewMeta from './order-entry/edi-vs-human-review.meta.json'
+import ocrNeedsHumanReviewBody from './order-entry/ocr-needs-human-review.body.md?raw'
+import ocrNeedsHumanReviewMeta from './order-entry/ocr-needs-human-review.meta.json'
 
 type SpokeMeta = {
   slug: string
@@ -32,6 +36,8 @@ const rawSpokes: RawSpoke[] = [
   { ...acumaticaMeta, body: acumaticaBody },
   { ...sageMeta, body: sageBody },
   { ...servicetitanMeta, body: servicetitanBody },
+  { ...ediVsHumanReviewMeta, body: ediVsHumanReviewBody },
+  { ...ocrNeedsHumanReviewMeta, body: ocrNeedsHumanReviewBody },
 ]
 
 export type OrderEntrySpoke = {
@@ -54,6 +60,8 @@ const SPOKE_SEO: Record<string, RouteSeo> = {
   acumatica: seo.orderEntryAcumatica,
   sage: seo.orderEntrySage,
   servicetitan: seo.orderEntryServicetitan,
+  'edi-vs-human-review': seo.orderEntryEdiVsHumanReview,
+  'ocr-needs-human-review': seo.orderEntryOcrNeedsHumanReview,
 }
 
 export const orderEntrySpokes: OrderEntrySpoke[] = rawSpokes.map((raw) => {
