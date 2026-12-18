@@ -1,0 +1,436 @@
+import { useCallback, useId, useReducer, useState } from 'react'
+import {
+  flaggedFieldId,
+  initialMockOrder,
+  sampleTiming,
+  type OrderFields,
+} from './mockOrder'
+import { MockPoPreview } from './MockPoPreview'
+
+const STEPS = [
+  { id: 1, label: 'Order arrives' },
+  { id: 2, label: 'Details read' },
+  { id: 3, label: 'Team reviews' },
+  { id: 4, label: 'Approved' },
+] as const
+
+type StepId = (typeof STEPS)[number]['id']
+
+type WorkflowState = {
+  step: StepId
+  maxReached: StepId
+  draft: OrderFields
+  approvedSnapshot: OrderFields | null
+  sentBack: boolean
+}
+
+type Action =
+  | { type: 'go'; step: StepId }
+  | { type: 'next' }
+  | { type: 'patch'; field: keyof OrderFields; value: string }
+  | { type: 'patch-line'; id: string; field: 'part' | 'qty' | 'price'; value: string }
+  | { type: 'approve' }
+  | { type: 'send-back' }
+
+function reducer(state: WorkflowState, action: Action): WorkflowState {
+  switch (action.type) {
+    case 'go': {
+      if (action.step > state.maxReached) return state
+      return { ...state, step: action.step, sentBack: false }
+    }
+    case 'next': {
+      const next = Math.min(4, state.step + 1) as StepId
+      return {
+        ...state,
+        step: next,
+        maxReached: Math.max(state.maxReached, next) as StepId,
+        sentBack: false,
+      }
+    }
+    case 'patch':
+      return {
+        ...state,
+        draft: { ...state.draft, [action.field]: action.value },
+      }
+    case 'patch-line':
+      return {
+        ...state,
+        draft: {
+          ...state.draft,
+          lineItems: state.draft.lineItems.map((row) =>
+            row.id === action.id ? { ...row, [action.field]: action.value } : row,
+          ),
+        },
+      }
+    case 'approve':
+      return {
+        ...state,
+        step: 4,
+        maxReached: 4,
+        approvedSnapshot: { ...state.draft },
+        sentBack: false,
+      }
+    case 'send-back':
+      return { ...state, sentBack: true }
+    default:
+      return state
+  }
+}
+
+function CheckBadge({ status }: { status: 'matched' | 'review' }) {
+  const label = status === 'matched' ? 'Matched' : 'Check this'
+  return (
+    <span
+      className={
+        status === 'matched'
+          ? 'inline-block border border-line bg-paper px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-muted'
+          : 'inline-block border border-ink bg-ink px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-paper'
+      }
+    >
+      {label}
+    </span>
+  )
+}
+
+function formatAuditTime() {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date())
+}
+
+export function OrderEntryWorkflow() {
+  const headingId = useId()
+  const [state, dispatch] = useReducer(reducer, {
+    step: 1,
+    maxReached: 1,
+    draft: initialMockOrder,
+    approvedSnapshot: null,
+    sentBack: false,
+  })
+  const [auditApprover] = useState('Jordan M. (sample reviewer)')
+
+  const goToStep = useCallback((step: StepId) => dispatch({ type: 'go', step }), [])
+
+  const stepPanelId = (n: StepId) => `order-workflow-panel-${n}`
+
+  return (
+    <section className="mt-10" aria-labelledby={headingId}>
+      <h2 id={headingId} className="sr-only">
+        Sample order entry workflow
+      </h2>
+
+      <ol className="flex flex-wrap gap-2 sm:gap-3" role="list" aria-label="Workflow steps">
+        {STEPS.map((s) => {
+          const reachable = s.id <= state.maxReached
+          const current = s.id === state.step
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                disabled={!reachable}
+                aria-current={current ? 'step' : undefined}
+                aria-controls={stepPanelId(s.id)}
+                onClick={() => reachable && goToStep(s.id)}
+                className={`min-h-11 border px-3 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-[11px] ${
+                  current
+                    ? 'border-ink bg-ink text-paper'
+                    : reachable
+                      ? 'border-line bg-paper text-ink hover:border-ink'
+                      : 'cursor-not-allowed border-line bg-paper/60 text-muted'
+                }`}
+              >
+                <span className="mr-1.5 opacity-70">{s.id}.</span>
+                {s.label}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="mt-8 border border-line bg-paper p-5 sm:p-8">
+        {state.step === 1 && (
+          <div id={stepPanelId(1)} role="region" aria-label="Step 1: Order arrives">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Inbound</p>
+            <p className="mt-2 text-lg font-medium">A purchase order lands in your queue</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Email attachment, portal upload, or scan. BOTNIST reads the document; your team stays in control of what
+              gets written to your ERP.
+            </p>
+            <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
+              <MockPoPreview />
+              <div className="space-y-3 text-sm">
+                <p>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Customer </span>
+                  <br />
+                  Sample Customer A
+                </p>
+                <p>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Source </span>
+                  <br />
+                  Sample inbox · PDF attachment
+                </p>
+                <p className="text-muted">Status: waiting to be read (mock)</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {state.step === 2 && (
+          <div id={stepPanelId(2)} role="region" aria-label="Step 2: Details read">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Extracted fields</p>
+            <p className="mt-2 text-lg font-medium">Structured data with match hints</p>
+            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+              {(
+                [
+                  ['poNumber', 'PO #', state.draft.poNumber, 'matched'],
+                  ['poDate', 'PO date', state.draft.poDate, 'matched'],
+                  ['customer', 'Customer', state.draft.customer, 'matched'],
+                  ['billTo', 'Bill to', state.draft.billTo, 'matched'],
+                  ['shipTo', 'Ship to', state.draft.shipTo, 'review'],
+                ] as const
+              ).map(([key, label, value, status]) => (
+                <div key={key} className="border border-line p-4">
+                  <dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{label}</dt>
+                  <dd className="mt-2 whitespace-pre-line text-sm">{value}</dd>
+                  <dd className="mt-3">
+                    <CheckBadge status={key === flaggedFieldId ? 'review' : status} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 overflow-x-auto border border-line">
+              <table className="w-full min-w-[320px] text-left text-sm">
+                <caption className="sr-only">Extracted line items</caption>
+                <thead>
+                  <tr className="border-b border-line font-mono text-[10px] uppercase tracking-widest text-muted">
+                    <th className="px-4 py-3" scope="col">
+                      Part
+                    </th>
+                    <th className="px-4 py-3" scope="col">
+                      Qty
+                    </th>
+                    <th className="px-4 py-3" scope="col">
+                      Price
+                    </th>
+                    <th className="px-4 py-3" scope="col">
+                      Check
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {state.draft.lineItems.map((row) => (
+                    <tr key={row.id} className="border-b border-line last:border-b-0">
+                      <td className="px-4 py-3 font-mono text-xs">{row.part}</td>
+                      <td className="px-4 py-3 font-mono text-xs">{row.qty}</td>
+                      <td className="px-4 py-3 font-mono text-xs">{row.price}</td>
+                      <td className="px-4 py-3">
+                        <CheckBadge status="matched" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {state.step === 3 && (
+          <div id={stepPanelId(3)} role="region" aria-label="Step 3: Team reviews">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Human review</p>
+            <p className="mt-2 text-lg font-medium">Edit anything before it posts</p>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Nothing writes to your system until someone approves. Fix the flagged ship-to or any other field.
+            </p>
+            {state.sentBack && (
+              <p className="mt-4 border border-line bg-paper px-4 py-3 text-sm" role="status">
+                Sent back for another look (sample). In production this would return to the queue with notes.
+              </p>
+            )}
+            <div className="mt-6 space-y-4">
+              <div>
+                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-po">
+                  PO #
+                </label>
+                <input
+                  id="review-po"
+                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  value={state.draft.poNumber}
+                  onChange={(e) => dispatch({ type: 'patch', field: 'poNumber', value: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-date">
+                  PO date
+                </label>
+                <input
+                  id="review-date"
+                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  value={state.draft.poDate}
+                  onChange={(e) => dispatch({ type: 'patch', field: 'poDate', value: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-customer">
+                  Customer
+                </label>
+                <input
+                  id="review-customer"
+                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  value={state.draft.customer}
+                  onChange={(e) => dispatch({ type: 'patch', field: 'customer', value: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-bill">
+                  Bill to
+                </label>
+                <textarea
+                  id="review-bill"
+                  rows={3}
+                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  value={state.draft.billTo}
+                  onChange={(e) => dispatch({ type: 'patch', field: 'billTo', value: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-ship">
+                  Ship to
+                </label>
+                <textarea
+                  id="review-ship"
+                  rows={3}
+                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  value={state.draft.shipTo}
+                  onChange={(e) => dispatch({ type: 'patch', field: 'shipTo', value: e.target.value })}
+                />
+              </div>
+              <fieldset className="border border-line p-4">
+                <legend className="px-1 font-mono text-[10px] uppercase tracking-widest text-muted">Line items</legend>
+                <ul className="mt-3 space-y-4">
+                  {state.draft.lineItems.map((row, index) => (
+                    <li key={row.id} className="grid gap-3 sm:grid-cols-3">
+                      <MotionLabel id={`part-${row.id}`} text="Part" />
+                      <input
+                        id={`part-${row.id}`}
+                        aria-label={`Line ${index + 1} part number`}
+                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        value={row.part}
+                        onChange={(e) =>
+                          dispatch({ type: 'patch-line', id: row.id, field: 'part', value: e.target.value })
+                        }
+                      />
+                      <MotionLabel id={`qty-${row.id}`} text="Qty" />
+                      <input
+                        id={`qty-${row.id}`}
+                        inputMode="numeric"
+                        aria-label={`Line ${index + 1} quantity`}
+                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        value={String(row.qty)}
+                        onChange={(e) =>
+                          dispatch({ type: 'patch-line', id: row.id, field: 'qty', value: e.target.value })
+                        }
+                      />
+                      <MotionLabel id={`price-${row.id}`} text="Price" />
+                      <input
+                        id={`price-${row.id}`}
+                        aria-label={`Line ${index + 1} price`}
+                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        value={row.price}
+                        onChange={(e) =>
+                          dispatch({ type: 'patch-line', id: row.id, field: 'price', value: e.target.value })
+                        }
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                onClick={() => dispatch({ type: 'approve' })}
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                onClick={() => dispatch({ type: 'send-back' })}
+              >
+                Send back
+              </button>
+            </div>
+          </div>
+        )}
+
+        {state.step === 4 && state.approvedSnapshot && (
+          <div id={stepPanelId(4)} role="region" aria-label="Step 4: Approved">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Receipt</p>
+            <p className="mt-2 font-display text-2xl">Human approved</p>
+            <p className="mt-2 text-sm text-muted">
+              Mock post only: no data left this page. In production, approved fields would write to your order system.
+            </p>
+            <div className="mt-6 border border-line p-4">
+              <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted">Audit log (sample)</h3>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <span className="text-muted">{formatAuditTime()}</span> · {auditApprover} approved PO{' '}
+                  {state.approvedSnapshot.poNumber}
+                </li>
+                {state.approvedSnapshot.shipTo !== initialMockOrder.shipTo && (
+                  <li>
+                    <span className="text-muted">{formatAuditTime()}</span> · Ship to updated before approval (sample)
+                  </li>
+                )}
+                <li>
+                  <span className="text-muted">{formatAuditTime()}</span> · Three line items matched on read (sample)
+                </li>
+              </ul>
+            </div>
+            <SampleTimingCards />
+          </div>
+        )}
+      </div>
+
+      {state.step < 3 && (
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            onClick={() => dispatch({ type: 'next' })}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function MotionLabel({ id, text }: { id: string; text: string }) {
+  return (
+    <label htmlFor={id} className="sr-only sm:not-sr-only sm:font-mono sm:text-[10px] sm:uppercase sm:tracking-widest sm:text-muted">
+      {text}
+    </label>
+  )
+}
+
+function SampleTimingCards() {
+  return (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="border border-line p-4">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-muted">{sampleTiming.beforeLabel}</p>
+        <p className="mt-2 font-display text-xl">{sampleTiming.beforeValue}</p>
+      </div>
+      <div className="border border-ink bg-ink p-4 text-paper">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-paper/70">{sampleTiming.afterLabel}</p>
+        <p className="mt-2 font-display text-xl">{sampleTiming.afterValue}</p>
+      </div>
+      <p className="sm:col-span-2 text-xs text-muted">
+        Sample timings only, not results from a client engagement.
+      </p>
+    </div>
+  )
+}

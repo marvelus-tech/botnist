@@ -844,6 +844,12 @@ export const seo = {
     path: '/report/sample',
     ogImage: '/assessment/mock-report.webp',
   },
+  sampleOrderEntry: {
+    title: 'Sample order entry workflow | BOTNIST',
+    description:
+      'Interactive sample: a customer PO is read, flagged for review, and approved before anything hits your ERP. For US distributors on Sage, Epicor, NetSuite, and similar.',
+    path: '/sample-order-entry',
+  },
 } satisfies Record<string, RouteSeo>
 
 /** Hire form only: not listed on homepage service cards. */
