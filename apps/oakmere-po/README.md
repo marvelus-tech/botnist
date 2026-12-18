@@ -40,6 +40,12 @@ VALUES ('<your-auth-users-uuid>', '11111111-1111-4111-8111-111111111111');
 
 6. Copy Project URL, anon key, and **service role** key into `.env.local`.
 
+### Vercel Preview demo login
+
+For E2E on Preview, set `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD`, and `DEMO_PROVISION_SECRET` in the **oakmere-po** project (Preview only). After deploy, call `POST /api/internal/provision-demo` with header `Authorization: Bearer <DEMO_PROVISION_SECRET>` once to create a confirmed user and `org_members` link. See `docs/oakmere-vercel-preview.md`. Do not commit demo passwords.
+
+If Supabase blocks sign-up with **email rate limit**, provision via the API or Dashboard → Authentication → Users → Add user (auto-confirm), then run the `org_members` SQL above.
+
 ## Environment variables
 
 See `.env.example`. Required for full flow:

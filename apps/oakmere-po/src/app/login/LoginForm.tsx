@@ -1,14 +1,23 @@
 "use client";
 
+import { LoginDemoHint } from "@/components/LoginDemoHint";
 import { createClient } from "@/lib/supabase/client";
 import { hasSupabasePublic } from "@/lib/env";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({
+  defaultEmail = "",
+  defaultPassword = "",
+  showPreviewHint = false,
+}: {
+  defaultEmail?: string;
+  defaultPassword?: string;
+  showPreviewHint?: boolean;
+}) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
+  const [password, setPassword] = useState(defaultPassword);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,8 +56,13 @@ export function LoginForm() {
       <p className="font-mono-ui text-sm tracking-[0.1em]">BOTNIST</p>
       <h1 className="font-display mt-2 text-3xl">Oakmere PO demo</h1>
       <p className="mt-2 text-sm text-[var(--color-muted)]">
-        Sign in with your Supabase demo user.
+        {showPreviewHint
+          ? "Preview demo — credentials prefilled below."
+          : "Sign in with your Supabase demo user."}
       </p>
+      {showPreviewHint && defaultEmail && defaultPassword ? (
+        <LoginDemoHint email={defaultEmail} password={defaultPassword} />
+      ) : null}
       <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-4">
         <input
           type="email"
