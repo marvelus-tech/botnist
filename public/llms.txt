@@ -23,6 +23,12 @@ Implementation and monthly build and support are separate engagements after the 
 
 - Hub: https://botnist.com/order-entry
 - Summary: Manual customer PO PDF and email order intake into Sage, Epicor, NetSuite, and similar ERPs with human-reviewed read, check, and approve before post.
+- NetSuite guide: https://botnist.com/order-entry/netsuite
+- Epicor guide: https://botnist.com/order-entry/epicor
+- QuickBooks guide: https://botnist.com/order-entry/quickbooks
+- Acumatica guide: https://botnist.com/order-entry/acumatica
+- Sage guide: https://botnist.com/order-entry/sage
+- ServiceTitan and QuickBooks guide: https://botnist.com/order-entry/servicetitan
 - Interactive sample workflow: https://botnist.com/sample-order-entry
 - Summary: Mock queue showing a purchase order read, flagged for review, and approved before ERP in about one minute.
 

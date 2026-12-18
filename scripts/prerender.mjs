@@ -71,6 +71,42 @@ const ROUTES = [
     minText: 1200,
   },
   {
+    path: '/order-entry/netsuite',
+    out: 'order-entry/netsuite/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/epicor',
+    out: 'order-entry/epicor/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/quickbooks',
+    out: 'order-entry/quickbooks/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/acumatica',
+    out: 'order-entry/acumatica/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/sage',
+    out: 'order-entry/sage/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
+    path: '/order-entry/servicetitan',
+    out: 'order-entry/servicetitan/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
+  {
     path: '/sample-order-entry',
     out: 'sample-order-entry/index.html',
     waitSelector: 'h1',

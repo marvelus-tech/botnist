@@ -1,0 +1,18 @@
+{
+  "slug": "acumatica",
+  "erp": "Acumatica",
+  "title": "Acumatica Sales Order Entry When Not Every Customer Uses EDI",
+  "meta": "Manual customer POs still hit SO301000 when EDI is only for big retailers. See a review-first inbox to Acumatica flow without replacing your ERP.",
+  "operatorsAsk": "Acumatica teams run EDI for big retailers while everyone else still emails PDFs into SO301000. REST and Business Events help, but the long tail still means manual typing, cross-references, and cleanup after partial automation.",
+  "sources": [
+    "https://www.reddit.com/r/acumaticaerp/comments/1ubv28y/what_acumatica_teams_should_think_through_before/",
+    "https://www.reddit.com/r/EDISupport/comments/1u9oka9/how_elevate_integrates_edi_with_acumatica_cloud/",
+    "https://www.reddit.com/r/edi/comments/1j4hfj5/new_to_edi_need_basic_help/",
+    "https://www.reddit.com/r/supplychain/comments/qtfa2n/maybe_not_exactly_supply_chain_but_how_do_you/",
+    "https://www.reddit.com/r/supplychain/comments/1mg95yn/anyone_find_a_way_to_cut_down_on_all_the_manual/",
+    "https://www.reddit.com/r/Netsuite/comments/1k4j2m7/anyone_found_a_good_way_to_handle_wholesale_orders/",
+    "https://www.reddit.com/r/acumaticaerp/comments/1b4cm7c/order_entry_point/",
+    "https://www.reddit.com/r/acumaticaerp/comments/1nq68gc/2025r1_cant_assign_hold_on_sales_order_if_50/",
+    "https://www.reddit.com/r/ERP/comments/1gqijhg/best_erp_for_making_orders_straight_from_customer/"
+  ]
+}

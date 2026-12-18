@@ -1,5 +1,7 @@
 import type { FieldNoteArticle } from '../content/fieldNotes'
 import { fieldNoteArticles } from '../content/fieldNotes'
+import type { OrderEntrySpoke } from '../content/orderEntrySpokes'
+import { orderEntrySpokes } from '../content/orderEntrySpokes'
 import { homeFaqs, orderEntryFaqs, seo, site, social, staffAssessmentPage } from '../config/site'
 
 const base = site.canonicalUrl
@@ -46,6 +48,67 @@ export function orderEntryFaqJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: orderEntryFaqs.items.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  }
+}
+
+export function orderEntryHubCollectionJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: seo.orderEntry.title,
+    description: seo.orderEntry.description,
+    url: `${base}${seo.orderEntry.path}`,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: site.name,
+      url: base,
+    },
+    hasPart: orderEntrySpokes.map((spoke) => ({
+      '@type': 'Article',
+      name: spoke.title,
+      url: `${base}${spoke.seo.path}`,
+    })),
+  }
+}
+
+export function orderEntrySpokeArticleJsonLd(spoke: OrderEntrySpoke) {
+  const url = `${base}${spoke.seo.path}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: spoke.title,
+    description: spoke.seo.description,
+    url,
+    author: {
+      '@type': 'Organization',
+      name: site.name,
+      url: base,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: site.name,
+      url: base,
+    },
+    isPartOf: {
+      '@type': 'WebSite',
+      name: site.name,
+      url: base,
+    },
+  }
+}
+
+export function orderEntrySpokeFaqJsonLd(spoke: OrderEntrySpoke) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: spoke.faqForSchema.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
       acceptedAnswer: {

@@ -16,6 +16,7 @@ import { FieldNotesIndexPage } from './pages/FieldNotesIndexPage'
 import { ResultsPage } from './pages/ResultsPage'
 import { SampleReportPage } from './pages/SampleReportPage'
 import { OrderEntryPage } from './pages/OrderEntryPage'
+import { OrderEntrySpokePage } from './pages/OrderEntrySpokePage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
 
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: '/results', element: <ResultsPage /> },
       { path: '/report/sample', element: <SampleReportPage /> },
       { path: '/order-entry', element: <OrderEntryPage /> },
+      { path: '/order-entry/:erpSlug', element: <OrderEntrySpokePage /> },
       { path: '/sample-order-entry', element: <SampleOrderEntryPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },

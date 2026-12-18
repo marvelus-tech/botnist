@@ -44,6 +44,42 @@
       "name": "Sample order entry workflow",
       "url": "https://botnist.com/sample-order-entry",
       "summary": "Interactive mock workflow for read, check, and approve before sales order entry."
+    },
+    {
+      "id": "order-entry-netsuite",
+      "name": "NetSuite PDF to sales order guide",
+      "url": "https://botnist.com/order-entry/netsuite",
+      "summary": "Human-reviewed customer PO PDF to NetSuite sales order before post."
+    },
+    {
+      "id": "order-entry-epicor",
+      "name": "Epicor inbox bottleneck guide",
+      "url": "https://botnist.com/order-entry/epicor",
+      "summary": "Triage email PDF POs before Epicor order entry with review-first automation."
+    },
+    {
+      "id": "order-entry-quickbooks",
+      "name": "QuickBooks sales order from PDF guide",
+      "url": "https://botnist.com/order-entry/quickbooks",
+      "summary": "Extract and review customer PO PDFs before QuickBooks Desktop or Online sales orders."
+    },
+    {
+      "id": "order-entry-acumatica",
+      "name": "Acumatica non-EDI order entry guide",
+      "url": "https://botnist.com/order-entry/acumatica",
+      "summary": "Mixed EDI and email PDF intake into Acumatica SO301000 with approval before post."
+    },
+    {
+      "id": "order-entry-sage",
+      "name": "Sage manual PO entry guide",
+      "url": "https://botnist.com/order-entry/sage",
+      "summary": "Review-first PDF and email intake for Sage 100, Intacct, and X3 sales orders."
+    },
+    {
+      "id": "order-entry-servicetitan",
+      "name": "ServiceTitan and QuickBooks seam guide",
+      "url": "https://botnist.com/order-entry/servicetitan",
+      "summary": "Reduce duplicate entry between ServiceTitan operations and QuickBooks accounting."
     }
   ]
 }

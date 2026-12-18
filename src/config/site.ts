@@ -857,6 +857,42 @@ export const seo = {
       'Stop retyping customer PO PDFs into Sage, Epicor, or NetSuite. Human-reviewed order entry: read, check, approve. Your ERP stays the system of record.',
     path: '/order-entry',
   },
+  orderEntryNetsuite: {
+    title: 'Purchase Order PDF to NetSuite Sales Order: Human Review Before You Post | BOTNIST',
+    description:
+      'Turn customer PO PDFs into NetSuite sales orders without blind autopost. Map items, review fields, then post. See a sample workflow on BOTNIST.',
+    path: '/order-entry/netsuite',
+  },
+  orderEntryEpicor: {
+    title: 'Epicor Order Entry: Fix the Inbox Bottleneck Before You Tune the ERP Screen | BOTNIST',
+    description:
+      'Epicor order entry slows when PDF POs pile up in email. Triage, extract, review, then post to Epicor. See the workflow on BOTNIST.',
+    path: '/order-entry/epicor',
+  },
+  orderEntryQuickbooks: {
+    title: 'Customer PO PDF and Email to QuickBooks Sales Order (Desktop and Online) | BOTNIST',
+    description:
+      'QuickBooks cannot read PO PDFs natively. Extract, review prices and SKUs, then create sales orders in Desktop or Online apps. Demo on BOTNIST.',
+    path: '/order-entry/quickbooks',
+  },
+  orderEntryAcumatica: {
+    title: 'Acumatica Sales Order Entry When Not Every Customer Uses EDI | BOTNIST',
+    description:
+      'Manual customer POs still hit SO301000 when EDI is only for big retailers. See a review-first inbox to Acumatica flow without replacing your ERP.',
+    path: '/order-entry/acumatica',
+  },
+  orderEntrySage: {
+    title: 'Sage ERP Manual Customer PO Entry from PDF and Email | BOTNIST',
+    description:
+      'Sage 100, Intacct, and X3 teams still retype customer POs from email and PDF. Learn a review-first intake path that keeps Sage as system of record.',
+    path: '/order-entry/sage',
+  },
+  orderEntryServicetitan: {
+    title: 'Reduce Duplicate Entry Between ServiceTitan and QuickBooks | BOTNIST',
+    description:
+      'Ops lives in ServiceTitan; accounting lives in QuickBooks. Cut duplicate data entry and export cleanup with clear ownership, mapping, and review before post.',
+    path: '/order-entry/servicetitan',
+  },
 } satisfies Record<string, RouteSeo>
 
 export const orderEntryPage = {
@@ -931,6 +967,44 @@ export const orderEntryPage = {
     secondary: { label: 'Book assessment', href: staffAssessmentBookHref },
     tertiary: { label: 'Start a project', href: '/hire' },
   },
+  spokes: [
+    {
+      slug: 'netsuite',
+      erp: 'NetSuite',
+      title: 'PDF to NetSuite sales order',
+      dek: 'Bill Capture trained AP teams to expect read-and-approve. Order-to-cash still needs the same gate before post.',
+    },
+    {
+      slug: 'epicor',
+      erp: 'Epicor',
+      title: 'Inbox bottleneck before the ERP screen',
+      dek: 'Kinetic and Prophet 21 run fine after the order exists. PDF POs wait in shared mailboxes first.',
+    },
+    {
+      slug: 'quickbooks',
+      erp: 'QuickBooks',
+      title: 'Customer PO PDF to sales order',
+      dek: 'Desktop and Online paths for distributors who cannot import sales orders from a PDF attachment.',
+    },
+    {
+      slug: 'acumatica',
+      erp: 'Acumatica',
+      title: 'Non-EDI order entry',
+      dek: 'Hybrid EDI for big retailers plus review-first automation for everyone who still emails POs.',
+    },
+    {
+      slug: 'sage',
+      erp: 'Sage',
+      title: 'Manual PO entry from PDF',
+      dek: 'Sage 100, Intacct, and X3 intake patterns without ripping out your ledger.',
+    },
+    {
+      slug: 'servicetitan',
+      erp: 'ServiceTitan',
+      title: 'Ops and accounting seam',
+      dek: 'Reduce duplicate entry between dispatch, ServiceTitan jobs, and QuickBooks closing.',
+    },
+  ],
 } as const
 
 export const orderEntryFaqs: FaqBlock = {

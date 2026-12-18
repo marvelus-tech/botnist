@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { FaqAccordion } from '../components/faq/FaqAccordion'
+import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCard'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
 import { orderEntryFaqs, orderEntryPage, seo } from '../config/site'
+import { orderEntrySpokes } from '../content/orderEntrySpokes'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { orderEntryFaqJsonLd, webPageJsonLd } from '../lib/structuredData'
+import { orderEntryFaqJsonLd, orderEntryHubCollectionJsonLd, webPageJsonLd } from '../lib/structuredData'
 
 export function OrderEntryPage() {
   usePageMeta(seo.orderEntry)
@@ -20,6 +22,7 @@ export function OrderEntryPage() {
         data={webPageJsonLd(seo.orderEntry.path, seo.orderEntry.title, seo.orderEntry.description)}
       />
       <JsonLd data={orderEntryFaqJsonLd()} />
+      <JsonLd data={orderEntryHubCollectionJsonLd()} />
 
       <div className="mt-10 flex flex-wrap gap-4">
         <Link
@@ -36,7 +39,30 @@ export function OrderEntryPage() {
         </Link>
       </div>
 
-      <section className="py-12 md:py-16" aria-labelledby="order-entry-problem-heading">
+      <section className="py-12 md:py-16" aria-labelledby="order-entry-spokes-heading">
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">ERP guides</p>
+        <h2 id="order-entry-spokes-heading" className="font-display mt-2 text-3xl md:text-4xl">
+          Order entry by ERP
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          Deep dives on PDF and email intake for the systems mid-market teams already run. Same BOTNIST pattern
+          everywhere: read, review, then post.
+        </p>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {orderEntryPage.spokes.map((hubSpoke) => {
+            const spoke = orderEntrySpokes.find((item) => item.slug === hubSpoke.slug)
+            if (!spoke) return null
+            return (
+              <OrderEntrySpokeCard
+                key={hubSpoke.slug}
+                spoke={{ ...spoke, title: hubSpoke.title, dek: hubSpoke.dek }}
+              />
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-problem-heading">
         <h2 id="order-entry-problem-heading" className="font-display text-3xl md:text-4xl">
           {orderEntryPage.problem.headline}
         </h2>

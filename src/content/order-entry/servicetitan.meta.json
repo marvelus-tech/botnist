@@ -1,0 +1,16 @@
+{
+  "slug": "servicetitan",
+  "erp": "ServiceTitan",
+  "title": "Reduce Duplicate Entry Between ServiceTitan and QuickBooks",
+  "meta": "Ops lives in ServiceTitan; accounting lives in QuickBooks. Cut duplicate data entry and export cleanup with clear ownership, mapping, and review before post.",
+  "operatorsAsk": "Field service teams run jobs in ServiceTitan and accounting in QuickBooks. Exports and re-keying at the month-end seam create duplicate entry, mapping drift, and cleanup marathons.",
+  "sources": [
+    "https://www.reddit.com/r/ServiceTitanFAQ/comments/1x1oew3/what_were_the_themes_you_heard_at_pantheon/",
+    "https://www.reddit.com/r/ServiceTitanFAQ/comments/1tec57o/is_anyone_else_struggling_to_get_servicetitan/",
+    "https://www.reddit.com/r/Bookkeeping/comments/1ujlmqh/syncing_quickbooks_with_service_titan/",
+    "https://www.reddit.com/r/quickbooksonline/comments/1tqkok7/how_are_you_handling_the_sync_for_trades/",
+    "https://www.reddit.com/r/Bookkeeping/comments/1uqux5a/servicetitan_push_into_qbo_what_issues_have_you/",
+    "https://help.servicetitan.com/docs/duplicate-customers-in-qb-after-exporting-from-servicetitan",
+    "https://www.reddit.com/r/quickbooksonline/comments/1gxtd4d/how_to_avoid_dupliate_entries_in_quickbooks_help/"
+  ]
+}
