@@ -700,7 +700,7 @@ export const homeHero = {
   subline:
     'We assist businesses through evidence-driven business solutions from the frontier.',
   primaryCta: {
-    label: 'Read assessment',
+    label: 'See assessment',
     href: '/assessment',
   },
 } as const
