@@ -214,6 +214,45 @@ export function fieldNoteArticleJsonLd(article: FieldNoteArticle) {
   }
 }
 
+/** Four-step mock queue on /sample-order-entry (read, check, approve, post). */
+export function sampleOrderEntryHowToJsonLd() {
+  const url = `${base}${seo.sampleOrderEntry.path}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'Review a customer purchase order before ERP post',
+    description:
+      'Mock workflow: a purchase order arrives, structured fields are read with match hints, the order desk edits exceptions, then approves before a simulated ERP post. Real delivery uses the same human-in-the-loop pattern.',
+    url,
+    step: [
+      {
+        '@type': 'HowToStep',
+        position: 1,
+        name: 'Order arrives',
+        text: 'A customer PO lands in the queue (email PDF in production). The sample shows timing and sender context only; no live ERP connection.',
+      },
+      {
+        '@type': 'HowToStep',
+        position: 2,
+        name: 'Details read',
+        text: 'Extraction fills ship-to, lines, quantity, and price with confidence hints. Flagged fields stay visible for review instead of silent autopost.',
+      },
+      {
+        '@type': 'HowToStep',
+        position: 3,
+        name: 'Team reviews',
+        text: 'An order desk user edits exceptions, checks price and SKU matches, and sends back or continues. This step is required before any post in BOTNIST delivery.',
+      },
+      {
+        '@type': 'HowToStep',
+        position: 4,
+        name: 'Approved',
+        text: 'After approval, the workflow records who approved and when, then simulates posting into your ERP. Production integrations write through your existing sales order screens.',
+      },
+    ],
+  }
+}
+
 export function webPageJsonLd(path: string, title: string, description: string) {
   const url = path === '/' ? base : `${base}${path}`
   return {

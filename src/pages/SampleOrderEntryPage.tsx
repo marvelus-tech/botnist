@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SampleOrderEntryBookingForm } from '../components/forms/SampleOrderEntryBookingForm'
 import { SiteShell } from '../components/layout/SiteShell'
@@ -6,10 +7,22 @@ import { OrderEntryWorkflow } from '../components/sampleOrderEntry/OrderEntryWor
 import { JsonLd } from '../components/seo/JsonLd'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { webPageJsonLd } from '../lib/structuredData'
+import { sampleOrderEntryHowToJsonLd, webPageJsonLd } from '../lib/structuredData'
+import { trackEvent } from '../lib/analytics'
 
 export function SampleOrderEntryPage() {
   usePageMeta(seo.sampleOrderEntry)
+  const [searchParams] = useSearchParams()
+  const pageViewSent = useRef(false)
+
+  useEffect(() => {
+    if (pageViewSent.current) return
+    pageViewSent.current = true
+    trackEvent('page_view', {
+      src: searchParams.get('src')?.trim() ?? '',
+      batch: searchParams.get('batch')?.trim() ?? '',
+    })
+  }, [searchParams])
 
   return (
     <SiteShell showSideNav={false}>
@@ -20,6 +33,7 @@ export function SampleOrderEntryPage() {
           seo.sampleOrderEntry.description,
         )}
       />
+      <JsonLd data={sampleOrderEntryHowToJsonLd()} />
       <article className="mx-auto max-w-3xl py-8 md:py-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
           Sample workflow. All companies, orders and numbers are mock data.

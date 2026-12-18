@@ -19,6 +19,9 @@ import { OrderEntryPage } from './pages/OrderEntryPage'
 import { OrderEntrySpokePage } from './pages/OrderEntrySpokePage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
+import { initAnalytics } from './lib/analytics'
+
+initAnalytics()
 
 const router = createBrowserRouter([
   {

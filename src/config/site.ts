@@ -386,6 +386,14 @@ export const sampleReport = {
   rows: [
     {
       rank: 1,
+      task: 'Retype customer purchase orders from email PDF into ERP',
+      role: 'Order desk',
+      timesPerWeek: '28',
+      minutes: '22',
+      annualDollars: '$24,900',
+    },
+    {
+      rank: 2,
       task: 'Rebuild quote packages from email threads',
       role: 'Sales coordinator',
       timesPerWeek: '18',
@@ -393,7 +401,7 @@ export const sampleReport = {
       annualDollars: '$18,200',
     },
     {
-      rank: 2,
+      rank: 3,
       task: 'Copy job details into scheduling spreadsheet',
       role: 'Operations',
       timesPerWeek: '14',
@@ -401,7 +409,7 @@ export const sampleReport = {
       annualDollars: '$9,100',
     },
     {
-      rank: 3,
+      rank: 4,
       task: 'Chase missing supplier paperwork',
       role: 'Admin',
       timesPerWeek: '9',
@@ -409,7 +417,7 @@ export const sampleReport = {
       annualDollars: '$7,800',
     },
     {
-      rank: 4,
+      rank: 5,
       task: 'Status updates to customers by phone and email',
       role: 'Front desk',
       timesPerWeek: '22',
@@ -700,7 +708,7 @@ export const homeHero = {
   subline:
     'We assist businesses through evidence-driven business solutions from the frontier.',
   primaryCta: {
-    label: 'Read assessment',
+    label: 'See assessment',
     href: '/assessment',
   },
 } as const

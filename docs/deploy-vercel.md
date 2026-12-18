@@ -17,6 +17,17 @@ For full static HTML snapshots (SEO), run `npm run build` on a machine with Play
 
 No environment variables are required for v1.
 
+### Optional analytics (postcard attribution)
+
+Set in Vercel **Settings → Environment Variables** (Production and Preview as needed):
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_PLAUSIBLE_DOMAIN` | Plausible site domain (loads `script.tagged-events.js` for custom events) |
+| `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID (e.g. `G-XXXXXXXX`) |
+
+Events on `/sample-order-entry`: `page_view` and `form_submit` with `src`, `batch`, and `formType` when set. Rebuild after changing env vars.
+
 ## Custom domain
 
 1. In the Vercel project, open **Settings → Domains**.
