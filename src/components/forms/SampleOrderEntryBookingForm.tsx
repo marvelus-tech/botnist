@@ -157,7 +157,7 @@ export function SampleOrderEntryBookingForm() {
           disabled={!actionReady || submitState === 'sending'}
           className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitState === 'sending' ? 'Sending…' : 'Book a free chat'}
+          {submitState === 'sending' ? 'Sending…' : 'Book a chat'}
         </button>
         {submitState === 'error' && (
           <p className="mt-3 text-sm text-ink" role="alert">
