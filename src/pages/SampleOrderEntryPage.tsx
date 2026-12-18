@@ -42,7 +42,7 @@ export function SampleOrderEntryPage() {
           See an order get checked, not retyped.
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-          Watch how a customer purchase order is read, checked and approved in about 60 seconds. Then book a free chat
+          Watch how a customer purchase order is read, checked and approved in about 60 seconds. Then book a chat
           about your own paperwork.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
@@ -56,7 +56,7 @@ export function SampleOrderEntryPage() {
             href="#book-chat"
             className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            Book a free chat
+            Book a chat
           </a>
         </div>
 
@@ -96,7 +96,7 @@ export function SampleOrderEntryPage() {
         </section>
 
         <section id="book-chat" className="mt-16 scroll-mt-24 border-t border-line pt-12 md:mt-20">
-          <h2 className="font-display text-3xl text-balance">Book a free chat</h2>
+          <h2 className="font-display text-3xl text-balance">Book a chat</h2>
           <p className="mt-3 max-w-xl leading-relaxed text-muted">
             A short conversation about your business, your goals and where repeat admin is slowing your team down.
           </p>
