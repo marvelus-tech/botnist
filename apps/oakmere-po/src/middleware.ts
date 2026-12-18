@@ -13,9 +13,10 @@ export async function middleware(request: NextRequest) {
   const isLogin = pathname.startsWith("/login");
   const isAuthCallback = pathname.startsWith("/auth");
   const isHealth = pathname.startsWith("/api/health");
+  const isProvisionDemo = pathname.startsWith("/api/internal/provision-demo");
 
   if (!hasPublicSupabaseEnv()) {
-    if (isHealth) {
+    if (isHealth || isProvisionDemo) {
       return NextResponse.next();
     }
     if (!isLogin && !isAuthCallback) {
@@ -53,7 +54,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isLogin && !isAuthCallback && !isHealth) {
+  if (!user && !isLogin && !isAuthCallback && !isHealth && !isProvisionDemo) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
@@ -70,6 +71,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/health|api/internal/provision-demo|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
