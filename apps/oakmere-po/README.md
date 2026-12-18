@@ -1,0 +1,78 @@
+# Oakmere PO automation (BOTNIST client demo)
+
+Next.js App Router demo for **Oakmere Industrial** purchase-order automation: PDF upload → Claude Haiku extraction → validation chips → human review → five simulated writes (ERP, CRM, customer folder, order log, Resend email).
+
+Lives under `apps/oakmere-po` so the main [botnist.com](https://botnist.com) Vite marketing site is unchanged.
+
+## Quick start
+
+```bash
+cd apps/oakmere-po
+cp .env.example .env.local
+# Fill in Supabase, Anthropic, and Resend values (see below)
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in.
+
+Generate three sample PO PDFs for uploads:
+
+```bash
+npm run generate:sample-pos
+# files in seed-assets/sample-pos/
+```
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. Run SQL in order:
+   - `supabase/schema.sql`
+   - `supabase/seed.sql`
+3. Create storage buckets `po-pdfs` and `customer-folders` (see `supabase/storage.md`).
+4. Enable Email auth (or your preferred provider) under Authentication.
+5. Sign up once in the app, then link your user to the demo org (SQL editor):
+
+```sql
+INSERT INTO org_members (user_id, org_id)
+VALUES ('<your-auth-users-uuid>', '11111111-1111-4111-8111-111111111111');
+```
+
+6. Copy Project URL, anon key, and **service role** key into `.env.local`.
+
+## Environment variables
+
+See `.env.example`. Required for full flow:
+
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server auth |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server APIs (upload, extract, approve) |
+| `ANTHROPIC_API_KEY` | Haiku PDF extraction (server only) |
+| `RESEND_API_KEY` | Demo confirmation emails |
+| `DEMO_EMAIL_TO` | **All** outbound mail goes here — never the PO buyer address |
+| `RESEND_FROM_EMAIL` | Verified sender in Resend |
+| `OAKMERE_DEMO_ORG_ID` | Defaults to seeded org UUID |
+
+## Features (MVP)
+
+- Auth gate + RLS on org-scoped tables
+- PO PDF upload with **50 uploads / user / hour** in-memory rate limit stub
+- Anthropic Haiku read (no tools; PO treated as untrusted data)
+- Review UI: PDF left, editable fields + email draft right
+- Approve → pipeline animation + receipt (timings + token cost estimate)
+- Pages: pipeline, queue, ERP, CRM, customer folders, order log (Excel export), outbox, activity log
+- BOTNIST header wordmark + demo pill, light theme per design system
+
+## Deploy
+
+Deploy this app as its own Vercel project with root directory `apps/oakmere-po`. Do not merge into the marketing site build unless you intentionally add a monorepo setup.
+
+## Lint & build
+
+```bash
+npm run lint
+npm run build
+```
+
+For CI/build without real secrets, export placeholder Supabase URL/keys so Next can compile (runtime still needs real values).
