@@ -15,6 +15,9 @@ import { FieldNotesArticlePage } from './pages/FieldNotesArticlePage'
 import { FieldNotesIndexPage } from './pages/FieldNotesIndexPage'
 import { ResultsPage } from './pages/ResultsPage'
 import { SampleReportPage } from './pages/SampleReportPage'
+import { DistributionVerticalPage } from './pages/DistributionVerticalPage'
+import { IndustryLandingPage } from './pages/IndustryLandingPage'
+import { OrderEntryHoursCalculatorPage } from './pages/OrderEntryHoursCalculatorPage'
 import { OrderEntryPage } from './pages/OrderEntryPage'
 import { OrderEntrySpokePage } from './pages/OrderEntrySpokePage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
@@ -32,7 +35,12 @@ const router = createBrowserRouter([
       { path: '/results', element: <ResultsPage /> },
       { path: '/report/sample', element: <SampleReportPage /> },
       { path: '/order-entry', element: <OrderEntryPage /> },
+      { path: '/order-entry/hours-calculator', element: <OrderEntryHoursCalculatorPage /> },
       { path: '/order-entry/:erpSlug', element: <OrderEntrySpokePage /> },
+      { path: '/manufacturing', element: <IndustryLandingPage /> },
+      { path: '/distribution', element: <IndustryLandingPage /> },
+      { path: '/distribution/food', element: <DistributionVerticalPage /> },
+      { path: '/distribution/parts', element: <DistributionVerticalPage /> },
       { path: '/sample-order-entry', element: <SampleOrderEntryPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },

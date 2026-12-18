@@ -46,6 +46,21 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
             </Link>
           </li>
           <li>
+            <Link to="/manufacturing" className="hover:underline">
+              Manufacturing
+            </Link>
+          </li>
+          <li>
+            <Link to="/distribution" className="hover:underline">
+              Distribution
+            </Link>
+          </li>
+          <li>
+            <Link to="/order-entry/hours-calculator" className="hover:underline">
+              Hours calculator
+            </Link>
+          </li>
+          <li>
             <Link to="/sample-order-entry" className="hover:underline">
               Sample workflow
             </Link>

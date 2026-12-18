@@ -92,6 +92,36 @@
       "name": "OCR and PO scanning with human review",
       "url": "https://botnist.com/order-entry/ocr-needs-human-review",
       "summary": "OCR failure modes, review fatigue, and approve-before-post design for scan-to-ERP workflows."
+    },
+    {
+      "id": "order-entry-hours-calculator",
+      "name": "Order entry hours calculator",
+      "url": "https://botnist.com/order-entry/hours-calculator",
+      "summary": "Illustrative weekly and monthly hours estimate for manual customer PO entry into your ERP."
+    },
+    {
+      "id": "manufacturing-order-entry",
+      "name": "Manufacturing order entry guide",
+      "url": "https://botnist.com/manufacturing",
+      "summary": "Customer PO PDF intake for make-to-stock and make-to-order manufacturers using Epicor, Sage, or NetSuite."
+    },
+    {
+      "id": "distribution-order-entry",
+      "name": "Distribution order entry guide",
+      "url": "https://botnist.com/distribution",
+      "summary": "Wholesale order desk pain, ERP spokes, and review-first intake when EDI does not cover the long tail."
+    },
+    {
+      "id": "distribution-food",
+      "name": "Food distributor order entry",
+      "url": "https://botnist.com/distribution/food",
+      "summary": "Catch weight, lot codes, and dating on foodservice PO PDFs before ERP post."
+    },
+    {
+      "id": "distribution-parts",
+      "name": "Parts distributor order entry",
+      "url": "https://botnist.com/distribution/parts",
+      "summary": "Supersessions, cores, and branch stock on industrial parts PO intake."
     }
   ]
 }
