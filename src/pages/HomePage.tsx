@@ -1,6 +1,5 @@
 import { CommunitySection } from '../components/sections/CommunitySection'
 import { DollarMathsTeaserSection } from '../components/sections/DollarMathsTeaserSection'
-import { FitSnapshotSection } from '../components/sections/FitSnapshotSection'
 import { FooterSection } from '../components/sections/FooterSection'
 import { HeroSection } from '../components/sections/HeroSection'
 import { HonestProofTeaserSection } from '../components/sections/HonestProofTeaserSection'
@@ -28,7 +27,6 @@ export function HomePage() {
         style={{ maxWidth: 'var(--max-content)' }}
       >
         <HomeStatementSection />
-        <FitSnapshotSection />
         <ProjectsSection />
         <DollarMathsTeaserSection />
         <IndustryGridSection />
