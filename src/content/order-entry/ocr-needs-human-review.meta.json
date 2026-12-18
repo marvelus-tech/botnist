@@ -1,0 +1,17 @@
+{
+  "slug": "ocr-needs-human-review",
+  "erp": "OCR and capture",
+  "title": "Why OCR and PO Scanning Still Need Human Review Before ERP Posting",
+  "meta": "PO scanning speeds intake until review fatigue hits. See OCR failure modes, lazy approval risk, and why a human gate before ERP post still protects revenue.",
+  "operatorsAsk": "Teams buy OCR or document capture expecting autopost savings, then discover every order still needs eyes on ship-to, UOM, and price. The real question is how to design review so it catches errors without becoming another full-time job.",
+  "sources": [
+    "https://www.reddit.com/r/supplychain/comments/qtfa2n/maybe_not_exactly_supply_chain_but_how_do_you/",
+    "https://www.reddit.com/r/n8n/comments/1tieu9e/built_an_aidriven_potoerp_pipeline_using_n8n/",
+    "https://www.reddit.com/r/SAP/comments/1t3i5p0/a_use_case_for_sap_document_ai_purchase_order/",
+    "https://www.reddit.com/r/SAP/comments/1k8xku8/anyone_automated_sales_order_entry_pdf_va01/",
+    "https://www.reddit.com/r/ERP/comments/1ml6bfp/automating_raw_purchase_orders_into_erpready/",
+    "https://www.reddit.com/r/SideProject/comments/1s9j4t7/po_parser_for_parts_distributors_who_still_retype/",
+    "https://www.reddit.com/r/Netsuite/comments/1fi6be0/need_suggestions_on_how_to_turn_pdfs_from_emails/",
+    "https://www.reddit.com/r/edi/comments/1br02xy/pdf_to_edi_recommendations/"
+  ]
+}

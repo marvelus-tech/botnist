@@ -79,7 +79,8 @@ function parseTableRow(line: string): string[] {
 }
 
 export function parseSpokeMarkdown(source: string): SpokeBlock[] {
-  const lines = source.replace(/\r\n/g, '\n').split('\n')
+  const withoutSeoNotes = source.replace(/<!--[\s\S]*?-->/g, '')
+  const lines = withoutSeoNotes.replace(/\r\n/g, '\n').split('\n')
   const blocks: SpokeBlock[] = []
   let i = 0
 

@@ -893,6 +893,18 @@ export const seo = {
       'Ops lives in ServiceTitan; accounting lives in QuickBooks. Cut duplicate data entry and export cleanup with clear ownership, mapping, and review before post.',
     path: '/order-entry/servicetitan',
   },
+  orderEntryEdiVsHumanReview: {
+    title: 'EDI vs Human-Reviewed Order Entry for Mid-Market Distributors | BOTNIST',
+    description:
+      'EDI fits mandated big accounts. Mid-market teams still intake PDF and email POs. Compare EDI, manual CSR entry, and human-reviewed automation for the long tail.',
+    path: '/order-entry/edi-vs-human-review',
+  },
+  orderEntryOcrNeedsHumanReview: {
+    title: 'Why OCR and PO Scanning Need Human Review Before ERP Post | BOTNIST',
+    description:
+      'PO scanning speeds intake until review fatigue hits. See OCR failure modes, lazy approval risk, and why a human gate before ERP post still protects revenue.',
+    path: '/order-entry/ocr-needs-human-review',
+  },
 } satisfies Record<string, RouteSeo>
 
 export const orderEntryPage = {
@@ -1003,6 +1015,20 @@ export const orderEntryPage = {
       erp: 'ServiceTitan',
       title: 'Ops and accounting seam',
       dek: 'Reduce duplicate entry between dispatch, ServiceTitan jobs, and QuickBooks closing.',
+    },
+  ],
+  comparisons: [
+    {
+      slug: 'edi-vs-human-review',
+      erp: 'EDI vs human review',
+      title: 'When EDI is not realistic for every buyer',
+      dek: 'Hybrid EDI for giants plus human-reviewed PDF intake for the long tail, without a VAN project per small customer.',
+    },
+    {
+      slug: 'ocr-needs-human-review',
+      erp: 'OCR and capture',
+      title: 'Why scan-to-ERP still needs a human gate',
+      dek: 'Failure modes, review fatigue, and lazy approval: what forums report after OCR go-lives, and how to design approve-before-post.',
     },
   ],
 } as const

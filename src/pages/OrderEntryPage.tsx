@@ -62,6 +62,29 @@ export function OrderEntryPage() {
         </div>
       </section>
 
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-comparisons-heading">
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Comparisons</p>
+        <h2 id="order-entry-comparisons-heading" className="font-display mt-2 text-3xl md:text-4xl">
+          EDI, OCR, and human review
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          Deep dives on channel strategy for mid-market order intake. Same BOTNIST rule everywhere: nothing posts to
+          your ERP without an approver.
+        </p>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {orderEntryPage.comparisons.map((hubSpoke) => {
+            const spoke = orderEntrySpokes.find((item) => item.slug === hubSpoke.slug)
+            if (!spoke) return null
+            return (
+              <OrderEntrySpokeCard
+                key={hubSpoke.slug}
+                spoke={{ ...spoke, title: hubSpoke.title, dek: hubSpoke.dek }}
+              />
+            )
+          })}
+        </div>
+      </section>
+
       <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-problem-heading">
         <h2 id="order-entry-problem-heading" className="font-display text-3xl md:text-4xl">
           {orderEntryPage.problem.headline}
