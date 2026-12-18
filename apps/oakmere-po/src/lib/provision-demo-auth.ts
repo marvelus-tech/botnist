@@ -1,12 +1,33 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DEMO_ORG_ID } from "@/lib/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const DEMO_BUCKETS = ["po-pdfs", "customer-folders"] as const;
 
 export type ProvisionDemoResult = {
   userId: string;
   email: string;
   created: boolean;
   orgLinked: boolean;
+  bucketsReady: string[];
 };
+
+async function ensureDemoStorageBuckets(admin: SupabaseClient) {
+  const ready: string[] = [];
+  for (const name of DEMO_BUCKETS) {
+    const { error } = await admin.storage.createBucket(name, {
+      public: false,
+    });
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (!msg.includes("already exists") && !msg.includes("duplicate")) {
+        throw error;
+      }
+    }
+    ready.push(name);
+  }
+  return ready;
+}
 
 /** Idempotent: confirmed Supabase user + org_members row for preview E2E. */
 export async function provisionDemoAuthUser(): Promise<ProvisionDemoResult> {
@@ -17,6 +38,7 @@ export async function provisionDemoAuthUser(): Promise<ProvisionDemoResult> {
   }
 
   const admin = createAdminClient();
+  const bucketsReady = await ensureDemoStorageBuckets(admin);
   let userId: string | undefined;
   let created = false;
 
@@ -65,5 +87,5 @@ export async function provisionDemoAuthUser(): Promise<ProvisionDemoResult> {
   );
   if (memberError) throw memberError;
 
-  return { userId, email, created, orgLinked: true };
+  return { userId, email, created, orgLinked: true, bucketsReady };
 }
