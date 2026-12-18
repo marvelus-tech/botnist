@@ -12,7 +12,8 @@ export function PrivacyPage() {
   return (
     <SiteShell showSideNav={false}>
       <JsonLd data={webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)} />
-      <article className="max-w-2xl py-8">
+      <div className="flex flex-1 flex-col">
+      <article className="max-w-2xl flex-1 py-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
         <h1 className="font-display mt-3 text-4xl">Privacy</h1>
         <p className="mt-6 leading-relaxed text-muted">
@@ -31,6 +32,7 @@ export function PrivacyPage() {
         </Link>
       </article>
       <FooterSection />
+      </div>
     </SiteShell>
   )
 }

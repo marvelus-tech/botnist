@@ -86,26 +86,26 @@ export function SiteShell({ children, showSideNav = true, layout = 'editorial' }
 
   if (home) {
     return (
-      <div className="min-h-screen bg-paper">
-        <main className="min-w-0">{children}</main>
+      <div className="flex min-h-screen flex-col bg-paper">
+        <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
     )
   }
 
   if (marketing) {
     return (
-      <div className="min-h-screen bg-paper">
+      <div className="flex min-h-screen flex-col bg-paper">
         <SiteHeader />
-        <main className="min-w-0">{children}</main>
+        <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="flex min-h-screen flex-col bg-paper">
       <SiteHeader />
       <div
-        className="mx-auto grid max-w-[var(--max-content)] gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]"
+        className="mx-auto grid w-full max-w-[var(--max-content)] flex-1 gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]"
         style={{ maxWidth: 'var(--max-content)' }}
       >
         {navVisible ? (
@@ -115,7 +115,7 @@ export function SiteShell({ children, showSideNav = true, layout = 'editorial' }
             <span className="sr-only">Navigation</span>
           </NavAside>
         )}
-        <main className="min-w-0">{children}</main>
+        <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
     </div>
   )

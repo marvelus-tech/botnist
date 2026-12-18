@@ -43,7 +43,7 @@ export function StaffAssessmentPage() {
       <AssessmentStats />
       <AssessmentTrustBand />
       <AssessmentFinalCta />
-      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
+      <div className="mt-auto mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
         <FooterSection showTopBorder={false} />
       </div>
     </SiteShell>

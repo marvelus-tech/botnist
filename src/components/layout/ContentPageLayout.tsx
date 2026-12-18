@@ -22,7 +22,8 @@ export function ContentPageLayout({
 }: ContentPageLayoutProps) {
   return (
     <SiteShell layout="marketing" showSideNav={false}>
-      <article className="pb-4">
+      <div className="flex flex-1 flex-col">
+      <article className="flex-1 pb-4">
         <header className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] pt-8 md:pt-12">
           <nav aria-label="Breadcrumb" className="font-mono text-[10px] uppercase tracking-widest text-muted">
             <ol className="flex flex-wrap items-center gap-2">
@@ -48,6 +49,7 @@ export function ContentPageLayout({
       </article>
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
         <FooterSection />
+      </div>
       </div>
     </SiteShell>
   )

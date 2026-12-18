@@ -23,7 +23,7 @@ export function HomePage() {
       <JsonLd data={[organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]} />
       <HeroSection />
       <div
-        className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
+        className="mx-auto flex flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
         style={{ maxWidth: 'var(--max-content)' }}
       >
         <HomeStatementSection />

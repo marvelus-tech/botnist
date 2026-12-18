@@ -22,7 +22,8 @@ export function FieldNotesArticlePage() {
   return (
     <SiteShell layout="marketing">
       <JsonLd data={fieldNoteArticleJsonLd(article)} />
-      <article className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] py-10 md:py-14">
+      <div className="flex flex-1 flex-col">
+      <article className="mx-auto max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
           <Link to="/field-notes" className="hover:underline">
             Field Notes
@@ -55,11 +56,11 @@ export function FieldNotesArticlePage() {
         ) : null}
 
         <ArticleInterestForm articleSlug={article.slug} />
-
-        <div className="mt-16">
-          <FooterSection />
-        </div>
       </article>
+      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
+        <FooterSection />
+      </div>
+      </div>
     </SiteShell>
   )
 }

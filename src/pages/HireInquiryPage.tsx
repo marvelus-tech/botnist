@@ -13,7 +13,8 @@ export function HireInquiryPage() {
   return (
     <SiteShell showSideNav={false}>
       <JsonLd data={webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)} />
-      <article className="max-w-xl py-8">
+      <div className="flex flex-1 flex-col">
+      <article className="max-w-xl flex-1 py-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Hire</p>
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>
         <p className="mt-4 leading-relaxed text-muted">{hire.subline}</p>
@@ -30,6 +31,7 @@ export function HireInquiryPage() {
         </Link>
       </article>
       <FooterSection />
+      </div>
     </SiteShell>
   )
 }
