@@ -57,10 +57,10 @@ const seoBlock = siteText.slice(seoStart, seoEnd)
 
 /** @type {string[]} */
 const descriptions = []
-const routeRe = /(home|privacy|hire|staffAssessment|fieldNotes):\s*\{[\s\S]*?description:\s*\n?\s*'([^']+)'/g
+const routeDescRe = /description:\s*\n\s*'([^']+)'/g
 let routeMatch
-while ((routeMatch = routeRe.exec(seoBlock)) !== null) {
-  descriptions.push(routeMatch[2])
+while ((routeMatch = routeDescRe.exec(seoBlock)) !== null) {
+  descriptions.push(routeMatch[1])
 }
 
 const fieldNotesText = readFileSync(join(root, 'src', 'content', 'fieldNotes.ts'), 'utf8')

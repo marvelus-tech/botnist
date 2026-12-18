@@ -32,5 +32,19 @@
     }
   ],
   "sampleReportUrl": "https://botnist.com/report/sample",
-  "resultsMethodologyUrl": "https://botnist.com/results"
+  "resultsMethodologyUrl": "https://botnist.com/results",
+  "icpPages": [
+    {
+      "id": "order-entry-hub",
+      "name": "Manual order entry into your ERP",
+      "url": "https://botnist.com/order-entry",
+      "summary": "Hub for mid-market distributors automating PO PDF to ERP with human approval before post."
+    },
+    {
+      "id": "sample-order-entry",
+      "name": "Sample order entry workflow",
+      "url": "https://botnist.com/sample-order-entry",
+      "summary": "Interactive mock workflow for read, check, and approve before sales order entry."
+    }
+  ]
 }

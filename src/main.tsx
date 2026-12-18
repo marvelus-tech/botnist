@@ -15,6 +15,7 @@ import { FieldNotesArticlePage } from './pages/FieldNotesArticlePage'
 import { FieldNotesIndexPage } from './pages/FieldNotesIndexPage'
 import { ResultsPage } from './pages/ResultsPage'
 import { SampleReportPage } from './pages/SampleReportPage'
+import { OrderEntryPage } from './pages/OrderEntryPage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
 
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: '/assessment', element: <StaffAssessmentPage /> },
       { path: '/results', element: <ResultsPage /> },
       { path: '/report/sample', element: <SampleReportPage /> },
+      { path: '/order-entry', element: <OrderEntryPage /> },
       { path: '/sample-order-entry', element: <SampleOrderEntryPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },

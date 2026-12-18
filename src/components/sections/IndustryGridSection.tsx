@@ -16,6 +16,14 @@ export function IndustryGridSection() {
             <article className="flex h-full flex-col border border-line p-5">
               <h3 className="font-body text-lg font-semibold">{item.title}</h3>
               <p className="mt-2 flex-1 text-sm text-muted">{item.hook}</p>
+              {item.href ? (
+                <Link
+                  to={item.href}
+                  className="mt-4 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest text-ink underline decoration-1 underline-offset-4"
+                >
+                  {item.linkLabel ?? 'Learn more'}
+                </Link>
+              ) : null}
             </article>
           </li>
         ))}

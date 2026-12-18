@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { staffAssessmentPage } from '../../config/site'
 import { AssessmentSection } from './AssessmentSection'
 
@@ -11,6 +12,17 @@ export function AssessmentProblemMethod() {
           {problem.headline}
         </h2>
         <p className="mt-4 text-lg text-muted">{problem.body}</p>
+        <p className="mt-4 text-lg text-muted">
+          When the pain is{' '}
+          <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
+            manual order entry
+          </Link>{' '}
+          from customer PDFs, start with the{' '}
+          <Link to="/sample-order-entry" className="font-medium text-ink underline underline-offset-2">
+            sample workflow
+          </Link>
+          .
+        </p>
         <ol className="mt-8 space-y-4 text-left text-muted md:mx-auto md:max-w-xl">
           {problem.points.map((point, index) => (
             <li key={point} className="flex gap-4 leading-relaxed">

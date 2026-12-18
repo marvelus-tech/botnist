@@ -19,6 +19,13 @@
 
 Implementation and monthly build and support are separate engagements after the assessment. Monthly support covers continued build, hands-on training, and practical guidance on emerging automation and AI tools after go-live. The assessment fee credits toward the first month if you continue. The findings report is yours to keep whether or not you hire BOTNIST for build.
 
+## Order entry (manufacturing and distribution ICP)
+
+- Hub: https://botnist.com/order-entry
+- Summary: Manual customer PO PDF and email order intake into Sage, Epicor, NetSuite, and similar ERPs with human-reviewed read, check, and approve before post.
+- Interactive sample workflow: https://botnist.com/sample-order-entry
+- Summary: Mock queue showing a purchase order read, flagged for review, and approved before ERP in about one minute.
+
 ## Sample report and results methodology
 
 - Illustrative sample report: https://botnist.com/report/sample
