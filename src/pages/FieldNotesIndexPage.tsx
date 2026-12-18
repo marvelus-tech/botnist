@@ -13,23 +13,26 @@ export function FieldNotesIndexPage() {
   return (
     <SiteShell layout="marketing">
       <JsonLd data={fieldNotesHubJsonLd()} />
-      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)] py-10 md:py-14">
-        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{fieldNotesHub.label}</p>
-        <h1
-          id="field-notes-heading"
-          className="font-display mt-3 text-4xl text-balance md:text-5xl"
-        >
-          {fieldNotesHub.headline}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{fieldNotesHub.subline}</p>
+      <div className="flex flex-1 flex-col">
+        <div className="mx-auto max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{fieldNotesHub.label}</p>
+          <h1
+            id="field-notes-heading"
+            className="font-display mt-3 text-4xl text-balance md:text-5xl"
+          >
+            {fieldNotesHub.headline}
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{fieldNotesHub.subline}</p>
 
-        <div className="mt-12 space-y-8">
-          {fieldNoteArticles.map((article) => (
-            <FieldNoteCard key={article.slug} article={article} />
-          ))}
+          <div className="mt-12 space-y-8">
+            {fieldNoteArticles.map((article) => (
+              <FieldNoteCard key={article.slug} article={article} />
+            ))}
+          </div>
         </div>
-
-        <FooterSection />
+        <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
+          <FooterSection />
+        </div>
       </div>
     </SiteShell>
   )
