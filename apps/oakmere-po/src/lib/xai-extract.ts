@@ -1,4 +1,4 @@
-import pdfParse from "pdf-parse";
+import { parsePdfText } from "@/lib/parse-pdf-text";
 import type { ExtractedPo } from "@/lib/types";
 
 const DEFAULT_MODEL = "grok-4-fast-non-reasoning";
@@ -34,8 +34,8 @@ export async function extractPoFromPdf(
   }
 
   const model = process.env.XAI_MODEL?.trim() || DEFAULT_MODEL;
-  const { text: documentText } = await pdfParse(pdfBytes);
-  const trimmedDoc = documentText.trim().slice(0, 120_000);
+  const documentText = await parsePdfText(pdfBytes);
+  const trimmedDoc = documentText.slice(0, 120_000);
 
   const started = Date.now();
   const response = await fetch("https://api.x.ai/v1/chat/completions", {
