@@ -64,6 +64,12 @@ const ROUTES = [
   },
   { path: '/results', out: 'results/index.html', waitSelector: 'h1', minText: 400 },
   { path: '/report/sample', out: 'report/sample/index.html', waitSelector: 'h1', minText: 350 },
+  {
+    path: '/sample-order-entry',
+    out: 'sample-order-entry/index.html',
+    waitSelector: 'h1',
+    minText: 400,
+  },
 ]
 
 function waitForServer(url, timeoutMs = 60_000) {
