@@ -1,0 +1,16 @@
+{
+  "slug": "quickbooks",
+  "erp": "QuickBooks",
+  "title": "Customer PO PDF and Email to QuickBooks Sales Order (Desktop and Online)",
+  "meta": "QuickBooks cannot read PO PDFs natively. Extract, review prices and SKUs, then create sales orders in Desktop or Online apps. Demo on BOTNIST.",
+  "operatorsAsk": "Wholesale and distribution teams on QuickBooks Premier or Enterprise live in Customers > Create Sales Orders, but orders arrive as email PDFs with dozens of ship-tos and hundreds of SKUs. QuickBooks Desktop cannot import sales orders from Excel or IIF through built-in tools; Online does not ship native sales orders at all. Reddit and Intuit Community threads are full of line-by-line typing complaints and requests for approval before the order is real.",
+  "sources": [
+    "https://www.reddit.com/r/QuickBooks/comments/xr9d4q/email_pdf_to_sales_order_automate_sales_order/",
+    "https://quickbooks.intuit.com/community/other-questions-9/import-sales-orders-from-excel-using-quickbooks-desktop-premier-plus-92156",
+    "https://www.reddit.com/r/QuickBooks/comments/1d7zg8m/automation_for_check_purchase_orders_and_entering/",
+    "https://www.reddit.com/r/QuickBooks/comments/1czjlnt/entering_invoices_or_sales_orders_by_field_sales/",
+    "https://quickbooks.intuit.com/community/other-questions-9/moving-sales-orders-from-desktop-to-online-83915",
+    "https://www.reddit.com/r/QuickBooks/comments/1ra6727/automating_qb_entry_from_my_email/",
+    "https://www.reddit.com/r/QuickBooks/comments/1jzzanh/upload_po_into_qb_to_create_an_invoice_or_sales/"
+  ]
+}

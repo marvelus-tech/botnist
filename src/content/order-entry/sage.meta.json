@@ -1,0 +1,16 @@
+{
+  "slug": "sage",
+  "erp": "Sage",
+  "title": "Sage ERP Manual Customer PO Entry from PDF and Email",
+  "meta": "Sage 100, Intacct, and X3 teams still retype customer POs from email and PDF. Learn a review-first intake path that keeps Sage as system of record.",
+  "operatorsAsk": "Sage 100, Intacct, and X3 shops still turn customer PDFs and email into sales orders by hand. Import paths are list-focused, not PO-shaped, so CSRs live in copy-paste loops.",
+  "sources": [
+    "https://www.reddit.com/r/Sage/comments/1m5omdp/looking_for_sage_consultant_po_automation_project/",
+    "https://www.reddit.com/r/sage100/comments/1gws4wp/does_sage_100_have_a_reference_field_in_po_entry/",
+    "https://www.reddit.com/r/intacct/comments/1o0v58c/purchase_orders/",
+    "https://www.reddit.com/r/procurement/comments/1kgiy7b/how_are_you_guys_managing_quotes_and_orders_from/",
+    "https://www.reddit.com/r/SideProject/comments/1s9j4t7/po_parser_for_parts_distributors_who_still_retype/",
+    "https://www.reddit.com/r/supplychain/comments/1mg95yn/anyone_find_a_way_to_cut_down_on_all_the_manual/",
+    "https://www.reddit.com/r/intacct/comments/1ccdrky/printed_doc_types_and_email_triggers/"
+  ]
+}
