@@ -37,9 +37,41 @@ export function OrderEntryPage() {
         >
           {orderEntryPage.ctas.secondary.label}
         </Link>
+        <Link
+          to="/order-entry/hours-calculator"
+          className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
+        >
+          Hours calculator
+        </Link>
       </div>
 
-      <section className="py-12 md:py-16" aria-labelledby="order-entry-spokes-heading">
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-industry-heading">
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Industries</p>
+        <h2 id="order-entry-industry-heading" className="font-display mt-2 text-3xl md:text-4xl">
+          Manufacturing and distribution
+        </h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          Long-form guides for plant CS teams and wholesale order desks, plus vertical notes for food and parts
+          distributors.
+        </p>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: '/manufacturing', label: 'Manufacturing', dek: 'Make-to-stock and make-to-order PO intake.' },
+            { href: '/distribution', label: 'Distribution', dek: 'EDI ends; PDFs keep coming from the long tail.' },
+            { href: '/distribution/food', label: 'Food', dek: 'Catch weight, lots, and cut-off windows.' },
+            { href: '/distribution/parts', label: 'Parts', dek: 'Supersessions, cores, and branch stock.' },
+          ].map((item) => (
+            <li key={item.href}>
+              <Link to={item.href} className="block h-full border border-line p-4 hover:border-ink">
+                <span className="font-body font-semibold text-ink">{item.label}</span>
+                <p className="mt-2 text-sm text-muted">{item.dek}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-spokes-heading">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">ERP guides</p>
         <h2 id="order-entry-spokes-heading" className="font-display mt-2 text-3xl md:text-4xl">
           Order entry by ERP

@@ -307,10 +307,17 @@ export const industries = {
     { id: 'hospitality', title: 'Hospitality and venues', hook: 'Rostering, suppliers, and event paperwork' },
     {
       id: 'manufacturing',
-      title: 'Manufacturing and distribution',
-      hook: 'Customer PO PDFs retyped into Sage, Epicor, NetSuite, or similar',
-      href: '/order-entry',
-      linkLabel: 'Manual order entry hub',
+      title: 'Manufacturing',
+      hook: 'Customer PO PDFs retyped into Epicor, Sage, or NetSuite before jobs release',
+      href: '/manufacturing',
+      linkLabel: 'Manufacturing guide',
+    },
+    {
+      id: 'distribution',
+      title: 'Distribution',
+      hook: 'Wholesale order desks intake PDF POs when EDI stops at the long tail',
+      href: '/distribution',
+      linkLabel: 'Distribution guide',
     },
     { id: 'retail', title: 'Retail and e-commerce ops', hook: 'Orders, returns, and inventory updates' },
     { id: 'property', title: 'Property and facilities', hook: 'Tenancy paperwork and maintenance coordination' },
@@ -913,7 +920,69 @@ export const seo = {
       'PO scanning speeds intake until review fatigue hits. See OCR failure modes, lazy approval risk, and why a human gate before ERP post still protects revenue.',
     path: '/order-entry/ocr-needs-human-review',
   },
+  orderEntryHoursCalculator: {
+    title: 'Order Entry Hours Calculator | BOTNIST',
+    description:
+      'Estimate weekly and monthly hours on manual customer PO entry. Illustrative calculator aligned with BOTNIST assessment maths. Try the sample workflow next.',
+    path: '/order-entry/hours-calculator',
+  },
+  manufacturing: {
+    title: 'Manufacturing Order Entry from Customer PO PDFs | BOTNIST',
+    description:
+      'US manufacturers retype buyer PO PDFs into Epicor, Sage, and NetSuite. Order desk pain, ERP spokes, and review-first intake before picks or jobs release.',
+    path: '/manufacturing',
+  },
+  distribution: {
+    title: 'Distribution Order Entry: PDF POs to Your ERP | BOTNIST',
+    description:
+      'Wholesale distributors intake email POs daily. Hours framing, ERP guides, food and parts verticals, and a sample workflow for review-before-post on BOTNIST.',
+    path: '/distribution',
+  },
+  distributionFood: {
+    title: 'Food Distributor Order Entry from PO PDFs | BOTNIST',
+    description:
+      'Food distributors juggle catch weight, lot codes, and dating on every PDF PO. Human-reviewed order entry into your ERP before refrigerated picks ship.',
+    path: '/distribution/food',
+  },
+  distributionParts: {
+    title: 'Parts Distributor Order Entry and Supersessions | BOTNIST',
+    description:
+      'Parts distributors match supersessions, cores, and branch stock on every PO. Review-first PDF intake into Sage, Epicor, or NetSuite before you post.',
+    path: '/distribution/parts',
+  },
 } satisfies Record<string, RouteSeo>
+
+export const orderEntryHoursCalculatorPage = {
+  eyebrow: 'Order entry maths',
+  title: 'Estimate hours spent retyping customer POs into your ERP',
+  intro:
+    'Use your own order volume and minutes per PO. We multiply to weekly and monthly hours the same way we frame repeat work on the staff assessment. Optional pay rate shows illustrative annual loaded labor only.',
+  disclaimer:
+    'All figures on this page are illustrative. Your mix of order types, approvals, and peak weeks will differ. Use the output for prioritization and conversation, not as a bid or guarantee of savings.',
+  faqs: {
+    eyebrow: 'FAQ',
+    title: 'Calculator questions',
+    intro: 'How we count and what to do next.',
+    items: [
+      {
+        question: 'Why assume five business days per week?',
+        answer:
+          'Most mid-market order desks plan around Monday through Friday cut-offs. If your ops week differs, enter orders per week instead of per day.',
+      },
+      {
+        question: 'What should count in minutes per order?',
+        answer:
+          'Include inbox triage, document open, customer lookups, corrections, and ERP post time. Exclude unrelated phone work if you want a pure order entry baseline.',
+      },
+      {
+        question: 'Where do dollars come from if I add hourly rate?',
+        answer:
+          'Orders per week times minutes each times loaded rate times fifty-two weeks, divided by sixty minutes. Same formula as the assessment dollar maths section.',
+        cta: { label: 'Staff assessment', href: staffAssessmentBookHref },
+      },
+    ],
+  } satisfies FaqBlock,
+} as const
 
 export const orderEntryPage = {
   eyebrow: 'Order entry automation',

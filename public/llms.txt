@@ -33,6 +33,11 @@ Implementation and monthly build and support are separate engagements after the 
 - OCR and human review before ERP post: https://botnist.com/order-entry/ocr-needs-human-review
 - Interactive sample workflow: https://botnist.com/sample-order-entry
 - Summary: Mock queue showing a purchase order read, flagged for review, and approved before ERP in about one minute.
+- Hours calculator: https://botnist.com/order-entry/hours-calculator
+- Manufacturing guide: https://botnist.com/manufacturing
+- Distribution guide: https://botnist.com/distribution
+- Food distributor vertical: https://botnist.com/distribution/food
+- Parts distributor vertical: https://botnist.com/distribution/parts
 
 ## Sample report and results methodology
 

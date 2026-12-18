@@ -130,6 +130,36 @@ const ROUTES = [
     waitSelector: 'h1',
     minText: 400,
   },
+  {
+    path: '/order-entry/hours-calculator',
+    out: 'order-entry/hours-calculator/index.html',
+    waitSelector: 'h1',
+    minText: 500,
+  },
+  {
+    path: '/manufacturing',
+    out: 'manufacturing/index.html',
+    waitSelector: 'h1',
+    minText: 5500,
+  },
+  {
+    path: '/distribution',
+    out: 'distribution/index.html',
+    waitSelector: 'h1',
+    minText: 5500,
+  },
+  {
+    path: '/distribution/food',
+    out: 'distribution/food/index.html',
+    waitSelector: 'h1',
+    minText: 2200,
+  },
+  {
+    path: '/distribution/parts',
+    out: 'distribution/parts/index.html',
+    waitSelector: 'h1',
+    minText: 2000,
+  },
 ]
 
 function waitForServer(url, timeoutMs = 60_000) {

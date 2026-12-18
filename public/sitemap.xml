@@ -81,6 +81,31 @@
     <priority>0.72</priority>
   </url>
   <url>
+    <loc>https://botnist.com/order-entry/hours-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://botnist.com/manufacturing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.72</priority>
+  </url>
+  <url>
+    <loc>https://botnist.com/distribution</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.72</priority>
+  </url>
+  <url>
+    <loc>https://botnist.com/distribution/food</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.68</priority>
+  </url>
+  <url>
+    <loc>https://botnist.com/distribution/parts</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.68</priority>
+  </url>
+  <url>
     <loc>https://botnist.com/field-notes</loc>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>

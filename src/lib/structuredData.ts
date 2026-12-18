@@ -253,6 +253,21 @@ export function sampleOrderEntryHowToJsonLd() {
   }
 }
 
+export function faqPageJsonLd(items: { question: string; answer: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  }
+}
+
 export function webPageJsonLd(path: string, title: string, description: string) {
   const url = path === '/' ? base : `${base}${path}`
   return {
