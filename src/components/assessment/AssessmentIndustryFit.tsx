@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { industries } from '../../config/site'
 import { AssessmentSection } from './AssessmentSection'
 
@@ -11,7 +12,21 @@ export function AssessmentIndustryFit() {
       <ul className="mt-8 columns-1 gap-8 text-muted sm:columns-2">
         {industries.items.map((item) => (
           <li key={item.id} className="mb-4 break-inside-avoid leading-relaxed">
-            <span className="font-semibold text-ink">{item.title}.</span> {item.hook}
+            {item.href ? (
+              <>
+                <Link
+                  to={item.href}
+                  className="font-semibold text-ink underline decoration-1 underline-offset-2 hover:text-muted"
+                >
+                  {item.title}
+                </Link>
+                . {item.hook}
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-ink">{item.title}.</span> {item.hook}
+              </>
+            )}
           </li>
         ))}
       </ul>

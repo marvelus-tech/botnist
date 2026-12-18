@@ -10,6 +10,13 @@ export function IndustryGridSection() {
       <h2 id="industries-heading" className="font-display mt-2 text-4xl">
         {industries.headline}
       </h2>
+      <p className="mt-4 max-w-2xl text-muted">
+        When customer PO PDFs drive the hours, many teams start with the{' '}
+        <Link to="/order-entry" className="underline decoration-1 underline-offset-4 hover:text-ink">
+          order entry hub
+        </Link>{' '}
+        before they pick an industry path.
+      </p>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
         {industries.items.map((item) => (
           <li key={item.id} role="listitem">

@@ -215,7 +215,7 @@ const opsTrustAutomationArticleBody: ArticleBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'Human-reviewed automation is easier to sell than autopost fantasy. "AI reads, your team approves, then code writes to the ERP" matches how good order desks already think. They do not want zero touch. They want fewer keystrokes before the pick ticket is right.',
+    text: 'Human-reviewed automation is easier to sell than autopost fantasy. "AI reads, your team approves, then code writes to the ERP" matches how good order desks already think; our distribution guide walks that pattern for repeat PO intake into ERP. They do not want zero touch. They want fewer keystrokes before the pick ticket is right.',
   },
   { type: 'heading', level: 2, text: 'Tie trust to the assessment methodology' },
   {

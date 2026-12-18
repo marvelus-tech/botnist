@@ -32,6 +32,12 @@ export function DollarMathsTeaserSection() {
         >
           Sample report
         </Link>
+        <Link
+          to="/order-entry/hours-calculator"
+          className="font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
+        >
+          Hours calculator
+        </Link>
       </div>
     </section>
   )

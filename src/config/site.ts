@@ -174,7 +174,7 @@ export const site = {
   canonicalUrl: 'https://botnist.com',
   ogImage: '/og-card.svg',
   metaWhat: 'Evidence-driven solutions from the frontier',
-  metaWho: 'Builders, founders, curious normies',
+  metaWho: 'US manufacturing and distribution operations leaders',
 } as const
 
 export const social = {
