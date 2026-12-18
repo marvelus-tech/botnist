@@ -31,7 +31,7 @@ type BlockKind = (typeof TODAY_BLOCKS)[number] | (typeof AFTER_BLOCKS)[number]
 
 function hourBlockClass(kind: BlockKind): string {
   const base =
-    'flex min-h-7 items-center justify-center border border-line px-1 font-mono text-[10px] uppercase tracking-widest sm:min-h-8 sm:text-[11px]'
+    'flex min-h-6 items-center justify-center border border-line px-0.5 font-mono text-[8px] uppercase tracking-wide sm:min-h-7 sm:px-1 sm:text-[10px] sm:tracking-widest md:min-h-8 md:text-[11px]'
 
   switch (kind) {
     case 'rote':
@@ -73,9 +73,9 @@ function HourColumn({
   const hasProductivity = blocks.some((k) => k === 'productivity')
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
-      <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-ink">{title}</p>
-      <ul className="flex flex-col gap-1" aria-hidden>
+    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-2">
+      <p className="font-mono text-[9px] font-medium uppercase tracking-widest text-ink sm:text-[11px]">{title}</p>
+      <ul className="flex flex-col gap-0.5 sm:gap-1" aria-hidden>
         {blocks.map((kind, index) => {
           const showHour = index % 2 === 0
           const isProductivityLead = kind === 'productivity' && index === 4
@@ -95,7 +95,9 @@ function HourColumn({
           )
         })}
       </ul>
-      {hasProductivity ? <p className="font-body text-sm text-muted sm:hidden">{productivityLabel}</p> : null}
+      {hasProductivity ? (
+        <p className="font-body text-[11px] leading-snug text-muted sm:hidden">{productivityLabel}</p>
+      ) : null}
     </div>
   )
 }
@@ -114,7 +116,7 @@ export function AssessmentTimeReclaimDiagram() {
         </figcaption>
 
         <div
-          className="pixel-border mt-10 border border-line bg-paper p-5 md:p-8"
+          className="pixel-border mt-10 overflow-x-hidden border border-line bg-paper p-3 sm:p-5 md:p-8"
           role="img"
           aria-labelledby="assessment-time-reclaim-heading"
           aria-describedby="assessment-time-reclaim-desc"
@@ -132,8 +134,8 @@ export function AssessmentTimeReclaimDiagram() {
 
           <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{copy.hourRangeLabel}</p>
 
-          <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-6">
-            <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:gap-4">
+          <div className="mt-6 flex flex-col gap-6 sm:gap-8 lg:flex-row lg:items-stretch lg:gap-6">
+            <div className="flex min-w-0 flex-1 flex-row flex-nowrap gap-2 sm:gap-4">
               <HourColumn
                 title={copy.columnToday}
                 blocks={TODAY_BLOCKS}
@@ -146,18 +148,18 @@ export function AssessmentTimeReclaimDiagram() {
               />
             </div>
 
-            <aside className="flex shrink-0 flex-col justify-center gap-4 border-t border-line pt-6 lg:w-56 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 xl:w-64">
-              <div className="flex items-center gap-3" aria-label={copy.railClockLabel}>
+            <aside className="flex shrink-0 flex-col justify-center gap-3 border-t border-line pt-4 sm:gap-4 sm:pt-6 lg:w-56 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 xl:w-64">
+              <div className="flex items-center gap-2 sm:gap-3" aria-label={copy.railClockLabel}>
                 <span
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-paper font-mono text-[10px] font-semibold uppercase tracking-tight"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-paper font-mono text-[9px] font-semibold uppercase tracking-tight sm:h-14 sm:w-14 sm:text-[10px]"
                   aria-hidden
                 >
                   24/7
                 </span>
-                <p className="font-mono text-[11px] font-medium uppercase tracking-widest">{copy.railClockLabel}</p>
+                <p className="font-mono text-[9px] font-medium uppercase tracking-widest sm:text-[11px]">{copy.railClockLabel}</p>
               </div>
 
-              <div className="border border-line bg-paper/80 p-4">
+              <div className="border border-line bg-paper/80 p-3 sm:p-4">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-widest">{copy.railHeading}</p>
                 <p className="mt-3 font-mono text-[11px] leading-relaxed text-ink">{copy.railTasks}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
