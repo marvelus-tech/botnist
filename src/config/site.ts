@@ -330,6 +330,85 @@ export const industries = {
   },
 } as const
 
+export type IndustryShowcasePanel = {
+  id: string
+  index: string
+  title: string
+  metaPrimary: string
+  metaSecondary: string
+  roleLine: string
+  solutions: readonly string[]
+  benefit: string
+  href: string
+  imageSrc: string
+  imageAlt: string
+}
+
+export const industryShowcase = {
+  eyebrow: industries.eyebrow,
+  headline: industries.headline,
+  subline: 'Order entry and review-first intake for teams still moving customer PO PDFs into ERP.',
+  gtmPanelIds: ['manufacturing', 'distribution', 'food-distribution', 'parts-distribution'] as const,
+  panels: [
+    {
+      id: 'manufacturing',
+      index: '01',
+      title: 'Manufacturing',
+      metaPrimary: 'Customer PO PDF',
+      metaSecondary: 'ERP order desk',
+      roleLine: 'Make-to-order and make-to-stock',
+      solutions: ['Read, check, approve queue', 'Order entry hours calculator', 'Staff assessment'],
+      benefit: 'Fewer keystrokes before jobs release to the floor.',
+      href: '/manufacturing',
+      imageSrc: '/assessment/part-02-report-desk.webp',
+      imageAlt:
+        'Candid desk photo of an Assessment Report cover sheet with slogan Know where to start beside a laptop',
+    },
+    {
+      id: 'distribution',
+      index: '02',
+      title: 'Distribution',
+      metaPrimary: 'Wholesale intake',
+      metaSecondary: 'Long-tail PDF POs',
+      roleLine: 'When EDI ends at the big accounts',
+      solutions: ['Order entry hub', 'EDI vs human review', 'Sample order entry workflow'],
+      benefit: 'Clean sales orders before picks ship on the non-EDI volume.',
+      href: '/distribution',
+      imageSrc: '/assessment/trust-desk.webp',
+      imageAlt:
+        'Close-up of a desk with folders, a phone, and paperwork in the same office, suggesting confidential work',
+    },
+    {
+      id: 'food-distribution',
+      index: '03',
+      title: 'Food distribution',
+      metaPrimary: 'Catch weight',
+      metaSecondary: 'Cut-off windows',
+      roleLine: 'Perishable routes and promo lines',
+      solutions: ['Review-first PO intake', 'Hours calculator', 'Food vertical guide'],
+      benefit: 'Verify weight and dating in the queue, not on the dock rush.',
+      href: '/distribution/food',
+      imageSrc: '/assessment/band-office.webp',
+      imageAlt:
+        'Wide view of an open-plan office with oak desks, plants, and window light in a white-brick workspace',
+    },
+    {
+      id: 'parts-distribution',
+      index: '04',
+      title: 'Parts distribution',
+      metaPrimary: 'Supersessions',
+      metaSecondary: 'Branch stock checks',
+      roleLine: 'Counter and warehouse desks',
+      solutions: ['Review-first intake', 'ERP order entry spokes', 'Staff assessment'],
+      benefit: 'Fix alternates before ERP post, not during the counter rush.',
+      href: '/distribution/parts',
+      imageSrc: '/home/hero-overhead.webp',
+      imageAlt:
+        'Overhead view of three people around a low office table, one presenting a laptop chart while another takes notes.',
+    },
+  ] satisfies IndustryShowcasePanel[],
+} as const
+
 export type ApproachStep = { number: string; title: string; body: string }
 
 export const approachSteps = {
