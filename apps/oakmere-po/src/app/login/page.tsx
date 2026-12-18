@@ -1,6 +1,8 @@
 "use client";
 
+import { SetupBanner } from "@/components/SetupBanner";
 import { createClient } from "@/lib/supabase/client";
+import { hasSupabasePublic } from "@/lib/env";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -14,6 +16,10 @@ export default function LoginPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!hasSupabasePublic()) {
+      setMessage("Configure Supabase env vars in Vercel Preview first.");
+      return;
+    }
     setBusy(true);
     setMessage(null);
     const supabase = createClient();
@@ -39,6 +45,9 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6">
+      <span className="mb-4 w-full max-w-md">
+        <SetupBanner />
+      </span>
       <div className="w-full max-w-md rounded-2xl border border-[var(--color-line)] bg-white p-8">
         <p className="font-mono-ui text-sm tracking-[0.1em]">BOTNIST</p>
         <h1 className="font-display mt-2 text-3xl">Oakmere PO demo</h1>

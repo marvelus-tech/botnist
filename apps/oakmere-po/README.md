@@ -64,9 +64,11 @@ See `.env.example`. Required for full flow:
 - Pages: pipeline, queue, ERP, CRM, customer folders, order log (Excel export), outbox, activity log
 - BOTNIST header wordmark + demo pill, light theme per design system
 
-## Deploy
+## Deploy / Preview
 
-Deploy this app as its own Vercel project with root directory `apps/oakmere-po`. Do not merge into the marketing site build unless you intentionally add a monorepo setup.
+Use the Vercel project **`oakmere-po`** (root directory **`apps/oakmere-po`**). The **`botnist`** project stays at repo root for botnist.com — do not change its root directory.
+
+PR previews for branch `cursor/oakmere-po-demo-fa59` deploy from **oakmere-po**, not the marketing preview. See **`docs/oakmere-vercel-preview.md`** for env checklist and URLs.
 
 ## Lint & build
 

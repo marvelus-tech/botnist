@@ -1,0 +1,45 @@
+# Oakmere PO demo — Vercel Preview
+
+## Projects (do not mix)
+
+| Vercel project | Root directory | Purpose | Production |
+|----------------|----------------|---------|------------|
+| **botnist** | *(repo root)* | Marketing site → botnist.com | `main` only |
+| **oakmere-po** | `apps/oakmere-po` | PO automation client demo | After merge to `main` |
+
+PR **#3** (`cursor/oakmere-po-demo-fa59`) preview URL comes from the **oakmere-po** project, not the **botnist** marketing preview.
+
+## Preview URL pattern
+
+After a push to the PR branch, Vercel creates:
+
+`https://oakmere-po-git-cursor-oakmere-po-demo-fa59-marvelus-projects-436fa53a.vercel.app`
+
+(Exact hash segment may vary — see PR comment or Vercel dashboard → **oakmere-po** → Deployments → branch `cursor/oakmere-po-demo-fa59`.)
+
+## Environment variables (Preview)
+
+Set in **oakmere-po** → Settings → Environment Variables → **Preview** (and Production when merged):
+
+| Variable | Required for | Notes |
+|----------|----------------|-------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Sign-in, all data | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sign-in, client | Same |
+| `SUPABASE_SERVICE_ROLE_KEY` | Upload, extract, approve | Server only — never expose to client |
+| `OAKMERE_DEMO_ORG_ID` | Seed org | Default `11111111-1111-4111-8111-111111111111` |
+| `ANTHROPIC_API_KEY` | PDF extraction | Haiku read |
+| `DEMO_EMAIL_TO` | Safe demo email | All Resend mail goes here |
+| `RESEND_API_KEY` | Confirmation email | Optional until approve step |
+| `RESEND_FROM_EMAIL` | Confirmation email | Verified domain in Resend |
+| `HAIKU_INPUT_COST_PER_M` | Receipt display | Optional |
+| `HAIKU_OUTPUT_COST_PER_M` | Receipt display | Optional |
+
+Without Preview env vars, the deployment still shows **BOTNIST shell + login** with a setup banner listing missing keys.
+
+## Supabase one-time (not Vercel)
+
+Run `apps/oakmere-po/supabase/schema.sql` and `seed.sql`, create buckets per `storage.md`, then add your user to `org_members`.
+
+## SSO note
+
+Team **Marvelus projects** may require Vercel SSO on `*.vercel.app` previews. Log in to Vercel in the browser before opening the preview link.

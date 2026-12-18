@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NavLinks } from "@/components/NavLinks";
+import { SetupBanner } from "@/components/SetupBanner";
+import { hasSupabasePublic } from "@/lib/env";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: { email?: string } | null = null;
+  if (hasSupabasePublic()) {
+    const supabase = await createClient();
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+  }
 
   return (
     <>
@@ -43,6 +47,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-8"
         style={{ maxWidth: "var(--max-content)" }}
       >
+        <div className="mb-6">
+          <SetupBanner compact />
+        </div>
         {children}
       </main>
     </>
