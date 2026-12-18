@@ -43,9 +43,11 @@ Without Preview env vars, the deployment still shows **BOTNIST shell + login** w
 ## Preview demo user (password sign-in)
 
 1. Set `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD`, and `DEMO_PROVISION_SECRET` on **Preview**.
-2. After deploy, run once (Bearer token = `DEMO_PROVISION_SECRET`):
+2. After deploy, run once (`DEMO_PROVISION_SECRET`):
 
-   `POST /api/internal/provision-demo`
+   `POST /api/internal/provision-demo` with header `Authorization: Bearer <secret>`, or
+
+   `GET /api/internal/provision-demo?token=<secret>` (Preview automation / Vercel MCP fetch only).
 
    This uses the service role to create or update a **confirmed** Supabase user and `org_members` row for `OAKMERE_DEMO_ORG_ID`.
 
