@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --color-paper: #f6f4ef;
+  --color-ink: #0a0a0a;
+  --color-muted: #5c5c5c;
+  --color-line: #0a0a0a24;
+  --color-success: #386448;
+  --color-success-soft: rgba(72, 120, 86, 0.18);
+  --color-error: #963734;
+  --color-error-soft: rgba(150, 55, 52, 0.22);
+  --color-surface: #ffffff;
+  --space-page: clamp(1.25rem, 4vw, 3.5rem);
+  --max-content: 72rem;
+}
+
+@theme inline {
+  --color-paper: #f6f4ef;
+  --color-ink: #0a0a0a;
+  --color-muted: #5c5c5c;
+  --color-line: #0a0a0a24;
+  --color-success: #386448;
+  --color-surface: #ffffff;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono);
+}
