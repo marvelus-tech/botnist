@@ -38,3 +38,11 @@ export const sampleTiming = {
   afterLabel: 'Sample after (read, check, approve)',
   afterValue: '~3 minutes per PO',
 } as const
+
+/** Autoplay dwell per step (ms); null = manual only (review / terminal). */
+export const stepAutoplayMs: Record<1 | 2 | 3 | 4, number | null> = {
+  1: 6500,
+  2: 7500,
+  3: null,
+  4: null,
+}

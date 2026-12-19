@@ -1,4 +1,5 @@
 import { useCallback, useId, useReducer, useState } from 'react'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import {
   flaggedFieldId,
   initialMockOrder,
@@ -6,6 +7,7 @@ import {
   type OrderFields,
 } from './mockOrder'
 import { MockPoPreview } from './MockPoPreview'
+import { useStepAutoplay } from './useStepAutoplay'
 
 const STEPS = [
   { id: 1, label: 'Order arrives' },
@@ -109,8 +111,36 @@ export function OrderEntryWorkflow() {
     sentBack: false,
   })
   const [auditApprover] = useState('Jordan M. (sample reviewer)')
+  const reducedMotion = usePrefersReducedMotion()
 
-  const goToStep = useCallback((step: StepId) => dispatch({ type: 'go', step }), [])
+  const advanceStep = useCallback(() => {
+    dispatch({ type: 'next' })
+  }, [])
+
+  const { progress, showProgress, resetAutoplay } = useStepAutoplay(
+    state.step,
+    reducedMotion,
+    advanceStep,
+  )
+
+  const goToStep = useCallback(
+    (step: StepId) => {
+      resetAutoplay()
+      dispatch({ type: 'go', step })
+    },
+    [resetAutoplay],
+  )
+
+  const manualNext = useCallback(() => {
+    resetAutoplay()
+    dispatch({ type: 'next' })
+  }, [resetAutoplay])
+
+  const manualBack = useCallback(() => {
+    if (state.step <= 1) return
+    resetAutoplay()
+    dispatch({ type: 'go', step: (state.step - 1) as StepId })
+  }, [resetAutoplay, state.step])
 
   const stepPanelId = (n: StepId) => `order-workflow-panel-${n}`
 
@@ -120,35 +150,18 @@ export function OrderEntryWorkflow() {
         Sample order entry workflow
       </h2>
 
-      <ol className="flex flex-wrap gap-2 sm:gap-3" role="list" aria-label="Workflow steps">
-        {STEPS.map((s) => {
-          const reachable = s.id <= state.maxReached
-          const current = s.id === state.step
-          return (
-            <li key={s.id}>
-              <button
-                type="button"
-                disabled={!reachable}
-                aria-current={current ? 'step' : undefined}
-                aria-controls={stepPanelId(s.id)}
-                onClick={() => reachable && goToStep(s.id)}
-                className={`min-h-11 border px-3 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-[11px] ${
-                  current
-                    ? 'border-ink bg-ink text-paper'
-                    : reachable
-                      ? 'border-line bg-paper text-ink hover:border-ink'
-                      : 'cursor-not-allowed border-line bg-paper/60 text-muted'
-                }`}
-              >
-                <span className="mr-1.5 opacity-70">{s.id}.</span>
-                {s.label}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+      <WorkflowChrome
+        step={state.step}
+        maxReached={state.maxReached}
+        progress={progress}
+        showProgress={showProgress}
+        onGo={goToStep}
+        onBack={manualBack}
+        onNext={manualNext}
+        stepPanelId={stepPanelId}
+      />
 
-      <div className="mt-8 border border-line bg-paper p-5 sm:p-8">
+      <div className="mt-3 border border-line bg-paper p-5 sm:p-8">
         {state.step === 1 && (
           <div id={stepPanelId(1)} role="region" aria-label="Step 1: Order arrives">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Inbound</p>
@@ -350,7 +363,10 @@ export function OrderEntryWorkflow() {
               <button
                 type="button"
                 className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                onClick={() => dispatch({ type: 'approve' })}
+                onClick={() => {
+                  resetAutoplay()
+                  dispatch({ type: 'approve' })
+                }}
               >
                 Approve
               </button>
@@ -394,18 +410,132 @@ export function OrderEntryWorkflow() {
         )}
       </div>
 
-      {state.step < 3 && (
-        <div className="mt-6 flex justify-end">
+    </section>
+  )
+}
+
+type WorkflowChromeProps = {
+  step: StepId
+  maxReached: StepId
+  progress: number
+  showProgress: boolean
+  onGo: (step: StepId) => void
+  onBack: () => void
+  onNext: () => void
+  stepPanelId: (n: StepId) => string
+}
+
+function WorkflowChrome({
+  step,
+  maxReached,
+  progress,
+  showProgress,
+  onGo,
+  onBack,
+  onNext,
+  stepPanelId,
+}: WorkflowChromeProps) {
+  const progressId = useId()
+
+  return (
+    <header className="border border-line bg-[color-mix(in_srgb,var(--color-paper)_92%,var(--color-ink))] p-3 sm:p-4">
+      <nav aria-label="Workflow steps">
+        <ol className="grid grid-cols-4 gap-1 sm:gap-2">
+          {STEPS.map((s) => {
+            const reachable = s.id <= maxReached
+            const current = s.id === step
+            const completed = s.id < step
+
+            return (
+              <li key={s.id} className="flex min-w-0 flex-col items-stretch">
+                <button
+                  type="button"
+                  disabled={!reachable}
+                  aria-current={current ? 'step' : undefined}
+                  aria-controls={stepPanelId(s.id)}
+                  onClick={() => reachable && onGo(s.id)}
+                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-h-0 sm:flex-row sm:justify-start sm:gap-2 sm:px-2 sm:py-2 ${
+                    current
+                      ? 'bg-paper ring-1 ring-ink/25'
+                      : reachable
+                        ? 'hover:bg-paper/80'
+                        : 'cursor-not-allowed opacity-55'
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] tabular-nums ${
+                      current
+                        ? 'border-ink bg-paper text-ink'
+                        : completed
+                          ? 'border-ink bg-ink text-paper'
+                          : reachable
+                            ? 'border-[color-mix(in_srgb,var(--color-ink)_35%,transparent)] bg-paper text-muted'
+                            : 'border-line bg-paper/60 text-muted'
+                    }`}
+                    aria-hidden
+                  >
+                    {completed ? '✓' : s.id}
+                  </span>
+                  <span
+                    className={`max-w-full font-mono text-[8px] leading-tight uppercase tracking-wide sm:text-[10px] sm:tracking-widest ${
+                      current ? 'text-ink' : 'text-muted'
+                    }`}
+                  >
+                    <span className="sm:hidden">{s.label.split(' ')[0]}</span>
+                    <span className="hidden sm:inline">{s.label}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+
+      {showProgress && (
+        <div className="mt-3">
+          <p className="sr-only" id={progressId}>
+            Demo advances to the next step when the bar completes. Use Next to skip.
+          </p>
+          <div
+            className="h-1 w-full overflow-hidden rounded-full bg-line"
+            role="progressbar"
+            aria-labelledby={progressId}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
+            <div className="h-full origin-left bg-ink" style={{ width: `${progress * 100}%` }} />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+        <button
+          type="button"
+          disabled={step <= 1}
+          onClick={onBack}
+          className="inline-flex min-h-11 items-center px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Back
+        </button>
+
+        {step < 3 ? (
           <button
             type="button"
-            className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            onClick={() => dispatch({ type: 'next' })}
+            className="pixel-border inline-flex min-h-11 items-center bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6 sm:py-3"
+            onClick={onNext}
           >
             Next
           </button>
-        </div>
-      )}
-    </section>
+        ) : step === 3 ? (
+          <p className="max-w-[14rem] text-right text-[11px] leading-snug text-muted sm:max-w-none">
+            Approve or send back below to finish the sample.
+          </p>
+        ) : (
+          <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Complete</span>
+        )}
+      </div>
+    </header>
   )
 }
 
