@@ -150,7 +150,7 @@ BOTNIST is not a generic OCR license. It is an **order entry bridge** aligned to
 - Forces **human approval** before post.
 - Maintains mappings when buyers change layouts ([**order entry hub**](https://botnist.com/order-entry)).
 
-Try the interactive queue on [**/sample-order-entry**](https://botnist.com/sample-order-entry). Quantify repeat work in a [**Business Assessment**](https://botnist.com/assessment). Book a chat via [**/hire**](https://botnist.com/hire).
+Try the interactive queue on the [sample order entry workflow](https://botnist.com/sample-order-entry). Quantify repeat work in a [Business Assessment](https://botnist.com/assessment). [Book a chat](https://botnist.com/hire) when you are ready.
 
 ## How is this different from "we already own capture software"?
 
@@ -186,4 +186,4 @@ Move to read-plus-review when hiring another data entry clerk is the proposed "a
 
 OCR and PO scanning shorten the path from PDF to structured data. They do not remove the need for a **human decision** before inventory and revenue move. Failure modes are predictable: layout drift, weak matching, review fatigue, lazy approval. The fix is governance: exception-first UI, business rules, audit logs, and metrics on mis-ships, not autopost marketing.
 
-**Next step:** See approve-then-post on [**sample-order-entry**](https://botnist.com/sample-order-entry), read ERP-specific guides on [**/order-entry**](https://botnist.com/order-entry), and book an [**assessment**](https://botnist.com/assessment) to size review workload on your redacted POs.
+**Next step:** See approve-then-post on the [sample order entry workflow](https://botnist.com/sample-order-entry), read ERP guides on the [order entry hub](https://botnist.com/order-entry), and book a [Business Assessment](https://botnist.com/assessment) to size review workload on your redacted POs.

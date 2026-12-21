@@ -2,6 +2,7 @@
   "slug": "epicor",
   "erp": "Epicor",
   "title": "Epicor Order Entry: Fix the Inbox Bottleneck Before You Tune the ERP Screen",
+  "heroIntro": "Prophet 21 and Epicor Kinetic run fine after the order exists. On Monday morning CSRs often describe Outlook, not Epicor: unread mail, acknowledgment requests, and forwarded PDF POs.",
   "meta": "Epicor order entry slows when PDF POs pile up in email. Triage, extract, review, then post to Epicor. See the workflow on BOTNIST.",
   "operatorsAsk": "Epicor Kinetic, Prophet 21, and legacy E10 shops often like the ERP screen once they are on it. The pain is upstream: shared mailboxes, PDF attachments, CSR queues, and exception holds that prevent 24-hour acknowledgment. Reddit supply-chain and Epicor forum users describe inbox depth in the hundreds of messages while order entry SLAs slip.",
   "sources": [

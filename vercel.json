@@ -1,11 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.botnist.com" }],
+      "destination": "https://botnist.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.botnist.com" }],
       "destination": "https://botnist.com/:path*",
       "permanent": true
     }
-  ],
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
+  ]
 }

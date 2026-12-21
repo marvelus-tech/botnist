@@ -35,9 +35,9 @@ Events on `/sample-order-entry`: `page_view` and `form_submit` with `src`, `batc
 3. Point DNS to Vercel (apex `A` / `ALIAS` and `www` `CNAME` per Vercel’s shown records).
 4. Prefer redirecting `www` to apex in Vercel if that matches your DNS habit.
 
-## SPA routing
+## Static routes and 404
 
-`vercel.json` rewrites all paths to `index.html` so `/privacy` works on refresh.
+Each sitemap path is prerendered to `dist/<path>/index.html` at build time. Unknown URLs serve `dist/404.html` with HTTP 404. Client-side navigation still handles in-app routing for logged sessions.
 
 ## Pre-launch checklist
 

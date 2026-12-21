@@ -80,7 +80,7 @@ Review UI should show **side by side**: PDF or email snippet and proposed sales 
 
 Nothing should **post inventory impact or revenue** without this step if your risk tolerance matches what finance already expects from Bill Capture.
 
-NetSuite's [**order-to-cash overview**](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1520628020.html) (help center) remains the authoritative reference for what happens after the sales order exists: fulfillment, invoicing, and cash application.
+NetSuite's [Sales Orders help chapter](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_N1215966.html) (help center) remains the authoritative reference for what happens after the sales order exists: fulfillment, invoicing, and cash application.
 
 ## How does this differ from Bill Capture?
 
@@ -125,9 +125,9 @@ Forum users describe hiring pressure when manual PO volume crosses a threshold (
 
 BOTNIST builds **order-entry bridges** aligned with a simple rule: **AI reads, your team approves, code writes to NetSuite**. No rip-and-replace ERP project. No autopost roulette on customer revenue.
 
-- See the interactive pattern on [**/sample-order-entry**](https://botnist.com/sample-order-entry).
-- Browse ERP-specific context on the [**/order-entry**](https://botnist.com/order-entry) hub.
-- Quantify repeat work and design a safe rollout in a [**staff automation assessment**](https://botnist.com/assessment).
+- See the interactive pattern on the [sample order entry workflow](https://botnist.com/sample-order-entry).
+- Browse ERP guides on the [order entry hub](https://botnist.com/order-entry).
+- Quantify repeat work and design a safe rollout in a [Business Assessment](https://botnist.com/assessment).
 
 ## Conclusion
 

@@ -34,7 +34,7 @@ Nothing posts without an approver. Matched lines move quickly. Uncertain lines g
 
 See the [order entry hub](/order-entry) for the full pattern and ERP-specific guides.
 
-## ERP spokes that match factory floors
+## ERP guides that match factory floors
 
 | System | Typical manufacturing pain |
 | --- | --- |

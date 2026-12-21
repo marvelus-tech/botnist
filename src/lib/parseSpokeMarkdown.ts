@@ -1,5 +1,5 @@
 export type SpokeBlock =
-  | { type: 'heading'; level: 1 | 2 | 3; text: string }
+  | { type: 'heading'; level: 1 | 2 | 3; parts: SpokeInlinePart[] }
   | { type: 'paragraph'; parts: SpokeInlinePart[] }
   | { type: 'list'; ordered: boolean; items: SpokeInlinePart[][] }
   | { type: 'table'; headers: string[]; rows: string[][] }
@@ -29,6 +29,7 @@ function normalizeInlineMarkdown(text: string): string {
     .replace(/\*\*\[([^\]]+)\]\(([^)]+)\)\*\*/g, '[$1]($2)')
     .replace(/\*\*(?=\[)/g, '')
     .replace(/(?<=\))\*\*/g, '')
+    .replace(/\*\*\/([a-z0-9-]+)\*\*/gi, '[$1](https://botnist.com/$1)')
 }
 
 export function parseInline(text: string): SpokeInlinePart[] {
@@ -140,7 +141,7 @@ export function parseSpokeMarkdown(source: string): SpokeBlock[] {
       flushParagraph(paraBuf)
       const level = h1 ? 1 : h2 ? 2 : 3
       const text = (h1 || h2 || h3)![1]
-      blocks.push({ type: 'heading', level: level as 1 | 2 | 3, text })
+      blocks.push({ type: 'heading', level: level as 1 | 2 | 3, parts: parseInline(text) })
       i += 1
       continue
     }
@@ -182,7 +183,7 @@ export function faqEntriesFromBlocks(blocks: SpokeBlock[]): { question: string; 
   for (let i = 0; i < blocks.length; i += 1) {
     const block = blocks[i]
     if (block.type !== 'heading' || block.level !== 2) continue
-    const q = block.text.trim()
+    const q = block.parts.map((p) => ('value' in p ? p.value : p.label)).join('').trim()
     if (!q.endsWith('?') && !QUESTION_START.test(q)) continue
 
     const answerParts: string[] = []

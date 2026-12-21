@@ -163,14 +163,14 @@ An approval screen that highlights deltas against the last order, not only again
 4. Define exception rules: price override, new ship-to, new item, credit hold.
 5. Run a pilot on one product line or region before national roll.
 
-If leadership does not yet know how many hours retyping costs, a confidential [staff automation assessment](https://botnist.com/assessment) interviews the desk and ranks repeat work in dollars before anyone sells you integration hours.
+If leadership does not yet know how many hours retyping costs, a confidential [Business Assessment](https://botnist.com/assessment) interviews the desk and ranks repeat work in dollars before anyone sells you integration hours.
 
 ### See the approve-before-post pattern
 
 **[Sample order entry workflow](https://botnist.com/sample-order-entry)** (interactive demo on customer PO review).
 
-More ERP spokes and hub context: **[Order entry automation](https://botnist.com/order-entry)**.
+More ERP guides and hub context: [order entry automation](https://botnist.com/order-entry).
 
-Ready to scope Sage 100 VI, Intacct API, or X3 posting with human approval: **[Hire BOTNIST](https://botnist.com/hire)**.
+Ready to scope Sage 100 VI, Intacct API, or X3 posting with human approval: [Book a chat](https://botnist.com/hire).
 
 ---

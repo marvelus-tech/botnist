@@ -27,6 +27,8 @@ export type PrerenderPage = {
   description: string
   ogImage?: string
   jsonLd: unknown[]
+  robots?: string
+  includeCanonical?: boolean
 }
 
 function outForPath(path: string): string {
@@ -130,4 +132,17 @@ export function getPrerenderPages(): PrerenderPage[] {
   }
 
   return pages
+}
+
+/** Branded 404 shell for unknown URLs (not in sitemap). */
+export function getNotFoundPrerenderPage(): PrerenderPage {
+  return {
+    path: seo.notFound.path,
+    out: '404.html',
+    title: seo.notFound.title,
+    description: seo.notFound.description,
+    jsonLd: [],
+    robots: 'noindex, follow',
+    includeCanonical: false,
+  }
 }

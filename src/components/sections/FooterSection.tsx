@@ -15,9 +15,12 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
           <BrandLockup size="footer" />
         </div>
         <ul className="grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-xs uppercase tracking-widest sm:grid-cols-3 sm:gap-x-8 md:justify-items-end">
-          <li>
+          <li className="flex flex-col gap-1.5">
             <a href={social.instagramUrl} target="_blank" rel="noreferrer" className="hover:underline">
-              {social.instagramHandle}
+              Instagram {social.instagramHandle}
+            </a>
+            <a href={social.xUrl} target="_blank" rel="noreferrer" className="hover:underline">
+              X {social.xHandle}
             </a>
           </li>
           <li>

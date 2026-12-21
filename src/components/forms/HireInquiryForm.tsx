@@ -2,9 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   hireForm,
+  hireInterestAliases,
   hireQualifiers,
   hireServiceInterestOptions,
-  supplementalHireInterestOptions,
 } from '../../config/site'
 
 /** Formspree fields: teamSize, automationMaturity, qualifierTopic for inbox filtering. */
@@ -22,13 +22,8 @@ const fieldClass = 'input-field mt-2 placeholder:text-muted'
 
 const labelClass = 'block font-mono text-[11px] uppercase tracking-[0.2em] text-muted'
 
-const HIRE_INTEREST_OPTIONS = [
-  ...hireServiceInterestOptions,
-  ...supplementalHireInterestOptions,
-] as const
-
 const VALID_INTEREST_VALUES = new Set(
-  HIRE_INTEREST_OPTIONS.map((opt) => opt.value).filter((v): v is string => v.length > 0),
+  hireServiceInterestOptions.map((opt) => opt.value).filter((v): v is string => v.length > 0),
 )
 
 export function HireInquiryForm() {
@@ -37,7 +32,8 @@ export function HireInquiryForm() {
   const actionReady = hireForm.actionUrl.trim().length > 0
 
   const defaultServiceInterest = useMemo(() => {
-    const interest = searchParams.get('interest')?.trim() ?? ''
+    const raw = searchParams.get('interest')?.trim() ?? ''
+    const interest = hireInterestAliases[raw] ?? raw
     return VALID_INTEREST_VALUES.has(interest) ? interest : ''
   }, [searchParams])
 
@@ -150,7 +146,7 @@ export function HireInquiryForm() {
           className={fieldClass}
           defaultValue={defaultServiceInterest}
         >
-          {HIRE_INTEREST_OPTIONS.map((opt) => (
+          {hireServiceInterestOptions.map((opt) => (
             <option key={opt.value || 'empty'} value={opt.value}>
               {opt.label}
             </option>

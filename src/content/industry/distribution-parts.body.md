@@ -18,7 +18,7 @@ This note sits under the [distribution order entry guide](/distribution). For th
 
 A wrong supersession ships obsolete stock or triggers return loops that cost margin and trust. Human-reviewed extraction with explicit flags on unmatched lines fits how experienced counter staff already work, without forcing buyers onto a new portal.
 
-## ERP spokes to read first
+## ERP guides to read first
 
 | Stack | Guide |
 | --- | --- |

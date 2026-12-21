@@ -83,7 +83,7 @@ Approver sees source document and draft side by side. On approve:
 - Attach source PDF to the order or document management store.
 - Trigger **acknowledgment email** from a template so buyers stop chasing inbox status.
 
-Use Epicor-supported paths you already own: **DMT** for batch scenarios, **REST** in cloud, or **Service Connect** where applicable. Epicor's publicly indexed REST catalog for Kinetic is documented at [Epicor IoT / REST developer resources](https://www.epicor.com/en-us/products/erp/kinetic/documentation/).
+Use Epicor-supported paths you already own: **DMT** for batch scenarios, **REST** in cloud, or **Service Connect** where applicable. Epicor's customer and developer portal for Kinetic resources is at [Epicor Web](https://epicweb.epicor.com/).
 
 ## Prophet 21 vs Kinetic: same inbox, different order desk
 
@@ -157,7 +157,7 @@ BOTNIST implements **inbox-to-ERP bridges** with a clear division of labor:
 - **Your team approves** in a review surface tuned to your hold reasons.
 - **Code writes** to Epicor through supported integration paths.
 
-Start with the interactive demo at [**/sample-order-entry**](https://botnist.com/sample-order-entry). See how spokes connect on [**/order-entry**](https://botnist.com/order-entry). Use a [**staff automation assessment**](https://botnist.com/assessment) to measure CSR hours and design rollout without fake ROI slides.
+Start with the interactive demo on the [sample order entry workflow](https://botnist.com/sample-order-entry). See how ERP guides connect on the [order entry hub](https://botnist.com/order-entry). Use a [Business Assessment](https://botnist.com/assessment) to measure CSR hours and design rollout without fake ROI slides.
 
 ## Conclusion
 

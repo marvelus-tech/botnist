@@ -6,6 +6,8 @@ type PageMetaInput = {
   description: string
   path: string
   ogImage?: string
+  robots?: string
+  includeCanonical?: boolean
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -29,7 +31,23 @@ function upsertCanonical(href: string) {
   el.setAttribute('href', href)
 }
 
-export function usePageMeta({ title, description, path, ogImage }: PageMetaInput) {
+function upsertRobots(content: string | undefined) {
+  const selector = 'meta[name="robots"]'
+  if (!content) {
+    document.head.querySelector(selector)?.remove()
+    return
+  }
+  upsertMeta('name', 'robots', content)
+}
+
+export function usePageMeta({
+  title,
+  description,
+  path,
+  ogImage,
+  robots,
+  includeCanonical = true,
+}: PageMetaInput) {
   useEffect(() => {
     const pageUrl = `${site.canonicalUrl}${path === '/' ? '' : path}`
     const imagePath = ogImage ?? site.ogImage
@@ -44,6 +62,11 @@ export function usePageMeta({ title, description, path, ogImage }: PageMetaInput
     upsertMeta('name', 'twitter:title', title)
     upsertMeta('name', 'twitter:description', description)
     upsertMeta('name', 'twitter:image', `${site.canonicalUrl}${imagePath}`)
-    upsertCanonical(pageUrl)
-  }, [title, description, path, ogImage])
+    upsertRobots(robots)
+    if (includeCanonical) {
+      upsertCanonical(pageUrl)
+    } else {
+      document.head.querySelector('link[rel="canonical"]')?.remove()
+    }
+  }, [title, description, path, ogImage, robots, includeCanonical])
 }

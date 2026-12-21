@@ -21,7 +21,7 @@ const steps = [
     title: 'Build and support',
     body: 'Custom automations scoped after you see the evidence. Pricing follows the assessment, with optional monthly support.',
     href: '/hire',
-    linkLabel: 'Tell us your stack',
+    linkLabel: primaryCta.label,
   },
 ] as const
 
