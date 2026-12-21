@@ -57,6 +57,22 @@ export function PrivacyPage() {
               </p>
             </section>
 
+            <section aria-labelledby="privacy-assessment-data">
+              <h2 id="privacy-assessment-data" className="font-display text-2xl text-ink">
+                Assessment and automation data
+              </h2>
+              <p className="mt-3">
+                For Business Assessments and design work, redacted sample documents are enough to map workflows. We use
+                production data only in environments your IT team approves, with least-privilege credentials and optional
+                human approval before anything writes to your ERP.
+              </p>
+              <p className="mt-3">
+                We do not keep customer purchase orders or similar paperwork longer than needed for delivery and
+                support. We do not use your business documents to train public models. We do not claim SOC 2, ISO, or
+                other third-party certifications on this site; ask us what controls apply to your engagement.
+              </p>
+            </section>
+
             <section aria-labelledby="privacy-retention">
               <h2 id="privacy-retention" className="font-display text-2xl text-ink">
                 Retention and sharing

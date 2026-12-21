@@ -1,22 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import {
-  hireForm,
-  hireInterestAliases,
-  hireQualifiers,
-  hireServiceInterestOptions,
-} from '../../config/site'
-
-/** Formspree fields: teamSize, automationMaturity, qualifierTopic for inbox filtering. */
-
-const BUDGET_OPTIONS = [
-  { value: '', label: 'Select a range' },
-  { value: 'under-5k', label: 'Under $5k' },
-  { value: '5-15k', label: '$5k to $15k' },
-  { value: '15-50k', label: '$15k to $50k' },
-  { value: '50k-plus', label: '$50k+' },
-  { value: 'unsure', label: 'Not sure yet' },
-] as const
+import { hireForm, hireInterestAliases, hireServiceInterestOptions } from '../../config/site'
 
 const fieldClass = 'input-field mt-2 placeholder:text-muted'
 
@@ -47,7 +31,7 @@ export function HireInquiryForm() {
 
   return (
     <form
-      className="mt-10 space-y-8"
+      className="mt-10 space-y-6"
       action={actionReady ? hireForm.actionUrl : undefined}
       method={hireForm.method}
       onSubmit={onSubmit}
@@ -70,7 +54,7 @@ export function HireInquiryForm() {
 
       <div>
         <label className={labelClass} htmlFor="hire-email">
-          Email <span className="text-ink">*</span>
+          Work email <span className="text-ink">*</span>
         </label>
         <input
           id="hire-email"
@@ -84,55 +68,22 @@ export function HireInquiryForm() {
 
       <div>
         <label className={labelClass} htmlFor="hire-company">
-          Company / role
+          Company <span className="text-ink">*</span>
         </label>
-        <input id="hire-company" name="company" type="text" autoComplete="organization" className={fieldClass} />
+        <input id="hire-company" name="company" type="text" required autoComplete="organization" className={fieldClass} />
       </div>
 
-      <fieldset>
-        <legend className={labelClass}>{hireQualifiers.teamSize.legend}</legend>
-        <div className="mt-3 space-y-2">
-          {hireQualifiers.teamSize.options.map((opt) => (
-            <label key={opt.value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name={hireQualifiers.teamSize.name}
-                value={opt.value}
-                className="size-4 border-line text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className={labelClass}>{hireQualifiers.automationMaturity.legend}</legend>
-        <div className="mt-3 space-y-2">
-          {hireQualifiers.automationMaturity.options.map((opt) => (
-            <label key={opt.value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-              <input
-                type="radio"
-                name={hireQualifiers.automationMaturity.name}
-                value={opt.value}
-                className="size-4 border-line text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
       <div>
-        <label className={labelClass} htmlFor="hire-qualifier-topic">
-          {hireQualifiers.topic.label}
+        <label className={labelClass} htmlFor="hire-erp">
+          ERP or main system <span className="text-ink">*</span>
         </label>
         <input
-          id="hire-qualifier-topic"
-          name={hireQualifiers.topic.name}
+          id="hire-erp"
+          name="stackNotes"
           type="text"
+          required
           className={fieldClass}
-          placeholder={hireQualifiers.topic.placeholder}
+          placeholder="e.g. Sage 100, Epicor Kinetic, NetSuite, QuickBooks, ServiceTitan"
         />
       </div>
 
@@ -156,43 +107,16 @@ export function HireInquiryForm() {
 
       <div>
         <label className={labelClass} htmlFor="hire-need">
-          What are you looking for? <span className="text-ink">*</span>
+          Message or notes <span className="text-ink">*</span>
         </label>
-        <textarea id="hire-need" name="need" required rows={4} className={fieldClass} />
-      </div>
-
-      <div>
-        <label className={labelClass} htmlFor="hire-stack">
-          Project type or stack notes
-        </label>
-        <textarea id="hire-stack" name="stackNotes" rows={3} className={fieldClass} />
-      </div>
-
-      <div>
-        <label className={labelClass} htmlFor="hire-budget">
-          Budget range
-        </label>
-        <select id="hire-budget" name="budget" className={fieldClass} defaultValue="">
-          {BUDGET_OPTIONS.map((opt) => (
-            <option key={opt.value || 'empty'} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
-        <label className={labelClass} htmlFor="hire-timeline">
-          Target start or deadline
-        </label>
-        <input id="hire-timeline" name="timeline" type="text" className={fieldClass} placeholder="e.g. Q2 2026" />
-      </div>
-
-      <div>
-        <label className={labelClass} htmlFor="hire-notes">
-          Anything else
-        </label>
-        <textarea id="hire-notes" name="notes" rows={3} className={fieldClass} />
+        <textarea
+          id="hire-need"
+          name="need"
+          required
+          rows={3}
+          className={fieldClass}
+          placeholder="Order volume, paperwork pain, or timing (optional detail)"
+        />
       </div>
 
       <div>

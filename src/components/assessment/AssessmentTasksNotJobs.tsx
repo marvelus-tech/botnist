@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { staffAssessmentPage } from '../../config/site'
 import { AssessmentSection } from './AssessmentSection'
 
@@ -20,6 +21,16 @@ export function AssessmentTasksNotJobs() {
         ))}
       </ul>
       <p className="mt-8 max-w-2xl font-body text-lg font-medium">{tasksNotJobs.ownerNote}</p>
+      <p className="mt-6 max-w-2xl text-muted">
+        {tasksNotJobs.fieldNoteLink.leadIn}{' '}
+        <Link
+          to={tasksNotJobs.fieldNoteLink.href}
+          className="text-ink underline decoration-1 underline-offset-4"
+        >
+          {tasksNotJobs.fieldNoteLink.label}
+        </Link>{' '}
+        Field Note.
+      </p>
     </AssessmentSection>
   )
 }

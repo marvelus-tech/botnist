@@ -7,6 +7,11 @@ import { AssessmentPricing } from '../components/assessment/AssessmentPricing'
 import { AssessmentProblemMethod } from '../components/assessment/AssessmentProblemMethod'
 import { AssessmentSplitFeatures } from '../components/assessment/AssessmentSplitFeatures'
 import { AssessmentTasksNotJobs } from '../components/assessment/AssessmentTasksNotJobs'
+import {
+  DataHandlingSection,
+  ErpFitSection,
+  WhoYouWorkWithSection,
+} from '../components/sections/TrustContentBlocks'
 import { SiteShell } from '../components/layout/SiteShell'
 import { FooterSection } from '../components/sections/FooterSection'
 import { JsonLd } from '../components/seo/JsonLd'
@@ -23,8 +28,15 @@ export function StaffAssessmentPage() {
       <AssessmentHero />
       <AssessmentChips />
       <AssessmentProblemMethod />
+      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
+        <ErpFitSection />
+        <DataHandlingSection />
+      </div>
       <AssessmentSplitFeatures />
       <AssessmentTasksNotJobs />
+      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
+        <WhoYouWorkWithSection />
+      </div>
       <AssessmentSampleReportCta />
       <AssessmentPricing />
       <AssessmentFaqs />

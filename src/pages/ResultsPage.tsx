@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
+import { WhoYouWorkWithSection } from '../components/sections/TrustContentBlocks'
 import { approachSteps, proofMethodology, seo, staffAssessmentBookHref } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { webPageJsonLd } from '../lib/structuredData'
@@ -48,6 +49,8 @@ export function ResultsPage() {
         </h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">{proofMethodology.honesty.body}</p>
       </section>
+
+      <WhoYouWorkWithSection tone="bordered" />
 
       <section className="border-t border-line py-12 md:py-16" aria-labelledby="not-promised-heading">
         <h2 id="not-promised-heading" className="font-display text-3xl">
