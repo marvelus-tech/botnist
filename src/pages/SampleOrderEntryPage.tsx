@@ -34,7 +34,7 @@ export function SampleOrderEntryPage() {
         )}
       />
       <JsonLd data={sampleOrderEntryHowToJsonLd()} />
-      <article className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-8 md:py-12">
+      <article className="w-full flex-1 py-8 md:py-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
           Sample workflow. All companies, orders and numbers are mock data.
         </p>
