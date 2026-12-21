@@ -147,7 +147,7 @@ BOTNIST builds **read, approve, write** bridges for teams outgrowing macros and 
 - **Your team approves** price, pack, and ship-to.
 - **Code writes** to QuickBooks Desktop via supported integration paths, or to your order hub that syncs with Online.
 
-Explore the pattern: [**/sample-order-entry**](https://botnist.com/sample-order-entry). Hub context: [**/order-entry**](https://botnist.com/order-entry). Measure repeat work: [**/assessment**](https://botnist.com/assessment).
+Explore the [sample order entry workflow](https://botnist.com/sample-order-entry). Hub context: [order entry guides](https://botnist.com/order-entry). Measure repeat work with a [Business Assessment](https://botnist.com/assessment).
 
 ## Conclusion
 

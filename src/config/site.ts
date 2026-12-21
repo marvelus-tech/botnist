@@ -195,7 +195,9 @@ export const site = {
 
 export const social = {
   instagramUrl: 'https://www.instagram.com/thebotnist/',
-  instagramHandle: '@thebotnist',
+  instagramHandle: '@THEBOTNIST',
+  xUrl: 'https://x.com/Botnists',
+  xHandle: '@Botnists',
   email: 'hello@botnist.com',
 } as const
 
@@ -424,7 +426,7 @@ export const industryShowcase = {
       metaPrimary: 'Supersessions',
       metaSecondary: 'Branch stock checks',
       roleLine: 'Counter and warehouse desks',
-      solutions: ['Review-first intake', 'ERP order entry spokes', businessAssessmentOfferName],
+      solutions: ['Review-first intake', 'ERP guides', businessAssessmentOfferName],
       benefit: 'Fix alternates before ERP post, not during the counter rush.',
       href: '/distribution/parts',
       imageSrc: '/home/hero-overhead.webp',
@@ -869,7 +871,7 @@ export const homeFaqs: FaqBlock = {
       question: 'How do engagements usually start?',
       answer:
         'Most leaders book a Business Assessment after a free intro chat. We talk to people doing the work, map workflows, and return a leadership readout with priorities and a demo on redacted paperwork. Custom build and ongoing support are separate if you want us to implement after you see the evidence.',
-      cta: { label: 'See services', href: '#hire' },
+      cta: { label: primaryCta.label, href: primaryCta.href },
     },
     {
       question: 'Assessment only, or implementation too?',
@@ -927,6 +929,12 @@ export const seo = {
       'Privacy policy for botnist.com: how we handle hire and booking form messages, analytics on the sample workflow, retention, and contact rights at hello@botnist.com.',
     path: '/privacy',
   },
+  notFound: {
+    title: 'Page Not Found | BOTNIST',
+    description:
+      'This URL is not on botnist.com. Return to order entry guides, the sample workflow, Business Assessment, or book a chat with BOTNIST.',
+    path: '/404',
+  },
   hire: {
     title: 'Book a chat | BOTNIST',
     description:
@@ -942,7 +950,7 @@ export const seo = {
   fieldNotes: {
     title: 'Field Notes | BOTNIST',
     description:
-      'Field Notes from BOTNIST: practical articles on AI agents, evals, and automation for mid-market ops teams. Free to read.',
+      'Field Notes from BOTNIST: practical write-ups on order desks, ERP workflows, and automation adoption for mid-market ops teams. Free to read.',
     path: '/field-notes',
   },
   results: {
@@ -1027,7 +1035,7 @@ export const seo = {
   manufacturing: {
     title: 'Manufacturing Order Entry from Customer PO PDFs | BOTNIST',
     description:
-      'US manufacturers retype buyer PO PDFs into Epicor, Sage, and NetSuite. Order desk pain, ERP spokes, and review-first intake before picks or jobs release.',
+      'US manufacturers retype buyer PO PDFs into Epicor, Sage, and NetSuite. Order desk pain, ERP guides, and review-first intake before picks or jobs release.',
     path: '/manufacturing',
   },
   distribution: {
@@ -1244,7 +1252,8 @@ export const orderEntryFaqs: FaqBlock = {
   ],
 }
 
-/** Hire form only: not listed on homepage service cards. */
-export const supplementalHireInterestOptions = [
-  { value: 'agent-evals-program', label: 'Agent evals program' },
-] as const
+/** Hire form deep-link aliases (query param `interest`). */
+export const hireInterestAliases: Record<string, string> = {
+  'business-assessment': 'staff-assessment',
+  'staff-assessment': 'staff-assessment',
+}

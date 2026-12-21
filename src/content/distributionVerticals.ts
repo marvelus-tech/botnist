@@ -59,7 +59,7 @@ export const distributionVerticals: DistributionVertical[] = [
     eyebrow: 'Food distribution',
     title: 'Food distributor order entry from customer PO PDFs',
     intro:
-      'Catch weight, dating, and promo pricing make foodservice intake slow. This vertical note links food-specific pain to the distribution hub and ERP spokes without replacing your safety programs.',
+      'Catch weight, dating, and promo pricing make foodservice intake slow. This vertical note links food-specific pain to the distribution hub and ERP guides without replacing your safety programs.',
     seo: seo.distributionFood,
     bodyMarkdown: foodBody,
     faqs: foodFaqs,

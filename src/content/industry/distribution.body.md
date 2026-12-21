@@ -59,7 +59,7 @@ The assessment fee credits toward the first month of build when you continue, an
 
 ## Operations tone, not hype
 
-Field Notes and order entry spokes on this site are written for operators and IT leads at mid-market firms. Plain language, cited forum pain where relevant, and clear limits on what automation should post without a human.
+Field Notes and ERP guides on this site are written for operators and IT leads at mid-market firms. Plain language, cited forum pain where relevant, and clear limits on what automation should post without a human.
 
 When you are ready to compare OCR-only paths, read [why PO scanning still needs human review](/order-entry/ocr-needs-human-review) before you wire autopost.
 

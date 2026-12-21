@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { NotFoundPage } from './NotFoundPage'
 import { ArticleBody } from '../components/fieldNotes/ArticleBody'
-import { ArticleInterestForm } from '../components/forms/ArticleInterestForm'
+import { FieldNoteArticleCta } from '../components/fieldNotes/FieldNoteArticleCta'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
@@ -56,7 +56,7 @@ export function FieldNotesArticlePage() {
           </p>
         ) : null}
 
-        <ArticleInterestForm articleSlug={article.slug} />
+        <FieldNoteArticleCta />
       </article>
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
         <FooterSection />

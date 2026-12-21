@@ -24,7 +24,7 @@ export function organizationJsonLd() {
     url: base,
     description: site.description,
     email: social.email,
-    sameAs: [social.instagramUrl],
+    sameAs: [social.instagramUrl, social.xUrl],
   }
 }
 

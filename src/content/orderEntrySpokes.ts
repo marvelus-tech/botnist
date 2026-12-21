@@ -23,6 +23,7 @@ type SpokeMeta = {
   erp: string
   title: string
   meta: string
+  heroIntro: string
   operatorsAsk: string
   sources: string[]
 }
@@ -67,17 +68,12 @@ const SPOKE_SEO: Record<string, RouteSeo> = {
 export const orderEntrySpokes: OrderEntrySpoke[] = rawSpokes.map((raw) => {
   const spokeSeo = SPOKE_SEO[raw.slug]
   const blocks = parseSpokeMarkdown(raw.body)
-  const introBlock = blocks.find((b) => b.type === 'paragraph')
-  const dek =
-    introBlock?.type === 'paragraph'
-      ? introBlock.parts.map((p) => ('value' in p ? p.value : p.label)).join('').slice(0, 280)
-      : raw.meta
 
   return {
     slug: raw.slug,
     erp: raw.erp,
     title: raw.title,
-    dek,
+    dek: raw.heroIntro,
     path: spokeSeo.path,
     operatorsAsk: raw.operatorsAsk,
     sources: raw.sources,

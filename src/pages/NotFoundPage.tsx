@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
+import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 const helpfulLinks = [
@@ -12,10 +13,9 @@ const helpfulLinks = [
 
 export function NotFoundPage() {
   usePageMeta({
-    title: 'Page not found | BOTNIST',
-    description:
-      'This page is not on botnist.com. Return to order entry guides, the sample workflow, or book a chat with BOTNIST.',
-    path: '/404',
+    ...seo.notFound,
+    robots: 'noindex, follow',
+    includeCanonical: false,
   })
 
   return (

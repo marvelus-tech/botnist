@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
-import { formspreeEndpoint, seo, social } from '../config/site'
+import { seo, social } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { webPageJsonLd } from '../lib/structuredData'
 
@@ -29,10 +29,9 @@ export function PrivacyPage() {
                 What we collect
               </h2>
               <p className="mt-3">
-                When you submit the hire inquiry form, sample workflow booking form, or field note interest form, we
+                When you submit the contact form, sample workflow booking form, or other on-site inquiry forms, we
                 receive the fields you enter (for example name, email, company, message, and optional qualifiers).
-                Forms post to Formspree at <span className="text-ink">{formspreeEndpoint.replace('https://formspree.io/f/', '')}</span>{' '}
-                so we can reply by email.
+                Forms post through our secure form handler (Formspree) so we can reply by email.
               </p>
             </section>
 

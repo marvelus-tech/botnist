@@ -154,7 +154,7 @@ The seam discipline stays the same: **one owner per data type**, batch totals sa
 - Implement QBO clearing for ST card deposits per bookkeeper guidance.
 - Stop direct deposit edits that hide variance.
 
-If internal bandwidth is zero, start with a [staff automation assessment](https://botnist.com/assessment) focused on finance and dispatch interviews. BOTNIST ranks repeat work in hours and dollars before proposing build scope.
+If internal bandwidth is zero, start with a [Business Assessment](https://botnist.com/assessment) focused on finance and dispatch interviews. BOTNIST ranks repeat work in hours and dollars before proposing build scope.
 
 ### How is this different from hiring another bookkeeper?
 
@@ -175,6 +175,6 @@ Trades shops with parts POs or vendor bills retyping into accounting follow the 
 
 Hub for operational automation: **[Order entry and intake automation](https://botnist.com/order-entry)**.
 
-Scope a seam automation project: **[Hire BOTNIST](https://botnist.com/hire)**.
+Scope a seam automation project: [Book a chat](https://botnist.com/hire).
 
 ---

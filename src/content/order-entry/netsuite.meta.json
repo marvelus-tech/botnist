@@ -3,6 +3,7 @@
   "erp": "NetSuite",
   "title": "Purchase Order PDF to NetSuite Sales Order: Human Review Before You Post",
   "meta": "Turn customer PO PDFs into NetSuite sales orders without blind autopost. Map items, review fields, then post. See a sample workflow on BOTNIST.",
+  "heroIntro": "Your customer emails a purchase order PDF. Someone opens NetSuite, matches SKUs and pricing, and saves a sales order while credit hold, allocation, and acknowledgment emails stack up behind the PDF.",
   "operatorsAsk": "NetSuite teams repeatedly hit the same wall: Bill Capture reads vendor bills, but there is still no native sales order capture that turns a customer's emailed PDF purchase order into a reviewed sales order. Manual entry remains the default when orders arrive by email, phone, or non-standard PDF layouts.",
   "sources": [
     "https://www.reddit.com/r/Netsuite/comments/16jd84f/why_do_users_manually_enter_orders_into_netsuite/",

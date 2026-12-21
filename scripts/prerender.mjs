@@ -44,16 +44,35 @@ function injectRouteHead(html, page, site) {
     )
   }
 
-  if (/<link rel="canonical"/i.test(out)) {
-    out = out.replace(
-      /<link rel="canonical" href="[^"]*"\s*\/?>/i,
-      `<link rel="canonical" href="${escapeHtml(pageUrl)}" />`,
-    )
+  const includeCanonical = page.includeCanonical !== false
+  if (includeCanonical) {
+    if (/<link rel="canonical"/i.test(out)) {
+      out = out.replace(
+        /<link rel="canonical" href="[^"]*"\s*\/?>/i,
+        `<link rel="canonical" href="${escapeHtml(pageUrl)}" />`,
+      )
+    } else {
+      out = out.replace(
+        '</head>',
+        `    <link rel="canonical" href="${escapeHtml(pageUrl)}" />\n  </head>`,
+      )
+    }
   } else {
-    out = out.replace(
-      '</head>',
-      `    <link rel="canonical" href="${escapeHtml(pageUrl)}" />\n  </head>`,
-    )
+    out = out.replace(/<link rel="canonical"[^>]*\s*\/?>\s*/i, '')
+  }
+
+  if (page.robots) {
+    if (/<meta\s+name="robots"/i.test(out)) {
+      out = out.replace(
+        /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="robots" content="${escapeHtml(page.robots)}" />`,
+      )
+    } else {
+      out = out.replace(
+        /<meta name="description"[^>]*\/?>/i,
+        (match) => `${match}\n    <meta name="robots" content="${escapeHtml(page.robots)}" />`,
+      )
+    }
   }
 
   const stripPatterns = [
@@ -98,7 +117,7 @@ const vite = await createServer({
 
 try {
   const mod = await vite.ssrLoadModule('/src/lib/prerenderPages.ts')
-  const pages = mod.getPrerenderPages()
+  const pages = [...mod.getPrerenderPages(), mod.getNotFoundPrerenderPage()]
   const { site } = await vite.ssrLoadModule('/src/config/site.ts')
 
   for (const page of pages) {

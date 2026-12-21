@@ -19,11 +19,11 @@ export function SpokeArticleBody({ blocks }: SpokeArticleBodyProps) {
                 key={key}
                 className="font-display mt-10 text-2xl text-balance text-ink first:mt-0 md:text-3xl"
               >
-                {block.text}
+                <InlineParts parts={block.parts} />
               </h2>
             ) : (
               <h3 key={key} className="font-display mt-8 text-xl text-ink">
-                {block.text}
+                <InlineParts parts={block.parts} />
               </h3>
             )
           case 'paragraph':
@@ -65,7 +65,7 @@ export function SpokeArticleBody({ blocks }: SpokeArticleBodyProps) {
                           scope="col"
                           className="py-3 pr-4 font-body text-sm font-semibold text-ink"
                         >
-                          {header}
+                          <InlineParts parts={parseCell(header)} />
                         </th>
                       ))}
                     </tr>

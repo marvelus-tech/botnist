@@ -5,7 +5,7 @@
 ## Business Assessment (primary paid offer)
 
 - Canonical: https://botnist.com/assessment
-- Book: https://botnist.com/hire?interest=staff-assessment (free intro chat first at https://botnist.com/hire)
+- Book: https://botnist.com/hire?interest=business-assessment (also accepts staff-assessment; free intro chat first at https://botnist.com/hire)
 - Price: From $1,500 USD by headcount
 - Timeline: typically about two weeks from kickoff to leadership readout
 - Guarantee: If we cannot find ways to save at least 10 hours per week, the assessment is free.
@@ -63,4 +63,5 @@ Custom build after assessment and monthly build and support are separate engagem
 ## Contact
 
 - Email: hello@botnist.com
-- Instagram: https://www.instagram.com/thebotnist/
+- Instagram: https://www.instagram.com/thebotnist/ (@THEBOTNIST)
+- X: https://x.com/Botnists (@Botnists)

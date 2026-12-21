@@ -3,6 +3,7 @@
   "erp": "ServiceTitan",
   "title": "Reduce Duplicate Entry Between ServiceTitan and QuickBooks",
   "meta": "Ops lives in ServiceTitan; accounting lives in QuickBooks. Cut duplicate data entry and export cleanup with clear ownership, mapping, and review before post.",
+  "heroIntro": "Field service runs jobs in ServiceTitan while accounting closes in QuickBooks. Month-end exports and re-keying at that seam create duplicate entry and cleanup marathons.",
   "operatorsAsk": "Field service teams run jobs in ServiceTitan and accounting in QuickBooks. Exports and re-keying at the month-end seam create duplicate entry, mapping drift, and cleanup marathons.",
   "sources": [
     "https://www.reddit.com/r/ServiceTitanFAQ/comments/1x1oew3/what_were_the_themes_you_heard_at_pantheon/",

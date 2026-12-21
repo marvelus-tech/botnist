@@ -157,7 +157,7 @@ Tie metrics to a 30/60/90 day re-measure if you run a formal automation program.
 4. **Pilot one customer class:** For example, regional distributors on email PDF only.
 5. **Keep Acumatica screens for exceptions;** do not retrain the whole team on a new OMS on day one.
 
-If you lack internal time to scope this, a [staff automation assessment](https://botnist.com/assessment) that interviews CSRs and quantifies retype hours in dollars is a sane first contract. BOTNIST runs those assessments with confidential interviews and demos on **your** redacted paperwork, not a toy dataset.
+If you lack internal time to scope this, a [Business Assessment](https://botnist.com/assessment) that interviews CSRs and quantifies retype hours in dollars is a sane first contract. BOTNIST runs those assessments with confidential interviews and demos on **your** redacted paperwork, not a toy dataset.
 
 ### Try the review-first workflow on sample paperwork
 

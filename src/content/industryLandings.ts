@@ -32,7 +32,7 @@ const manufacturingFaqs: FaqBlock = {
     {
       question: 'Which ERP guides should a make-to-order shop read first?',
       answer:
-        'Epicor and Sage shops often start with the Epicor and Sage spokes on the order entry hub. NetSuite and Acumatica guides cover multi-subsidiary and mixed EDI cases.',
+        'Epicor and Sage shops often start with the Epicor and Sage ERP guides on the order entry hub. NetSuite and Acumatica guides cover multi-subsidiary and mixed EDI cases.',
       cta: { label: 'Order entry hub', href: '/order-entry' },
     },
     {

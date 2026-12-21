@@ -22,7 +22,7 @@ export const fieldNotesHub = {
   label: 'Field Notes',
   headline: 'Notes from the workbench',
   subline:
-    'Practical write-ups on agents, evals, and automation. Free to read. No pitch deck required.',
+    'Practical write-ups on order desks, ERP workflows, and automation adoption. Free to read. No pitch deck required.',
 } as const
 
 const agentEvalsArticleBody: ArticleBlock[] = [

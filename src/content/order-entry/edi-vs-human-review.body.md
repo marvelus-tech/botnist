@@ -77,7 +77,7 @@ That is different from "scan and post" OCR projects that skip step three. It is 
 
 Food and industrial distributors in 2025 threads describe half the ops team doing copy-paste from WhatsApp, email, and phone into the ERP ([cutting manual order entry](https://www.reddit.com/r/supplychain/comments/1mg95yn/anyone_find_a_way_to_cut_down_on_all_the_manual/)). The fix they want is not necessarily EDI for every café supplier. It is **faster read, visible exceptions, one approval queue**.
 
-BOTNIST builds this layer without replacing Sage, Epicor, NetSuite, or Acumatica. See the pattern on [**/sample-order-entry**](https://botnist.com/sample-order-entry), then size the workflow on the [**/order-entry**](https://botnist.com/order-entry) hub.
+BOTNIST builds this layer without replacing Sage, Epicor, NetSuite, or Acumatica. See the pattern on the [sample order entry workflow](https://botnist.com/sample-order-entry), then size the workflow on the [order entry hub](https://botnist.com/order-entry).
 
 ## When does manual CSR entry still win?
 
@@ -129,7 +129,7 @@ Week 5 onward: **pilot review queue** on one business unit. Track first-pass hol
 
 Do not freeze PDF customers until EDI maps finish unless the partner contract demands it. Parallel paths reduce revenue risk.
 
-For a measured baseline before build commitment, book a [**staff automation assessment**](https://botnist.com/assessment). To scope implementation, use [**/hire**](https://botnist.com/hire).
+For a measured baseline before build commitment, book a [Business Assessment](https://botnist.com/assessment). To scope implementation, [book a chat](https://botnist.com/hire).
 
 ## How does EDI plus human review share governance?
 
@@ -145,4 +145,4 @@ PDF automation should inherit EDI's audit mindset, not its infrastructure cost f
 
 EDI is the right backbone for partners who will exchange structured orders at volume that repays mapping and testing. It is a poor fit for the majority of mid-market customers who will keep emailing PDFs for years. **Human-reviewed order entry** covers that gap: machines propose, your team approves, the ERP stays system of record.
 
-**Next step:** Compare channels on the [**order entry hub**](https://botnist.com/order-entry), walk through [**sample-order-entry**](https://botnist.com/sample-order-entry), and book an [**assessment**](https://botnist.com/assessment) when you want hours and dollars on paper before a hybrid rollout.
+**Next step:** Compare channels on the [order entry hub](https://botnist.com/order-entry), walk through the [sample order entry workflow](https://botnist.com/sample-order-entry), and book a [Business Assessment](https://botnist.com/assessment) when you want hours and dollars on paper before a hybrid rollout.
