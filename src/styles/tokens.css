@@ -1,8 +1,13 @@
 :root {
   --color-ink: #0a0a0a;
   --color-paper: #f6f4ef;
+  --color-surface: #fdfcfa;
+  --color-surface-sunken: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper));
   --color-muted: #5c5c5c;
   --color-line: rgba(10, 10, 10, 0.14);
+  --color-line-strong: rgba(10, 10, 10, 0.38);
+  --color-gold: #e1b650;
+  --color-gold-muted: color-mix(in srgb, var(--color-gold) 22%, var(--color-paper));
   --color-pixel: #0a0a0a;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-display: 'Instrument Serif', Georgia, serif;

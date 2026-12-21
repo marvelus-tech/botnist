@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { NotFoundPage } from './NotFoundPage'
 import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCard'
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
@@ -7,7 +8,7 @@ import {
   getOrderEntrySpoke,
   orderEntrySpokes,
 } from '../content/orderEntrySpokes'
-import { seo, staffAssessmentBookHref } from '../config/site'
+import { primaryCta, seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { orderEntrySpokeFaqJsonLd, orderEntrySpokeArticleJsonLd } from '../lib/structuredData'
 import { parseSpokeMarkdown } from '../lib/parseSpokeMarkdown'
@@ -18,7 +19,7 @@ export function OrderEntrySpokePage() {
   usePageMeta(spoke?.seo ?? seo.orderEntry)
 
   if (!spoke) {
-    return <Navigate to="/order-entry" replace />
+    return <NotFoundPage />
   }
 
   const blocks = parseSpokeMarkdown(spoke.bodyMarkdown)
@@ -78,11 +79,14 @@ export function OrderEntrySpokePage() {
           >
             Try sample workflow
           </Link>
+          <Link to={primaryCta.href} className="pixel-border btn-secondary">
+            {primaryCta.label}
+          </Link>
           <Link
-            to={staffAssessmentBookHref}
+            to="/assessment"
             className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
           >
-            Book assessment
+            Business Assessment
           </Link>
           <Link
             to="/order-entry"

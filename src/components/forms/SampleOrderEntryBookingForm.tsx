@@ -3,8 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { hireForm } from '../../config/site'
 import { trackEvent } from '../../lib/analytics'
 
-const fieldClass =
-  'mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-ink placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const fieldClass = 'input-field mt-2 placeholder:text-muted'
 
 const labelClass = 'block font-mono text-[11px] uppercase tracking-[0.2em] text-muted'
 

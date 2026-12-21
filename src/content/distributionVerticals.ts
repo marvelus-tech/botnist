@@ -1,4 +1,4 @@
-import { seo, staffAssessmentBookHref, type FaqBlock, type RouteSeo } from '../config/site'
+import { primaryCta, seo, staffAssessmentBookHref, type FaqBlock, type RouteSeo } from '../config/site'
 
 import foodBody from './industry/distribution-food.body.md?raw'
 import partsBody from './industry/distribution-parts.body.md?raw'
@@ -28,7 +28,7 @@ const foodFaqs: FaqBlock = {
     {
       question: 'Where should we start counting hours?',
       answer:
-        'Use peak-week order counts and include weight or date verification in minutes per PO. Book assessment when you want role-level ranking across CSR and receiving.',
+        'Use peak-week order counts and include weight or date verification in minutes per PO. Book a chat when you want role-level ranking across CSR and receiving.',
       cta: { label: 'Hours calculator', href: '/order-entry/hours-calculator' },
     },
   ],
@@ -48,7 +48,7 @@ const partsFaqs: FaqBlock = {
       question: 'Prophet 21 and QuickBooks branches both key orders. Which guide fits?',
       answer:
         'Read the Epicor spoke for P21 stacks and the QuickBooks spoke for branch desks. Assessment helps when both paths share the same leadership team.',
-      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+      cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
   ],
 }

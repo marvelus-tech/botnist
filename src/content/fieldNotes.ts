@@ -151,11 +151,11 @@ const agentEvalsArticleBody: ArticleBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'At BOTNIST we run this discipline on agent-native builds and staff assessments: define what working means for the people on the ground, make it visible, and iterate without theatrics. If you are comparing vendors, ask them how they score releases, not just what model they use.',
+    text: 'At BOTNIST we run this discipline on custom builds after assessment: define what working means for the people on the ground, make it visible, and iterate without theatrics. If you are comparing vendors, ask them how they score releases, not just what model they use.',
   },
   {
     type: 'paragraph',
-    text: 'Want a deeper read on paperwork and automation first? See our staff assessment. Ready to talk build? The hire form is open. Or tell us below if you want help standing up the eval loop itself.',
+    text: 'Want a deeper read on paperwork and automation first? Start with our Business Assessment. Ready to talk build? Book a chat on the hire page.',
   },
 ]
 
@@ -175,7 +175,7 @@ const opsTrustAutomationArticleBody: ArticleBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'Your job in month one is not to win a debate about large language models. It is to show that you are measuring work, not policing people. The BOTNIST staff assessment is built around that distinction: confidential interviews, tasks grouped by role, no names in the leadership report.',
+    text: 'Your job in month one is not to win a debate about large language models. It is to show that you are measuring work, not policing people. The BOTNIST Business Assessment is built around that distinction: confidential interviews, tasks grouped by role, no names in the leadership report.',
   },
   { type: 'heading', level: 2, text: 'Confidentiality that staff can explain to each other' },
   {
@@ -305,10 +305,6 @@ export const fieldNoteArticles: FieldNoteArticle[] = [
       path: '/field-notes/how-to-know-your-agent-works',
     },
     body: agentEvalsArticleBody,
-    attribution: {
-      label: 'Inspired by the MarvelUs eval deck',
-      href: 'https://marvelus-tech.github.io/agent-evals-deck/',
-    },
   },
 ]
 

@@ -2,7 +2,17 @@ import type { FieldNoteArticle } from '../content/fieldNotes'
 import { fieldNoteArticles } from '../content/fieldNotes'
 import type { OrderEntrySpoke } from '../content/orderEntrySpokes'
 import { orderEntrySpokes } from '../content/orderEntrySpokes'
-import { homeFaqs, orderEntryFaqs, seo, site, social, staffAssessmentPage } from '../config/site'
+import {
+  GUARANTEE,
+  businessAssessmentOfferName,
+  homeFaqs,
+  orderEntryFaqs,
+  publicPricingLabel,
+  seo,
+  site,
+  social,
+  staffAssessmentPage,
+} from '../config/site'
 
 const base = site.canonicalUrl
 
@@ -139,7 +149,7 @@ export function assessmentServiceJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Staff AI & automation assessment',
+    name: businessAssessmentOfferName,
     url: pageUrl,
     description: seo.staffAssessment.description,
     provider: {
@@ -158,11 +168,9 @@ export function assessmentServiceJsonLd() {
       priceSpecification: {
         '@type': 'PriceSpecification',
         minPrice: 1500,
-        maxPrice: 6000,
         priceCurrency: 'USD',
       },
-      description:
-        'Typical engagement about two weeks. Free if we cannot find at least 10 hours per week of savings.',
+      description: `Typical engagement about two weeks. ${publicPricingLabel} by headcount. ${GUARANTEE}`,
     },
   }
 }

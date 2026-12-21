@@ -1,8 +1,10 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BrandLockup, type BrandLockupTone } from '../brand/BrandLockup'
+import { primaryCta } from '../../config/siteNav'
 import { AnchorNav } from './AnchorNav'
 import { SiteNavMenu } from './SiteNavMenu'
+import { SitePrimaryNav } from './SitePrimaryNav'
 
 type SiteShellProps = {
   children: ReactNode
@@ -16,6 +18,7 @@ export type SiteHeaderProps = {
   variant?: SiteHeaderVariant
   tone?: BrandLockupTone
   showSectionMenu?: boolean
+  showHomeSectionMenu?: boolean
   className?: string
 }
 
@@ -34,7 +37,8 @@ function NavAside({
 export function SiteHeader({
   variant = 'default',
   tone = 'default',
-  showSectionMenu = false,
+  showSectionMenu = true,
+  showHomeSectionMenu = false,
   className = '',
 }: SiteHeaderProps) {
   const overlay = variant === 'overlay'
@@ -52,7 +56,7 @@ export function SiteHeader({
     ? 'focus-visible:outline-paper'
     : 'focus-visible:outline-ink'
 
-  const hireClass = onDark
+  const ctaClass = onDark
     ? 'pixel-border bg-paper text-ink focus-visible:outline-paper'
     : 'pixel-border bg-ink text-paper focus-visible:outline-ink'
 
@@ -66,12 +70,19 @@ export function SiteHeader({
           <BrandLockup size="header" tone={tone} />
         </Link>
         <NavAside className="flex shrink-0 items-center gap-3 overflow-visible sm:gap-4">
-          {showSectionMenu ? <SiteNavMenu tone={tone} /> : null}
+          {showSectionMenu ? (
+            <SitePrimaryNav tone={onDark ? 'onDark' : 'default'} className="hidden lg:flex" />
+          ) : null}
+          {showSectionMenu ? (
+            <div className="lg:hidden">
+              <SiteNavMenu tone={tone} includeHomeSections={showHomeSectionMenu} />
+            </div>
+          ) : null}
           <Link
-            to="/hire"
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible px-3 py-2 font-mono text-xs uppercase tracking-widest sm:px-4 ${hireClass}`}
+            to={primaryCta.href}
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible px-3 py-2 font-mono text-xs uppercase tracking-widest sm:px-4 ${ctaClass}`}
           >
-            Hire
+            {primaryCta.label}
           </Link>
         </NavAside>
       </div>
@@ -87,6 +98,7 @@ export function SiteShell({ children, showSideNav = true, layout = 'editorial' }
   if (home) {
     return (
       <div className="flex min-h-screen flex-col bg-paper">
+        <SiteHeader showHomeSectionMenu className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm" />
         <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
     )

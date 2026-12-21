@@ -1,4 +1,4 @@
-import { seo, staffAssessmentBookHref, type FaqBlock, type RouteSeo } from '../config/site'
+import { primaryCta, seo, staffAssessmentBookHref, type FaqBlock, type RouteSeo } from '../config/site'
 import { faqEntriesFromBlocks, parseSpokeMarkdown } from '../lib/parseSpokeMarkdown'
 
 import distributionBody from './industry/distribution.body.md?raw'
@@ -38,8 +38,8 @@ const manufacturingFaqs: FaqBlock = {
     {
       question: 'How do we estimate hours without a consultant guess?',
       answer:
-        'Use the order entry hours calculator with orders per day, minutes per order, and optional headcount. For ranked role-level findings, book a staff assessment.',
-      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+        'Use the order entry hours calculator with orders per day, minutes per order, and optional headcount. For ranked role-level findings, book a Business Assessment.',
+      cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
   ],
 }
@@ -64,7 +64,7 @@ const distributionFaqs: FaqBlock = {
     {
       question: 'Can we see the workflow before procurement?',
       answer:
-        'Open the sample order entry page for a mock read, check, and approve queue. Book assessment when you want the same flow on redacted paperwork from your desk.',
+        'Open the sample order entry page for a mock read, check, and approve queue. Book a chat when you want the same flow on redacted paperwork from your desk.',
       cta: { label: 'Sample workflow', href: '/sample-order-entry' },
     },
   ],

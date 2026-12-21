@@ -65,7 +65,8 @@ export function ArticleBody({ blocks }: ArticleBodyProps) {
 }
 
 const INTERNAL_PHRASES: { phrase: string; to: string }[] = [
-  { phrase: 'staff assessment', to: '/assessment' },
+  { phrase: 'Business Assessment', to: '/assessment' },
+  { phrase: 'Business Assessment', to: '/assessment' },
   { phrase: 'hire form', to: '/hire' },
   { phrase: 'distribution guide', to: '/distribution' },
   { phrase: 'manufacturing guide', to: '/manufacturing' },

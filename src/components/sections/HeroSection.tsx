@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { BrandLockup } from '../brand/BrandLockup'
-import { SiteHeader } from '../layout/SiteShell'
 import { homeHero } from '../../config/site'
 
 export function HeroSection() {
@@ -14,11 +13,6 @@ export function HeroSection() {
       <div
         className="relative aspect-[4/4] w-full overflow-hidden rounded-[var(--hero-radius)] md:aspect-[16/8] md:min-h-[56vh]"
       >
-        <SiteHeader
-          variant="overlay"
-          tone="onDark"
-          showSectionMenu
-        />
         {/* Phone crop is tall, so pin the dark sofa to the left. Desktop keeps the open floor on the right. */}
         <img
           src={imageSrc}
@@ -39,16 +33,27 @@ export function HeroSection() {
           <div className="max-w-[28rem]">
             <h1
               id="hero-heading"
-              className="font-body text-balance text-xl font-normal leading-relaxed text-white md:text-2xl"
+              className="font-display text-balance text-3xl leading-tight text-white md:text-4xl lg:text-5xl"
             >
               {subline}
             </h1>
-            <div className="mt-6">
+            {homeHero.dek ? (
+              <p className="mt-4 max-w-xl font-body text-base leading-relaxed text-white/90 md:text-lg">
+                {homeHero.dek}
+              </p>
+            ) : null}
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to={primaryCta.href}
                 className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
               >
                 {primaryCta.label}
+              </Link>
+              <Link
+                to="/sample-order-entry"
+                className="pixel-border inline-flex min-h-11 items-center border border-white/50 bg-transparent px-6 py-3 font-mono text-xs uppercase tracking-widest text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+              >
+                Try sample workflow
               </Link>
             </div>
           </div>

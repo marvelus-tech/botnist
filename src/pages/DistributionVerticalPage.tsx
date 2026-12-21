@@ -3,7 +3,7 @@ import { FaqAccordion } from '../components/faq/FaqAccordion'
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { seo, staffAssessmentBookHref } from '../config/site'
+import { primaryCta, seo, staffAssessmentBookHref } from '../config/site'
 import { getDistributionVertical, type DistributionVerticalId } from '../content/distributionVerticals'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { faqPageJsonLd, webPageJsonLd } from '../lib/structuredData'
@@ -55,7 +55,7 @@ export function DistributionVerticalPage() {
           to={staffAssessmentBookHref}
           className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
         >
-          Book assessment
+          {primaryCta.label}
         </Link>
         <Link
           to="/distribution"

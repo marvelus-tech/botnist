@@ -165,16 +165,32 @@ export type StaffAssessmentPageContent = {
   }
 }
 
+/** Shared copy constants (use across pages, SEO, and manifests). */
+export const GUARANTEE =
+  'If we cannot find ways to save at least 10 hours per week, the assessment is free.' as const
+
+export const businessAssessmentOfferName = 'Business Assessment' as const
+
+export const publicPricingLabel = 'From $1,500' as const
+
+export const primaryCta = {
+  label: 'Book a chat',
+  href: '/hire',
+} as const
+
+export const icpSummary =
+  'US mid-market operations teams (40 to 400 employees) in manufacturing, distribution, logistics, construction, and industrial operations on Sage, Epicor, NetSuite, and similar ERPs.' as const
+
 export const site = {
   name: 'BOTNIST',
   wordmark: 'BOTNIST',
   description:
-    'Evidence-driven business solutions from the frontier: staff assessment, agent-native builds, and delivery in plain language.',
+    'Evidence-driven automation for US mid-market ops: confidential Business Assessment, ranked repeat work in dollars, custom builds after your report, and measured ongoing support.',
   // TODO: set before launch
   canonicalUrl: 'https://botnist.com',
-  ogImage: '/og-card.svg',
-  metaWhat: 'Evidence-driven solutions from the frontier',
-  metaWho: 'US manufacturing and distribution operations leaders',
+  ogImage: '/og-card.png',
+  metaWhat: 'Business Assessment and order-entry automation for mid-market ops',
+  metaWho: icpSummary,
 } as const
 
 export const social = {
@@ -208,41 +224,45 @@ export const projects: ProjectCard[] = [
 export const products: ProductRow[] = [
   {
     id: 'staff-assessment',
-    name: 'Staff AI & automation assessment',
+    name: businessAssessmentOfferName,
     summary:
-      'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. For teams from 1 to many staff.',
-    priceLabel: 'From $1,500 by headcount',
+      'We ask the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your paperwork. Built for teams from about 40 to 400 employees.',
+    priceLabel: publicPricingLabel,
     href: '/assessment',
     ctaLabel: 'Read more',
   },
 ]
 
 export const services = {
-  headline: 'Assessment, build, and delivery for teams that run on paperwork',
+  headline: 'Free chat, Business Assessment, build, and support',
   subline:
-    'For founders and teams from 1 to many staff: find repeat work in dollars, ship agent-native product, or turn the report into live tools.',
+    'For mid-market ops leaders tired of retyping paperwork into ERP: start with a free intro chat, run a paid Business Assessment when you want evidence, then optional custom build and ongoing support.',
   offerings: [
     {
-      id: 'staff-assessment',
-      title: 'Staff AI & automation assessment',
+      id: 'intro-chat',
+      title: 'Free intro chat',
       summary:
-        'We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork. Free if we cannot find at least 10 hours per week of savings.',
+        'Tell us your ERP, order volume, and where paperwork jams. We reply with sensible next steps and whether a Business Assessment is the right first move.',
+      cta: {
+        label: primaryCta.label,
+        href: primaryCta.href,
+      },
+    },
+    {
+      id: 'staff-assessment',
+      title: businessAssessmentOfferName,
+      summary:
+        `We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork. ${GUARANTEE}`,
       cta: {
         label: 'Read more',
         href: '/assessment',
       },
     },
     {
-      id: 'agent-native-product',
-      title: 'Agent-native product development',
-      summary:
-        'Strategy, prototypes, and production UI where AI is the feature. We design and build with your team so the product ships, not just the demo.',
-    },
-    {
       id: 'implementation',
-      title: 'From report to shipped',
+      title: 'Custom build after assessment',
       summary:
-        'Take the top priorities from your assessment into working automations, integrations, or internal tools. For teams that need the deck to become delivery, not another slide.',
+        'Take the top priorities from your Business Assessment into working automations, integrations, or internal tools. Scoped after you see ranked hours, dollars, and the demo on your docs.',
     },
     {
       id: 'ongoing-build-support',
@@ -255,13 +275,10 @@ export const services = {
       },
     },
   ] satisfies ServiceOffering[],
-  primaryCta: {
-    label: 'Start a project',
-    href: '/hire',
-  },
+  primaryCta,
   secondaryCta: {
-    label: 'Book assessment',
-    href: '/hire?interest=staff-assessment',
+    label: businessAssessmentOfferName,
+    href: '/assessment',
   },
 } satisfies {
   headline: string
@@ -274,7 +291,7 @@ export const services = {
 export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as const
 
 export const dollarMaths = {
-  eyebrow: 'Show the maths',
+  eyebrow: 'Show the math',
   headline: 'Repeat work has a number on it',
   formula:
     'Times per week × minutes each × pay rate × 52 weeks = dollars per year. We count events with your team, not vague annual guesses.',
@@ -301,10 +318,6 @@ export const industries = {
   eyebrow: 'Industries',
   headline: 'Where repeat paperwork shows up',
   items: [
-    { id: 'professional', title: 'Professional services', hook: 'Quotes, proposals, and status chasing' },
-    { id: 'trades', title: 'Trades and field service', hook: 'Job sheets, scheduling, and supplier follow-up' },
-    { id: 'health', title: 'Clinics and care', hook: 'Intake, reminders, and admin between visits' },
-    { id: 'hospitality', title: 'Hospitality and venues', hook: 'Rostering, suppliers, and event paperwork' },
     {
       id: 'manufacturing',
       title: 'Manufacturing',
@@ -319,9 +332,21 @@ export const industries = {
       href: '/distribution',
       linkLabel: 'Distribution guide',
     },
-    { id: 'retail', title: 'Retail and e-commerce ops', hook: 'Orders, returns, and inventory updates' },
-    { id: 'property', title: 'Property and facilities', hook: 'Tenancy paperwork and maintenance coordination' },
-    { id: 'nonprofit', title: 'Associations and programs', hook: 'Grants, reporting, and member admin' },
+    {
+      id: 'logistics',
+      title: 'Logistics',
+      hook: 'Dispatcher paperwork, POD chasing, and exception updates between carriers and ERP',
+    },
+    {
+      id: 'construction',
+      title: 'Construction',
+      hook: 'Submittals, change orders, and field-to-office data on industrial projects',
+    },
+    {
+      id: 'industrial',
+      title: 'Industrial operations',
+      hook: 'Repeat admin between plant, warehouse, and shared services on Sage or Epicor',
+    },
   ] satisfies IndustryCard[],
   other: {
     title: 'Something else?',
@@ -357,7 +382,7 @@ export const industryShowcase = {
       metaPrimary: 'Customer PO PDF',
       metaSecondary: 'ERP order desk',
       roleLine: 'Make-to-order and make-to-stock',
-      solutions: ['Read, check, approve queue', 'Order entry hours calculator', 'Staff assessment'],
+      solutions: ['Read, check, approve queue', 'Order entry hours calculator', businessAssessmentOfferName],
       benefit: 'Fewer keystrokes before jobs release to the floor.',
       href: '/manufacturing',
       imageSrc: '/assessment/part-02-report-desk.webp',
@@ -399,7 +424,7 @@ export const industryShowcase = {
       metaPrimary: 'Supersessions',
       metaSecondary: 'Branch stock checks',
       roleLine: 'Counter and warehouse desks',
-      solutions: ['Review-first intake', 'ERP order entry spokes', 'Staff assessment'],
+      solutions: ['Review-first intake', 'ERP order entry spokes', businessAssessmentOfferName],
       benefit: 'Fix alternates before ERP post, not during the counter rush.',
       href: '/distribution/parts',
       imageSrc: '/home/hero-overhead.webp',
@@ -424,7 +449,7 @@ export const approachSteps = {
 
 export const proofMethodology = {
   eyebrow: 'Results',
-  headline: 'We are early. Here is how we show value.',
+  headline: 'How we measure results',
   intro:
     'We do not paste logo walls or invented case studies. We show ranked findings, a demo on your paperwork, and a measurement plan you can hold us to.',
   remeasure: {
@@ -435,7 +460,7 @@ export const proofMethodology = {
   honesty: {
     headline: 'When we will tell you not to buy',
     body:
-      'If a simpler process, a setting in software you already pay for, or an internal conversation will do the job, we say so. If the maths do not justify a project, we say that too. A smaller honest job beats a bigger one that disappoints you.',
+      'If a simpler process, a setting in software you already pay for, or an internal conversation will do the job, we say so. If the math does not justify a project, we say that too. A smaller honest job beats a bigger one that disappoints you.',
   },
   notPromised: {
     headline: 'What we do not promise',
@@ -446,7 +471,7 @@ export const proofMethodology = {
     ],
   },
   cta: {
-    label: 'Book assessment',
+    label: primaryCta.label,
     href: staffAssessmentBookHref,
   },
 } as const
@@ -462,11 +487,12 @@ export type SampleReportRow = {
 
 export const sampleReport = {
   eyebrow: 'Sample report',
-  title: 'Illustrative staff findings',
+  title: 'Illustrative Business Assessment findings',
   disclaimer:
     'Sample only. No real client data. Numbers are fictional but structured the way we deliver ranked findings to leadership.',
-  coverImage: '/assessment/mock-report.webp',
-  coverImageAlt: 'Assessment report cover sheet beside a laptop on a desk',
+  coverImage: '/assessment/part-02-report-desk.webp',
+  coverImageAlt:
+    'Candid desk photo of a Business Assessment findings report cover sheet beside a laptop on an order desk',
   summary:
     'Leadership sees repeat work ranked by annual cost, grouped by role, with no names. This sample shows the shape of Part 2 after interviews.',
   rows: [
@@ -534,9 +560,9 @@ export const resultsPage = {
 
 /** Short copy for the /hire inquiry form only (homepage services live in `services`). */
 export const hire = {
-  headline: 'Tell us what you need',
+  headline: 'Book a chat',
   subline:
-    'Assessment, agent-native product work, implementation after a report, or monthly support on emerging tools. A few fields below and we reply with sensible next steps.',
+    'Free intro first: tell us your ERP stack, team size, and where paperwork slows the week. We reply with next steps, including Business Assessment when evidence should come before build.',
 }
 
 export const hireQualifiers = {
@@ -544,11 +570,10 @@ export const hireQualifiers = {
     legend: 'Team size (optional)',
     name: 'teamSize',
     options: [
-      { value: 'solo', label: 'Solo or 1 to 5' },
-      { value: '6-15', label: '6 to 15' },
-      { value: '16-50', label: '16 to 50' },
-      { value: '51-150', label: '51 to 150' },
-      { value: '150-plus', label: '150+' },
+      { value: '40-99', label: '40 to 99 employees' },
+      { value: '100-250', label: '100 to 250 employees' },
+      { value: '250-400', label: '250 to 400 employees' },
+      { value: '400-plus', label: '400+ employees' },
     ],
   },
   automationMaturity: {
@@ -592,9 +617,9 @@ export const staffAssessmentPage = {
       'Deep dive where the work happens. Staff input to leadership findings.',
     imageSrc: '/assessment/hero.webp',
     imageAlt:
-      'Hands and laptop on a busy desk between colleagues during a staff assessment, small BOTNIST wordmark on the sweater of the colleague across the table, notes and mugs, white-brick office',
+      'Hands and laptop on a busy desk between colleagues during a Business Assessment, small BOTNIST wordmark on the sweater of the colleague across the table, notes and mugs, white-brick office',
   },
-  chips: ['Interview staff', 'Prioritised findings', 'Leadership readout', 'Demo on your docs'],
+  chips: ['Interview staff', 'Prioritized findings', 'Leadership readout', 'Demo on your docs'],
   problem: {
     headline: 'Start with one business problem, not an AI shopping list.',
     body:
@@ -625,10 +650,10 @@ export const staffAssessmentPage = {
       'Diagram comparing one workday before and after automation. Today shows a nine-to-five hour grid mixing rote tasks (rose blocks) and strategic work (green blocks). After automation shows upper hours freed (outlined) and a consolidated green block for uninterrupted strategic work. A side panel notes that inbox triage, status updates, and data entry can run around the clock via agents while people retain judgment calls.',
   },
   valueIntro: {
-    eyebrow: 'Staff AI assessment',
-    headline: 'Clear priorities before a big AI build',
+    eyebrow: businessAssessmentOfferName,
+    headline: 'Clear priorities before a big automation build',
     body:
-      'We talk to your team, synthesise what we hear into a leadership-ready findings report, and finish with a presentation plus one working demo on redacted paperwork. For founders and growing teams who want evidence, not guesswork.',
+      'We talk to your team, synthesize what we hear into a leadership-ready findings report, and finish with a presentation plus one working demo on redacted paperwork. For mid-market ops leaders who want evidence, not guesswork.',
     secondaryCtaLabel: 'See the three parts',
     secondaryCtaHref: '#how-it-works',
   },
@@ -655,7 +680,7 @@ export const staffAssessmentPage = {
         part: 'Part 2',
         title: 'Findings report',
         body:
-          'Repeat work summarised and prioritised for leadership. Grouped by task and role. No names in the report.',
+          'Repeat work summarized and prioritized for leadership. Grouped by task and role. No names in the report.',
         imageSrc: '/assessment/part-02-report-desk.webp',
         imageAlt:
           'Candid desk photo of an Assessment Report cover sheet with slogan Know where to start beside a laptop',
@@ -684,7 +709,7 @@ export const staffAssessmentPage = {
   },
   pricing: {
     headline: 'Start with the assessment',
-    range: '$1,500 to $6,000 by headcount',
+    range: publicPricingLabel,
     body:
       'We interview people doing the work, map high-volume workflows, and rank where automation saves hours and dollars. Bigger teams mean more interviews and a wider map.',
     steps: [
@@ -701,8 +726,7 @@ export const staffAssessmentPage = {
     ],
     timeline:
       'Typical engagement runs about two weeks from kickoff to readout. Scope scales with headcount.',
-    guarantee:
-      'If we cannot find ways to save at least 10 hours per week, the assessment is free.',
+    guarantee: GUARANTEE,
     reportNote:
       'The roadmap and report are yours to keep whether or not you hire us for build.',
     creditNote:
@@ -740,7 +764,7 @@ export const staffAssessmentPage = {
       question: 'Do we keep the report if we do not hire you?',
       answer:
         'Yes. The findings report and roadmap are yours to keep and to use with any team. There is no obligation to implement with BOTNIST.',
-      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+      cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
     {
       question: 'What does monthly build and support cover?',
@@ -776,13 +800,13 @@ export const staffAssessmentPage = {
     ],
   },
   finalCta: {
-    headline: 'Book an assessment',
+    headline: 'Book a chat about the Business Assessment',
     body:
-      'Talk to us about scope and timing. You get staff input, a findings report, a leadership readout, and one demo on your paperwork.',
-    priceHint: '$1,500 to $6,000 by headcount',
+      'Tell us scope and timing. You get staff input, a findings report, a leadership readout, and one demo on your paperwork.',
+    priceHint: publicPricingLabel,
   },
   bookCta: {
-    label: 'Book assessment',
+    label: primaryCta.label,
     href: staffAssessmentBookHref,
   },
 } satisfies StaffAssessmentPageContent
@@ -791,12 +815,9 @@ export const homeHero = {
   imageSrc: '/home/hero-overhead.webp',
   imageAlt:
     'Overhead view of three people around a low office table, one presenting a laptop chart while another takes notes.',
-  subline:
-    'We assist businesses through evidence-driven business solutions from the frontier.',
-  primaryCta: {
-    label: 'See assessment',
-    href: '/assessment',
-  },
+  subline: 'Order entry, invoices, and paperwork for manufacturers and distributors.',
+  dek: 'Your ERP stays. The retyping goes. AI reads, code writes, your team approves.',
+  primaryCta,
 } as const
 
 export type HomeStatementBotColor = 'orange' | 'green' | 'blue'
@@ -847,14 +868,14 @@ export const homeFaqs: FaqBlock = {
     {
       question: 'How do engagements usually start?',
       answer:
-        'Most owners book a staff assessment first. We talk to people doing the work, map workflows, and return a leadership readout with priorities and a demo on redacted paperwork. Build and ongoing support are separate if you want us to implement after you see the evidence.',
+        'Most leaders book a Business Assessment after a free intro chat. We talk to people doing the work, map workflows, and return a leadership readout with priorities and a demo on redacted paperwork. Custom build and ongoing support are separate if you want us to implement after you see the evidence.',
       cta: { label: 'See services', href: '#hire' },
     },
     {
       question: 'Assessment only, or implementation too?',
       answer:
         'The assessment is standalone: survey, confidential role chats, findings report, readout, and one demo. Implementation is a different hire path once you have ranked opportunities and expected return.',
-      cta: { label: 'Staff assessment', href: '/assessment' },
+      cta: { label: businessAssessmentOfferName, href: '/assessment' },
     },
     {
       question: 'Is staff input confidential?',
@@ -870,7 +891,7 @@ export const homeFaqs: FaqBlock = {
       question: 'Who is this a fit for?',
       answer:
         'Founders and operators with real repeat work in quoting, inbox chasing, data entry, and follow-up. If you already know exactly what to build, you may skip straight to hire. If you need evidence first, start with assessment.',
-      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+      cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
     {
       question: 'What does monthly support cover after go-live?',
@@ -896,46 +917,44 @@ export const community = {
 
 export const seo = {
   home: {
-    title: 'BOTNIST | Staff assessment and agent-native builds',
-    description:
-      'Evidence-driven business solutions from the frontier. BOTNIST: staff assessment, ranked repeat work in dollars, agent-native builds, and delivery.',
+    title: 'BOTNIST | Business Assessment and order-entry automation',
+    description: `${icpSummary} Rank repeat work in dollars, run a Business Assessment on your paperwork (${publicPricingLabel}). ${GUARANTEE}`,
     path: '/',
   },
   privacy: {
     title: 'Privacy | BOTNIST',
     description:
-      'Privacy policy for botnist.com: how we handle contact form messages, outbound links, and analytics. Updated with final tooling choices before the public launch.',
+      'Privacy policy for botnist.com: how we handle hire and booking form messages, analytics on the sample workflow, retention, and contact rights at hello@botnist.com.',
     path: '/privacy',
   },
   hire: {
-    title: 'Hire | BOTNIST',
+    title: 'Book a chat | BOTNIST',
     description:
-      'Start a BOTNIST project: staff assessment, agent-native product builds, or implementation after your report. Plain form for goals, stack, budget, and timeline.',
+      'Free intro chat for mid-market ops teams: ERP stack, team size, and repeat paperwork. We reply with next steps, Business Assessment, or build after your report.',
     path: '/hire',
   },
   staffAssessment: {
-    title: 'Staff AI & Automation Assessment | BOTNIST',
-    description:
-      'Staff AI assessment: confidential interviews, ranked findings (no names), readout and demo on your docs. $1,500 to $6,000. Free if under 10 hours per week found.',
+    title: `${businessAssessmentOfferName} | BOTNIST`,
+    description: `Business Assessment: confidential interviews, ranked findings (no names), readout and demo on your docs. ${publicPricingLabel}. ${GUARANTEE}`,
     path: '/assessment',
     ogImage: '/assessment/hero.webp',
   },
   fieldNotes: {
     title: 'Field Notes | BOTNIST',
     description:
-      'Field Notes from BOTNIST: practical articles on AI agents, evals, and automation. Expert guidance for teams building agent-native products, free to read.',
+      'Field Notes from BOTNIST: practical articles on AI agents, evals, and automation for mid-market ops teams. Free to read.',
     path: '/field-notes',
   },
   results: {
     title: 'How we measure results | BOTNIST',
     description:
-      'How BOTNIST proves value without fake logos: Look, Count, Rank, Prove, plus 30/60/90 day re-measure when we build after your staff assessment report.',
+      'How BOTNIST proves value without fake logos: Look, Count, Rank, Prove, plus 30/60/90 day re-measure when we build after your Business Assessment report.',
     path: '/results',
   },
   sampleReport: {
-    title: 'Sample staff assessment report | BOTNIST',
+    title: `Sample ${businessAssessmentOfferName} report | BOTNIST`,
     description:
-      'Illustrative ranked findings report sample: repeat tasks in hours and dollars by role, no names. See what leadership receives after a BOTNIST staff assessment.',
+      'Illustrative ranked findings report sample: repeat tasks in hours and dollars by role, no names. See what leadership receives after a BOTNIST Business Assessment.',
     path: '/report/sample',
     ogImage: '/assessment/mock-report.webp',
   },
@@ -1002,7 +1021,7 @@ export const seo = {
   orderEntryHoursCalculator: {
     title: 'Order Entry Hours Calculator | BOTNIST',
     description:
-      'Estimate weekly and monthly hours on manual customer PO entry. Illustrative calculator aligned with BOTNIST assessment maths. Try the sample workflow next.',
+      'Estimate weekly and monthly hours on manual customer PO entry. Illustrative calculator aligned with BOTNIST assessment math. Try the sample workflow next.',
     path: '/order-entry/hours-calculator',
   },
   manufacturing: {
@@ -1032,10 +1051,10 @@ export const seo = {
 } satisfies Record<string, RouteSeo>
 
 export const orderEntryHoursCalculatorPage = {
-  eyebrow: 'Order entry maths',
+  eyebrow: 'Order entry math',
   title: 'Estimate hours spent retyping customer POs into your ERP',
   intro:
-    'Use your own order volume and minutes per PO. We multiply to weekly and monthly hours the same way we frame repeat work on the staff assessment. Optional pay rate shows illustrative annual loaded labor only.',
+    `Use your own order volume and minutes per PO. We multiply to weekly and monthly hours the same way we frame repeat work in the ${businessAssessmentOfferName}. Optional pay rate shows illustrative annual loaded labor only.`,
   disclaimer:
     'All figures on this page are illustrative. Your mix of order types, approvals, and peak weeks will differ. Use the output for prioritization and conversation, not as a bid or guarantee of savings.',
   faqs: {
@@ -1056,8 +1075,8 @@ export const orderEntryHoursCalculatorPage = {
       {
         question: 'Where do dollars come from if I add hourly rate?',
         answer:
-          'Orders per week times minutes each times loaded rate times fifty-two weeks, divided by sixty minutes. Same formula as the assessment dollar maths section.',
-        cta: { label: 'Staff assessment', href: staffAssessmentBookHref },
+          'Orders per week times minutes each times loaded rate times fifty-two weeks, divided by sixty minutes. Same formula as the assessment dollar math section.',
+        cta: { label: businessAssessmentOfferName, href: staffAssessmentBookHref },
       },
     ],
   } satisfies FaqBlock,
@@ -1132,8 +1151,8 @@ export const orderEntryPage = {
   },
   ctas: {
     primary: { label: 'Try sample workflow', href: '/sample-order-entry' },
-    secondary: { label: 'Book assessment', href: staffAssessmentBookHref },
-    tertiary: { label: 'Start a project', href: '/hire' },
+    secondary: { label: primaryCta.label, href: staffAssessmentBookHref },
+    tertiary: primaryCta,
   },
   spokes: [
     {
@@ -1208,8 +1227,8 @@ export const orderEntryFaqs: FaqBlock = {
     {
       question: 'What if we are not ready to buy software yet?',
       answer:
-        'Start with the staff assessment. We interview the people doing order entry, rank hours and dollars, and demo on redacted paperwork. You get evidence before a build commitment.',
-      cta: { label: 'Book assessment', href: staffAssessmentBookHref },
+        `Start with the ${businessAssessmentOfferName}. We interview the people doing order entry, rank hours and dollars, and demo on redacted paperwork. You get evidence before a build commitment.`,
+      cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
     {
       question: 'Which ERPs do you work with?',

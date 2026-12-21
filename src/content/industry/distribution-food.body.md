@@ -31,7 +31,7 @@ Compare [EDI vs human-reviewed entry](/order-entry/edi-vs-human-review) when you
 
 Peak season often shows up as overtime on Friday cut-off, not as a clean FTE request. Use the [order entry hours calculator](/order-entry/hours-calculator) with Friday volume and realistic minutes per PO including weight and lot checks.
 
-For ranked findings across receiving, CSR, and dispatcher roles, [book a staff assessment](/hire?interest=staff-assessment).
+For ranked findings across receiving, CSR, and dispatcher roles, [book a chat](/hire?interest=staff-assessment) about a Business Assessment.
 
 ## Related verticals
 

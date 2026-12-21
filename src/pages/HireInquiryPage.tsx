@@ -15,7 +15,7 @@ export function HireInquiryPage() {
       <JsonLd data={webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)} />
       <div className="flex flex-1 flex-col">
       <article className="max-w-xl flex-1 py-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Hire</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Book a chat</p>
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>
         <p className="mt-4 leading-relaxed text-muted">{hire.subline}</p>
         <p className="mt-4 text-sm text-muted">
@@ -24,10 +24,10 @@ export function HireInquiryPage() {
         </p>
         <HireInquiryForm />
         <Link
-          to="/#hire"
+          to="/"
           className="mt-10 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
         >
-          Back to services
+          Back to home
         </Link>
       </article>
       <FooterSection />

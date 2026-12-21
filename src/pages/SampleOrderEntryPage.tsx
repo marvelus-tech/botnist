@@ -34,7 +34,7 @@ export function SampleOrderEntryPage() {
         )}
       />
       <JsonLd data={sampleOrderEntryHowToJsonLd()} />
-      <article className="mx-auto max-w-3xl flex-1 py-8 md:py-12">
+      <article className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-8 md:py-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
           Sample workflow. All companies, orders and numbers are mock data.
         </p>
@@ -87,33 +87,23 @@ export function SampleOrderEntryPage() {
             Why distributors automate purchase order PDF to ERP
           </h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            US manufacturers and distributors often receive customer orders as email PDFs with hundreds of layouts. Order
-            desk staff retype ship-to, line quantity, unit price, and notes into Sage, Epicor, Acumatica, NetSuite, or
-            QuickBooks. Hiring another clerk adds payroll without fixing format chaos.
-          </p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            Full EDI programs work for mandated retail partners but rarely cover every long-tail buyer. OCR and
-            scan-to-ERP tools speed extraction yet still depend on humans catching mistakes before pick and ship.
-            BOTNIST focuses on a reviewed queue: AI reads the document, code prepares the sales order shape, and your
-            team approves before post. Your ERP stays the system of record.
-          </p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-            For the full comparison of manual email PDF, EDI, and human-reviewed automation, see the{' '}
+            Mid-market teams still intake most orders as email PDFs with hundreds of layouts. The full comparison of
+            manual entry, EDI, and human-reviewed automation lives on the{' '}
             <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
-              manual order entry hub
+              order entry hub
             </Link>
-            . To quantify hours with staff interviews first,{' '}
+            . For ranked hours across roles, see the{' '}
             <Link to="/assessment" className="font-medium text-ink underline underline-offset-2">
-              book a staff assessment
+              Business Assessment
             </Link>
             .
           </p>
         </section>
 
-        <section id="book-chat" className="mt-16 scroll-mt-24 border-t border-line pt-12 md:mt-20">
+        <section id="book-chat" className="surface-card mt-16 scroll-mt-24 p-6 md:mt-20 md:p-8">
           <h2 className="font-display text-3xl text-balance">Book a chat</h2>
           <p className="mt-3 max-w-xl leading-relaxed text-muted">
-            A short conversation about your business, your goals and where repeat admin is slowing your team down.
+            A short conversation about your ERP, order volume, and where repeat admin is slowing your team down.
           </p>
           <SampleOrderEntryBookingForm />
         </section>

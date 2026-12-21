@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { sampleReport, seo, staffAssessmentBookHref } from '../config/site'
+import { businessAssessmentOfferName, primaryCta, sampleReport, seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { webPageJsonLd } from '../lib/structuredData'
 
@@ -32,12 +32,12 @@ export function SampleReportPage() {
           <img
             src={sampleReport.coverImage}
             alt={sampleReport.coverImageAlt}
-            className="w-full border border-line object-cover"
+            className="surface-card w-full object-cover"
             width={1200}
             height={900}
             loading="lazy"
           />
-          <div className="overflow-x-auto border border-line">
+          <div className="surface-card overflow-x-auto">
             <table className="w-full min-w-[320px] text-left text-sm">
               <caption className="sr-only">Ranked repeat tasks, illustrative sample</caption>
               <thead>
@@ -51,14 +51,14 @@ export function SampleReportPage() {
                   <th className="px-4 py-3" scope="col">
                     Role
                   </th>
-                  <th className="px-4 py-3" scope="col">
-                    / wk
+                  <th className="whitespace-nowrap px-4 py-3" scope="col">
+                    Per wk
                   </th>
-                  <th className="px-4 py-3" scope="col">
+                  <th className="whitespace-nowrap px-4 py-3" scope="col">
                     Min
                   </th>
-                  <th className="px-4 py-3" scope="col">
-                    $ / yr
+                  <th className="whitespace-nowrap px-4 py-3" scope="col">
+                    Annual $
                   </th>
                 </tr>
               </thead>
@@ -86,13 +86,10 @@ export function SampleReportPage() {
             to="/assessment"
             className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
           >
-            Staff assessment
+            {businessAssessmentOfferName}
           </Link>
-          <Link
-            to={staffAssessmentBookHref}
-            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
-          >
-            Book assessment
+          <Link to={primaryCta.href} className="pixel-border btn-secondary">
+            {primaryCta.label}
           </Link>
         </div>
       </section>

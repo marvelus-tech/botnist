@@ -4,7 +4,7 @@ import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCar
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { seo, staffAssessmentBookHref } from '../config/site'
+import { primaryCta, seo, staffAssessmentBookHref } from '../config/site'
 import {
   getIndustryLanding,
   industryFaqForSchema,
@@ -60,7 +60,7 @@ export function IndustryLandingPage() {
           to={staffAssessmentBookHref}
           className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
         >
-          Book assessment
+          {primaryCta.label}
         </Link>
         <Link
           to="/order-entry/hours-calculator"

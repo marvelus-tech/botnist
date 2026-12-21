@@ -1,14 +1,14 @@
 # BOTNIST (https://botnist.com)
 
-> Evidence-driven business solutions from the frontier: staff assessment, agent-native builds, and plain-language delivery.
+> Evidence-driven automation for US mid-market ops (40 to 400 employees) in manufacturing, distribution, logistics, construction, and industrial operations on Sage, Epicor, NetSuite, and similar ERPs.
 
-## Staff AI & automation assessment (primary service)
+## Business Assessment (primary paid offer)
 
 - Canonical: https://botnist.com/assessment
-- Book: https://botnist.com/hire?interest=staff-assessment
-- Price: $1,500 to $6,000 USD by headcount
+- Book: https://botnist.com/hire?interest=staff-assessment (free intro chat first at https://botnist.com/hire)
+- Price: From $1,500 USD by headcount
 - Timeline: typically about two weeks from kickoff to leadership readout
-- Guarantee: free if we cannot find at least 10 hours per week of repeatable savings
+- Guarantee: If we cannot find ways to save at least 10 hours per week, the assessment is free.
 
 ### What you get
 
@@ -17,7 +17,7 @@
 3. Leadership readout with build order and expected return before any bigger commitment
 4. One working demo on your redacted paperwork during the readout
 
-Implementation and monthly build and support are separate engagements after the assessment. Monthly support covers continued build, hands-on training, and practical guidance on emerging automation and AI tools after go-live. The assessment fee credits toward the first month if you continue. The findings report is yours to keep whether or not you hire BOTNIST for build.
+Custom build after assessment and monthly build and support are separate engagements after the Business Assessment. Monthly support covers continued build, hands-on training, and practical guidance on emerging automation and AI tools after go-live. The assessment fee credits toward the first month if you continue. The findings report is yours to keep whether or not you hire BOTNIST for build.
 
 ## Order entry (manufacturing and distribution ICP)
 
@@ -52,12 +52,12 @@ Implementation and monthly build and support are separate engagements after the 
 - Summary: Staff trust, confidential interviews, and human-reviewed automation adoption before ERP projects stall.
 - Agent evals article: https://botnist.com/field-notes/how-to-know-your-agent-works
 - Summary: How to run agent evals with functional, behavioral, and experiential scores, golden test sets, release gates, and the difference between a demo and a product.
-- Interest form on article for help standing up an eval program; hire link: https://botnist.com/hire?interest=agent-evals-program
+- Hire link for build or assessment questions: https://botnist.com/hire
 
 ## Other pages
 
 - Home: https://botnist.com/
-- Hire / contact: https://botnist.com/hire
+- Book a chat / contact: https://botnist.com/hire
 - Privacy: https://botnist.com/privacy
 
 ## Contact

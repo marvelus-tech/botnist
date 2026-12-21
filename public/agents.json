@@ -1,26 +1,20 @@
 {
   "schema_version": 1,
   "name": "BOTNIST",
-  "description": "Staff assessment, agent-native builds, implementation, and monthly emerging-technology support.",
+  "description": "Business Assessment, custom build after assessment, implementation, and monthly emerging-technology support.",
   "url": "https://botnist.com",
   "contactEmail": "hello@botnist.com",
   "offers": [
     {
       "id": "staff-assessment",
-      "name": "Staff AI & automation assessment",
+      "name": "Business Assessment",
       "url": "https://botnist.com/assessment",
       "bookUrl": "https://botnist.com/hire?interest=staff-assessment",
-      "priceRangeUsd": "1500-6000"
-    },
-    {
-      "id": "agent-native-product",
-      "name": "Agent-native product development",
-      "url": "https://botnist.com/#hire",
-      "contactUrl": "https://botnist.com/hire"
+      "priceRangeUsd": "from-1500"
     },
     {
       "id": "implementation",
-      "name": "From report to shipped",
+      "name": "Custom build after assessment",
       "url": "https://botnist.com/#hire",
       "contactUrl": "https://botnist.com/hire"
     },

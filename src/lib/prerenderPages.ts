@@ -1,0 +1,133 @@
+import { orderEntryHoursCalculatorPage, seo, site, type RouteSeo } from '../config/site'
+import { distributionVerticals } from '../content/distributionVerticals'
+import { fieldNoteArticles } from '../content/fieldNotes'
+import { industryFaqForSchema, industryLandings } from '../content/industryLandings'
+import { orderEntrySpokes } from '../content/orderEntrySpokes'
+import {
+  assessmentFaqJsonLd,
+  assessmentServiceJsonLd,
+  faqPageJsonLd,
+  fieldNoteArticleJsonLd,
+  fieldNotesHubJsonLd,
+  homeFaqJsonLd,
+  orderEntryFaqJsonLd,
+  orderEntryHubCollectionJsonLd,
+  orderEntrySpokeArticleJsonLd,
+  orderEntrySpokeFaqJsonLd,
+  organizationJsonLd,
+  sampleOrderEntryHowToJsonLd,
+  webPageJsonLd,
+  webSiteJsonLd,
+} from './structuredData'
+
+export type PrerenderPage = {
+  path: string
+  out: string
+  title: string
+  description: string
+  ogImage?: string
+  jsonLd: unknown[]
+}
+
+function outForPath(path: string): string {
+  if (path === '/') return 'index.html'
+  return `${path.replace(/^\//, '')}/index.html`
+}
+
+function entry(routeSeo: RouteSeo, jsonLd: unknown[]): PrerenderPage {
+  return {
+    path: routeSeo.path,
+    out: outForPath(routeSeo.path),
+    title: routeSeo.title,
+    description: routeSeo.description,
+    ogImage: routeSeo.ogImage,
+    jsonLd,
+  }
+}
+
+/** Indexable routes (24 URLs in sitemap). Single source for build-time HTML head injection. */
+export function getPrerenderPages(): PrerenderPage[] {
+  const pages: PrerenderPage[] = [
+    entry(seo.home, [organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]),
+    entry(seo.staffAssessment, [assessmentFaqJsonLd(), assessmentServiceJsonLd()]),
+    entry(seo.hire, [webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)]),
+    entry(seo.privacy, [webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)]),
+    entry(seo.fieldNotes, [fieldNotesHubJsonLd()]),
+    entry(seo.results, [webPageJsonLd(seo.results.path, seo.results.title, seo.results.description)]),
+    entry(seo.sampleReport, [
+      webPageJsonLd(seo.sampleReport.path, seo.sampleReport.title, seo.sampleReport.description),
+    ]),
+    entry(seo.sampleOrderEntry, [
+      webPageJsonLd(
+        seo.sampleOrderEntry.path,
+        seo.sampleOrderEntry.title,
+        seo.sampleOrderEntry.description,
+      ),
+      sampleOrderEntryHowToJsonLd(),
+    ]),
+    entry(seo.orderEntry, [
+      webPageJsonLd(seo.orderEntry.path, seo.orderEntry.title, seo.orderEntry.description),
+      orderEntryFaqJsonLd(),
+      orderEntryHubCollectionJsonLd(),
+    ]),
+    entry(seo.orderEntryHoursCalculator, [
+      webPageJsonLd(
+        seo.orderEntryHoursCalculator.path,
+        seo.orderEntryHoursCalculator.title,
+        seo.orderEntryHoursCalculator.description,
+      ),
+      faqPageJsonLd(
+        orderEntryHoursCalculatorPage.faqs.items.map((item) => ({
+          question: item.question,
+          answer: item.answer,
+        })),
+      ),
+    ]),
+  ]
+
+  for (const article of fieldNoteArticles) {
+    pages.push(entry(article.seo, [fieldNoteArticleJsonLd(article)]))
+  }
+
+  for (const spoke of orderEntrySpokes) {
+    const jsonLd: unknown[] = [orderEntrySpokeArticleJsonLd(spoke)]
+    if (spoke.faqForSchema.length > 0) {
+      jsonLd.push(orderEntrySpokeFaqJsonLd(spoke))
+    }
+    pages.push(entry(spoke.seo, jsonLd))
+  }
+
+  for (const landing of industryLandings) {
+    pages.push(
+      entry(landing.seo, [
+        webPageJsonLd(landing.seo.path, landing.seo.title, landing.seo.description),
+        faqPageJsonLd(industryFaqForSchema(landing)),
+      ]),
+    )
+  }
+
+  for (const vertical of distributionVerticals) {
+    pages.push(
+      entry(vertical.seo, [
+        webPageJsonLd(vertical.seo.path, vertical.seo.title, vertical.seo.description),
+        faqPageJsonLd(
+          vertical.faqs.items.map((item) => ({
+            question: item.question,
+            answer: item.answer,
+          })),
+        ),
+      ]),
+    )
+  }
+
+  if (pages.length !== 24) {
+    throw new Error(`prerender manifest: expected 24 routes, got ${pages.length}`)
+  }
+
+  // Sanity: canonical base matches site config
+  if (!site.canonicalUrl.startsWith('https://')) {
+    throw new Error(`prerender manifest: invalid canonicalUrl ${site.canonicalUrl}`)
+  }
+
+  return pages
+}

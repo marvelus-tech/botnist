@@ -33,7 +33,7 @@ Read [why OCR needs human review](/order-entry/ocr-needs-human-review) before wi
 
 Use the [hours calculator](/order-entry/hours-calculator) with branch order counts and minutes per PO including lookup time. Illustrative output helps compare overtime on counter rush hours to fixing intake.
 
-[Book assessment](/hire?interest=staff-assessment) when you want confidential interviews and ranked hours without naming staff in the leadership report.
+[Book a chat](/hire?interest=staff-assessment) when you want confidential interviews and ranked hours without naming staff in the leadership report.
 
 ## Cross-links
 

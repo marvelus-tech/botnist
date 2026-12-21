@@ -150,7 +150,7 @@ BOTNIST is not a generic OCR license. It is an **order entry bridge** aligned to
 - Forces **human approval** before post.
 - Maintains mappings when buyers change layouts ([**order entry hub**](https://botnist.com/order-entry)).
 
-Try the interactive queue on [**/sample-order-entry**](https://botnist.com/sample-order-entry). Quantify repeat work in a [**staff assessment**](https://botnist.com/assessment). Start a scoped build via [**/hire**](https://botnist.com/hire).
+Try the interactive queue on [**/sample-order-entry**](https://botnist.com/sample-order-entry). Quantify repeat work in a [**Business Assessment**](https://botnist.com/assessment). Book a chat via [**/hire**](https://botnist.com/hire).
 
 ## How is this different from "we already own capture software"?
 
