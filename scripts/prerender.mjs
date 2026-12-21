@@ -1,236 +1,115 @@
 #!/usr/bin/env node
 /**
- * Post-build static HTML snapshots for crawlers and LLM fetchers.
- * Serves dist via vite preview, captures fully hydrated routes.
+ * Post-build static HTML shells for crawlers: per-route title, meta, canonical,
+ * Open Graph / Twitter tags, and JSON-LD. No headless browser required.
  */
-import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createServer } from 'node:net'
-import { chromium } from 'playwright'
+import { createServer } from 'vite'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const dist = join(root, 'dist')
+const templatePath = join(dist, 'index.html')
 
-function getFreePort() {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      if (!address || typeof address === 'string') {
-        server.close()
-        reject(new Error('Could not allocate preview port'))
-        return
-      }
-      const { port } = address
-      server.close(() => resolve(port))
-    })
-    server.on('error', reject)
-  })
+function escapeHtml(value) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/"/g, '&quot;')
 }
 
-const port = await getFreePort()
-const baseUrl = `http://127.0.0.1:${port}`
+/**
+ * @param {string} html
+ * @param {{ title: string, description: string, path: string, ogImage?: string, jsonLd: unknown[] }} page
+ * @param {{ canonicalUrl: string, ogImage: string }} site
+ */
+function injectRouteHead(html, page, site) {
+  const pageUrl = page.path === '/' ? site.canonicalUrl : `${site.canonicalUrl}${page.path}`
+  const imagePath = page.ogImage ?? site.ogImage
+  const imageUrl = `${site.canonicalUrl}${imagePath}`
 
-/** @type {{ path: string, out: string, waitSelector: string, minText: number }[]} */
-const ROUTES = [
-  { path: '/', out: 'index.html', waitSelector: '#hero-heading', minText: 900 },
-  {
-    path: '/assessment',
-    out: 'assessment/index.html',
-    waitSelector: 'h1',
-    minText: 1800,
-  },
-  { path: '/hire', out: 'hire/index.html', waitSelector: 'h1', minText: 200 },
-  { path: '/privacy', out: 'privacy/index.html', waitSelector: 'h1', minText: 150 },
-  {
-    path: '/field-notes',
-    out: 'field-notes/index.html',
-    waitSelector: '#field-notes-heading',
-    minText: 200,
-  },
-  {
-    path: '/field-notes/how-to-know-your-agent-works',
-    out: 'field-notes/how-to-know-your-agent-works/index.html',
-    waitSelector: 'h1',
-    minText: 1200,
-  },
-  {
-    path: '/field-notes/trust-before-you-automate-repeat-work',
-    out: 'field-notes/trust-before-you-automate-repeat-work/index.html',
-    waitSelector: 'h1',
-    minText: 1200,
-  },
-  { path: '/results', out: 'results/index.html', waitSelector: 'h1', minText: 400 },
-  { path: '/report/sample', out: 'report/sample/index.html', waitSelector: 'h1', minText: 350 },
-  {
-    path: '/order-entry',
-    out: 'order-entry/index.html',
-    waitSelector: 'h1',
-    minText: 1200,
-  },
-  {
-    path: '/order-entry/netsuite',
-    out: 'order-entry/netsuite/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/epicor',
-    out: 'order-entry/epicor/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/quickbooks',
-    out: 'order-entry/quickbooks/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/acumatica',
-    out: 'order-entry/acumatica/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/sage',
-    out: 'order-entry/sage/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/servicetitan',
-    out: 'order-entry/servicetitan/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/edi-vs-human-review',
-    out: 'order-entry/edi-vs-human-review/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/order-entry/ocr-needs-human-review',
-    out: 'order-entry/ocr-needs-human-review/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-  {
-    path: '/sample-order-entry',
-    out: 'sample-order-entry/index.html',
-    waitSelector: 'h1',
-    minText: 400,
-  },
-  {
-    path: '/order-entry/hours-calculator',
-    out: 'order-entry/hours-calculator/index.html',
-    waitSelector: 'h1',
-    minText: 500,
-  },
-  {
-    path: '/manufacturing',
-    out: 'manufacturing/index.html',
-    waitSelector: 'h1',
-    minText: 5500,
-  },
-  {
-    path: '/distribution',
-    out: 'distribution/index.html',
-    waitSelector: 'h1',
-    minText: 5500,
-  },
-  {
-    path: '/distribution/food',
-    out: 'distribution/food/index.html',
-    waitSelector: 'h1',
-    minText: 2200,
-  },
-  {
-    path: '/distribution/parts',
-    out: 'distribution/parts/index.html',
-    waitSelector: 'h1',
-    minText: 2000,
-  },
-]
+  let out = html
+  out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
 
-function waitForServer(url, timeoutMs = 60_000) {
-  const start = Date.now()
-  return new Promise((resolve, reject) => {
-    const tick = async () => {
-      try {
-        const res = await fetch(url)
-        if (res.ok) {
-          resolve(undefined)
-          return
-        }
-      } catch {
-        // keep polling
-      }
-      if (Date.now() - start > timeoutMs) {
-        reject(new Error(`Preview server did not start within ${timeoutMs}ms`))
-        return
-      }
-      setTimeout(tick, 300)
-    }
-    tick()
-  })
+  if (/<meta\s+name="description"/i.test(out)) {
+    out = out.replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${escapeHtml(page.description)}" />`,
+    )
+  } else {
+    out = out.replace(
+      /<meta name="viewport"[^>]*\/?>/i,
+      (match) => `${match}\n    <meta name="description" content="${escapeHtml(page.description)}" />`,
+    )
+  }
+
+  if (/<link rel="canonical"/i.test(out)) {
+    out = out.replace(
+      /<link rel="canonical" href="[^"]*"\s*\/?>/i,
+      `<link rel="canonical" href="${escapeHtml(pageUrl)}" />`,
+    )
+  } else {
+    out = out.replace(
+      '</head>',
+      `    <link rel="canonical" href="${escapeHtml(pageUrl)}" />\n  </head>`,
+    )
+  }
+
+  const stripPatterns = [
+    /<meta\s+property="og:[^"]+"\s+content="[^"]*"\s*\/?>\s*/gi,
+    /<meta\s+name="twitter:[^"]+"\s+content="[^"]*"\s*\/?>\s*/gi,
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi,
+  ]
+  for (const pattern of stripPatterns) {
+    out = out.replace(pattern, '')
+  }
+
+  const socialBlock = [
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="BOTNIST" />`,
+    `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
+    `<meta property="og:url" content="${escapeHtml(pageUrl)}" />`,
+    `<meta property="og:image" content="${escapeHtml(imageUrl)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtml(page.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />`,
+  ]
+
+  const jsonLdScripts = page.jsonLd.map(
+    (block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`,
+  )
+
+  const injection = [...socialBlock, ...jsonLdScripts].map((line) => `    ${line}`).join('\n')
+  return out.replace('</head>', `${injection}\n  </head>`)
 }
 
-const preview = spawn(
-  'npx',
-  [
-    'vite',
-    'preview',
-    '--port',
-    String(port),
-    '--strictPort',
-    '--host',
-    '127.0.0.1',
-    '--bypass-lock',
-  ],
-  { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] },
-)
+const template = readFileSync(templatePath, 'utf8')
 
-let previewLog = ''
-preview.stderr?.on('data', (chunk) => {
-  previewLog += chunk.toString()
-})
-preview.stdout?.on('data', (chunk) => {
-  previewLog += chunk.toString()
+const vite = await createServer({
+  root,
+  configFile: join(root, 'vite.config.ts'),
+  logLevel: 'error',
+  server: { middlewareMode: true },
+  appType: 'custom',
 })
 
 try {
-  await waitForServer(baseUrl)
-  const browser = await chromium.launch({ headless: true })
-  const page = await browser.newPage()
+  const mod = await vite.ssrLoadModule('/src/lib/prerenderPages.ts')
+  const pages = mod.getPrerenderPages()
+  const { site } = await vite.ssrLoadModule('/src/config/site.ts')
 
-  for (const route of ROUTES) {
-    const url = `${baseUrl}${route.path}`
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 90_000 })
-    await page.waitForSelector(route.waitSelector, { timeout: 30_000 })
-
-    const textLength = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim().length)
-    if (textLength < route.minText) {
-      throw new Error(
-        `Prerender ${route.path}: body text length ${textLength} below minimum ${route.minText}`,
-      )
-    }
-
-    const html = await page.content()
-    const outPath = join(dist, route.out)
+  for (const page of pages) {
+    const html = injectRouteHead(template, page, site)
+    const outPath = join(dist, page.out)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html, 'utf8')
-    console.log(`prerender: wrote ${route.out} (${textLength} chars text)`)
+    console.log(`prerender: wrote ${page.out} (${page.title.length} title chars, ${page.jsonLd.length} json-ld)`)
   }
 
-  await browser.close()
-  console.log('prerender: OK')
-} catch (error) {
-  console.error(previewLog)
-  throw error
+  console.log(`prerender: OK (${pages.length} routes)`)
 } finally {
-  preview.kill('SIGTERM')
+  await vite.close()
 }
