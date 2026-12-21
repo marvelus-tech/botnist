@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { homeSectionNav } from '../../config/siteNav'
+import { Link } from 'react-router-dom'
+import { homeSectionNav, primarySiteNav } from '../../config/siteNav'
 
 export type SiteNavMenuTone = 'default' | 'onDark'
 
 type SiteNavMenuProps = {
   tone?: SiteNavMenuTone
+  includeHomeSections?: boolean
 }
 
-export function SiteNavMenu({ tone = 'default' }: SiteNavMenuProps) {
+export function SiteNavMenu({ tone = 'default', includeHomeSections = false }: SiteNavMenuProps) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -94,18 +96,32 @@ export function SiteNavMenu({ tone = 'default' }: SiteNavMenuProps) {
           className={`absolute right-0 top-[calc(100%+0.5rem)] z-30 min-w-[12rem] border p-3 shadow-lg ${panelClass}`}
         >
           <ul className="flex flex-col gap-2 font-mono text-[11px] uppercase tracking-widest">
-            {homeSectionNav.map((link) => (
+            {primarySiteNav.map((link) => (
               <li key={link.href} role="none">
-                <a
+                <Link
                   role="menuitem"
-                  href={link.href}
+                  to={link.href}
                   className={`block py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${linkClass}`}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
+            {includeHomeSections
+              ? homeSectionNav.map((link) => (
+                  <li key={link.href} role="none">
+                    <a
+                      role="menuitem"
+                      href={link.href}
+                      className={`block py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${linkClass}`}
+                      onClick={() => setOpen(false)}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              : null}
           </ul>
         </div>
       ) : null}

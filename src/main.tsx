@@ -22,6 +22,7 @@ import { OrderEntryPage } from './pages/OrderEntryPage'
 import { OrderEntrySpokePage } from './pages/OrderEntrySpokePage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { initAnalytics } from './lib/analytics'
 
 initAnalytics()
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '/field-notes', element: <FieldNotesIndexPage /> },
       { path: '/field-notes/:slug', element: <FieldNotesArticlePage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { dollarMaths, staffAssessmentBookHref } from '../../config/site'
+import { businessAssessmentOfferName, dollarMaths, primaryCta, staffAssessmentBookHref } from '../../config/site'
 import {
   computeOrderEntryHours,
   formatDollars,
@@ -113,7 +113,7 @@ export function OrderEntryHoursCalculator() {
             placeholder="e.g. 32"
             className="mt-2 w-full border border-line bg-paper px-3 py-2 font-body text-base"
           />
-          <span className="mt-2 block text-xs text-muted">Uses the same formula as our assessment dollar maths.</span>
+          <span className="mt-2 block text-xs text-muted">Uses the same formula as our assessment dollar math.</span>
         </label>
       </div>
 
@@ -158,7 +158,7 @@ export function OrderEntryHoursCalculator() {
         <p className="mt-2 text-sm text-muted">
           {dollarMaths.example.note} For a ranked view across roles, start with the{' '}
           <Link to="/assessment" className="underline underline-offset-2">
-            staff assessment
+            {businessAssessmentOfferName}
           </Link>
           .
         </p>
@@ -175,7 +175,7 @@ export function OrderEntryHoursCalculator() {
           to={staffAssessmentBookHref}
           className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
         >
-          Book assessment
+          {primaryCta.label}
         </Link>
       </div>
     </div>

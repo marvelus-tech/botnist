@@ -13,12 +13,6 @@ import { chromium } from 'playwright'
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const dist = join(root, 'dist')
 
-/** Vercel build images lack Playwright OS libs; deploy SPA here, prerender locally or in CI. */
-if (process.env.VERCEL === '1') {
-  console.log('prerender: skip on Vercel (run npm run build locally to refresh static HTML).')
-  process.exit(0)
-}
-
 function getFreePort() {
   return new Promise((resolve, reject) => {
     const server = createServer()
@@ -45,8 +39,8 @@ const ROUTES = [
   {
     path: '/assessment',
     out: 'assessment/index.html',
-    waitSelector: '#assessment-value-heading',
-    minText: 2500,
+    waitSelector: 'h1',
+    minText: 1800,
   },
   { path: '/hire', out: 'hire/index.html', waitSelector: 'h1', minText: 200 },
   { path: '/privacy', out: 'privacy/index.html', waitSelector: 'h1', minText: 150 },

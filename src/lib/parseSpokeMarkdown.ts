@@ -23,18 +23,27 @@ function botnistPath(href: string): string | null {
   }
 }
 
+/** Normalize bold-wrapped links and stray bold markers so visitors never see literal `**`. */
+function normalizeInlineMarkdown(text: string): string {
+  return text
+    .replace(/\*\*\[([^\]]+)\]\(([^)]+)\)\*\*/g, '[$1]($2)')
+    .replace(/\*\*(?=\[)/g, '')
+    .replace(/(?<=\))\*\*/g, '')
+}
+
 export function parseInline(text: string): SpokeInlinePart[] {
+  const normalized = normalizeInlineMarkdown(text)
   const parts: SpokeInlinePart[] = []
   let cursor = 0
   const combined: { index: number; len: number; kind: 'link' | 'bold'; match: RegExpExecArray }[] = []
 
   LINK_RE.lastIndex = 0
   let m: RegExpExecArray | null
-  while ((m = LINK_RE.exec(text)) !== null) {
+  while ((m = LINK_RE.exec(normalized)) !== null) {
     combined.push({ index: m.index, len: m[0].length, kind: 'link', match: m })
   }
   BOLD_RE.lastIndex = 0
-  while ((m = BOLD_RE.exec(text)) !== null) {
+  while ((m = BOLD_RE.exec(normalized)) !== null) {
     const overlaps = combined.some(
       (c) => m!.index >= c.index && m!.index < c.index + c.len,
     )
@@ -44,7 +53,7 @@ export function parseInline(text: string): SpokeInlinePart[] {
 
   for (const token of combined) {
     if (token.index > cursor) {
-      parts.push({ type: 'text', value: text.slice(cursor, token.index) })
+      parts.push({ type: 'text', value: normalized.slice(cursor, token.index) })
     }
     if (token.kind === 'link') {
       const label = token.match[1]
@@ -60,8 +69,8 @@ export function parseInline(text: string): SpokeInlinePart[] {
     }
     cursor = token.index + token.len
   }
-  if (cursor < text.length) parts.push({ type: 'text', value: text.slice(cursor) })
-  if (parts.length === 0) parts.push({ type: 'text', value: text })
+  if (cursor < normalized.length) parts.push({ type: 'text', value: normalized.slice(cursor) })
+  if (parts.length === 0) parts.push({ type: 'text', value: normalized })
   return parts
 }
 
@@ -97,6 +106,12 @@ export function parseSpokeMarkdown(source: string): SpokeBlock[] {
     const trimmed = line.trim()
 
     if (trimmed === '') {
+      flushParagraph(paraBuf)
+      i += 1
+      continue
+    }
+
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       flushParagraph(paraBuf)
       i += 1
       continue

@@ -85,8 +85,8 @@ function CheckBadge({ status }: { status: 'matched' | 'review' }) {
     <span
       className={
         status === 'matched'
-          ? 'inline-block border border-line bg-paper px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-muted'
-          : 'inline-block border border-ink bg-ink px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-paper'
+          ? 'inline-block border border-line-strong bg-surface px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-muted'
+          : 'inline-block border border-gold bg-gold-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-ink'
       }
     >
       {label}
@@ -150,18 +150,24 @@ export function OrderEntryWorkflow() {
         Sample order entry workflow
       </h2>
 
-      <WorkflowChrome
-        step={state.step}
-        maxReached={state.maxReached}
-        progress={progress}
-        showProgress={showProgress}
-        onGo={goToStep}
-        onBack={manualBack}
-        onNext={manualNext}
-        stepPanelId={stepPanelId}
-      />
+      <div className="surface-card overflow-hidden shadow-[0_12px_40px_rgba(10,10,10,0.06)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-strong bg-surface-sunken px-4 py-2.5 sm:px-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">BOTNIST order queue · Sample</p>
+          <span className="font-mono text-[10px] uppercase tracking-widest text-ink">Inbox · 1 mock PO</span>
+        </div>
 
-      <div className="mt-3 border border-line bg-paper p-5 sm:p-8">
+        <WorkflowChrome
+          step={state.step}
+          maxReached={state.maxReached}
+          progress={progress}
+          showProgress={showProgress}
+          onGo={goToStep}
+          onBack={manualBack}
+          onNext={manualNext}
+          stepPanelId={stepPanelId}
+        />
+
+        <div className="border-t border-line-strong bg-surface p-5 sm:p-8">
         {state.step === 1 && (
           <div id={stepPanelId(1)} role="region" aria-label="Step 1: Order arrives">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Inbound</p>
@@ -203,9 +209,15 @@ export function OrderEntryWorkflow() {
                   ['shipTo', 'Ship to', state.draft.shipTo, 'review'],
                 ] as const
               ).map(([key, label, value, status]) => (
-                <div key={key} className="border border-line p-4">
+                <div
+                  key={key}
+                  className={`p-4 ${key === flaggedFieldId ? 'gold-highlight' : 'border border-line-strong bg-surface'}`}
+                >
                   <dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{label}</dt>
                   <dd className="mt-2 whitespace-pre-line text-sm">{value}</dd>
+                  {key === flaggedFieldId ? (
+                    <p className="mt-2 text-xs text-muted">Ship-to differs from customer record. Confirm before post.</p>
+                  ) : null}
                   <dd className="mt-3">
                     <CheckBadge status={key === flaggedFieldId ? 'review' : status} />
                   </dd>
@@ -313,7 +325,7 @@ export function OrderEntryWorkflow() {
                 <textarea
                   id="review-ship"
                   rows={3}
-                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="input-field mt-2 gold-highlight px-4 py-3 text-sm"
                   value={state.draft.shipTo}
                   onChange={(e) => dispatch({ type: 'patch', field: 'shipTo', value: e.target.value })}
                 />
@@ -408,8 +420,8 @@ export function OrderEntryWorkflow() {
             <SampleTimingCards />
           </div>
         )}
+        </div>
       </div>
-
     </section>
   )
 }
@@ -438,7 +450,7 @@ function WorkflowChrome({
   const progressId = useId()
 
   return (
-    <header className="border border-line bg-[color-mix(in_srgb,var(--color-paper)_92%,var(--color-ink))] p-3 sm:p-4">
+    <header className="sticky top-[4.25rem] z-10 border-b border-line-strong bg-surface p-3 sm:top-16 sm:p-4">
       <nav aria-label="Workflow steps">
         <ol className="grid grid-cols-4 gap-1 sm:gap-2">
           {STEPS.map((s) => {
@@ -456,16 +468,16 @@ function WorkflowChrome({
                   onClick={() => reachable && onGo(s.id)}
                   className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-h-0 sm:flex-row sm:justify-start sm:gap-2 sm:px-2 sm:py-2 ${
                     current
-                      ? 'bg-paper ring-1 ring-ink/25'
+                      ? 'bg-gold-muted ring-1 ring-gold'
                       : reachable
-                        ? 'hover:bg-paper/80'
-                        : 'cursor-not-allowed opacity-55'
+                        ? 'hover:bg-surface-sunken'
+                        : 'cursor-not-allowed text-muted'
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] tabular-nums ${
                       current
-                        ? 'border-ink bg-paper text-ink'
+                        ? 'border-gold bg-surface text-ink underline decoration-gold decoration-2 underline-offset-4'
                         : completed
                           ? 'border-ink bg-ink text-paper'
                           : reachable
@@ -514,7 +526,7 @@ function WorkflowChrome({
           type="button"
           disabled={step <= 1}
           onClick={onBack}
-          className="inline-flex min-h-11 items-center px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="pixel-border btn-secondary disabled:opacity-40"
         >
           Back
         </button>
@@ -554,9 +566,9 @@ function SampleTimingCards() {
         <p className="font-mono text-[10px] uppercase tracking-widest text-muted">{sampleTiming.beforeLabel}</p>
         <p className="mt-2 font-display text-xl">{sampleTiming.beforeValue}</p>
       </div>
-      <div className="border border-ink bg-ink p-4 text-paper">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-paper/70">{sampleTiming.afterLabel}</p>
-        <p className="mt-2 font-display text-xl">{sampleTiming.afterValue}</p>
+      <div className="border border-gold bg-gold-muted p-4">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-muted">{sampleTiming.afterLabel}</p>
+        <p className="mt-2 font-display text-xl text-ink">{sampleTiming.afterValue}</p>
       </div>
       <p className="sm:col-span-2 text-xs text-muted">
         Sample timings only, not results from a client engagement.

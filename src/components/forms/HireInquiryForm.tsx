@@ -18,8 +18,7 @@ const BUDGET_OPTIONS = [
   { value: 'unsure', label: 'Not sure yet' },
 ] as const
 
-const fieldClass =
-  'mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-ink placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+const fieldClass = 'input-field mt-2 placeholder:text-muted'
 
 const labelClass = 'block font-mono text-[11px] uppercase tracking-[0.2em] text-muted'
 
@@ -190,7 +189,7 @@ export function HireInquiryForm() {
         <label className={labelClass} htmlFor="hire-timeline">
           Target start or deadline
         </label>
-        <input id="hire-timeline" name="timeline" type="text" className={fieldClass} placeholder="e.g. March 2026" />
+        <input id="hire-timeline" name="timeline" type="text" className={fieldClass} placeholder="e.g. Q2 2026" />
       </div>
 
       <div>

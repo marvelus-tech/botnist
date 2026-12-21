@@ -80,7 +80,7 @@ Review UI should show **side by side**: PDF or email snippet and proposed sales 
 
 Nothing should **post inventory impact or revenue** without this step if your risk tolerance matches what finance already expects from Bill Capture.
 
-NetSuite's [**order-to-cash overview**](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_N123456.html) (help center) remains the authoritative reference for what happens after the sales order exists: fulfillment, invoicing, and cash application.
+NetSuite's [**order-to-cash overview**](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1520628020.html) (help center) remains the authoritative reference for what happens after the sales order exists: fulfillment, invoicing, and cash application.
 
 ## How does this differ from Bill Capture?
 

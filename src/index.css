@@ -9,6 +9,11 @@
   --color-paper: var(--color-paper);
   --color-muted: var(--color-muted);
   --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-surface: var(--color-surface);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-gold: var(--color-gold);
+  --color-gold-muted: var(--color-gold-muted);
 }
 
 @layer base {
@@ -138,6 +143,48 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  .surface-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .section-band-sunken {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .input-field {
+    @apply w-full border bg-surface px-3 py-2.5 font-body text-base text-ink;
+    border-color: var(--color-line-strong);
+  }
+
+  .input-field:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+    border-color: var(--color-ink);
+  }
+
+  .tag-label {
+    @apply font-mono text-[11px] uppercase tracking-[0.2em] text-muted;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center bg-surface px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink;
+    border-color: var(--color-line-strong);
+  }
+
+  .btn-secondary:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .btn-secondary:not(:disabled):hover {
+    border-color: var(--color-ink);
+  }
+
+  .gold-highlight {
+    border-color: var(--color-gold);
+    background-color: var(--color-gold-muted);
   }
 
   .sr-only {

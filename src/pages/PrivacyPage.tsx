@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
-import { seo } from '../config/site'
+import { formspreeEndpoint, seo, social } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { webPageJsonLd } from '../lib/structuredData'
 
@@ -13,25 +13,84 @@ export function PrivacyPage() {
     <SiteShell showSideNav={false}>
       <JsonLd data={webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)} />
       <div className="flex flex-1 flex-col">
-      <article className="max-w-2xl flex-1 py-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
-        <h1 className="font-display mt-3 text-4xl">Privacy</h1>
-        <p className="mt-6 leading-relaxed text-muted">
-          This placeholder page keeps the site free of orphan links. Before launch, replace this
-          copy with your analytics provider, contact form handling, and data retention notes.
-        </p>
-        <p className="mt-4 leading-relaxed text-muted">
-          Until then, the site is a static Vite build with outbound links only. No accounts and no
-          payment flows in v1.
-        </p>
-        <Link
-          to="/"
-          className="mt-10 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
-        >
-          Back to home
-        </Link>
-      </article>
-      <FooterSection />
+        <article className="max-w-2xl flex-1 py-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
+          <h1 className="font-display mt-3 text-4xl">Privacy policy</h1>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted">Last updated: December 20, 2026</p>
+
+          <div className="mt-8 space-y-6 text-base leading-relaxed text-muted">
+            <p>
+              BOTNIST operates botnist.com for mid-market operations teams exploring order entry automation and Business
+              Assessments. This policy explains what we collect when you use our contact forms and how we handle it.
+            </p>
+
+            <section aria-labelledby="privacy-collect">
+              <h2 id="privacy-collect" className="font-display text-2xl text-ink">
+                What we collect
+              </h2>
+              <p className="mt-3">
+                When you submit the hire inquiry form, sample workflow booking form, or field note interest form, we
+                receive the fields you enter (for example name, email, company, message, and optional qualifiers).
+                Forms post to Formspree at <span className="text-ink">{formspreeEndpoint.replace('https://formspree.io/f/', '')}</span>{' '}
+                so we can reply by email.
+              </p>
+            </section>
+
+            <section aria-labelledby="privacy-use">
+              <h2 id="privacy-use" className="font-display text-2xl text-ink">
+                How we use it
+              </h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5">
+                <li>Respond to your request and schedule conversations.</li>
+                <li>Prepare scoped follow-up on assessments or builds you ask about.</li>
+                <li>Improve our site copy and workflows when patterns show confusion (aggregated, not sold).</li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="privacy-analytics">
+              <h2 id="privacy-analytics" className="font-display text-2xl text-ink">
+                Analytics
+              </h2>
+              <p className="mt-3">
+                We may use privacy-oriented analytics to understand page views and sample workflow usage (including
+                campaign query parameters on the sample order entry page). Analytics do not receive payment card data.
+                If tooling changes, we will update this section.
+              </p>
+            </section>
+
+            <section aria-labelledby="privacy-retention">
+              <h2 id="privacy-retention" className="font-display text-2xl text-ink">
+                Retention and sharing
+              </h2>
+              <p className="mt-3">
+                We keep inquiry messages as long as needed to work with you and meet basic business record needs. We do
+                not sell personal information. We share data only with processors that help us operate (for example email
+                delivery and form handling) under their terms.
+              </p>
+            </section>
+
+            <section aria-labelledby="privacy-rights">
+              <h2 id="privacy-rights" className="font-display text-2xl text-ink">
+                Your choices
+              </h2>
+              <p className="mt-3">
+                You can ask us to correct or delete inquiry data by emailing{' '}
+                <a href={`mailto:${social.email}`} className="text-ink underline underline-offset-2">
+                  {social.email}
+                </a>
+                . California and other state privacy rights requests are welcome at the same address.
+              </p>
+            </section>
+          </div>
+
+          <Link
+            to="/"
+            className="mt-10 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
+          >
+            Back to home
+          </Link>
+        </article>
+        <FooterSection />
       </div>
     </SiteShell>
   )

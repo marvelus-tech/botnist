@@ -47,15 +47,15 @@ If you are comparing channels before you pick software, read [EDI vs human-revie
 
 ## Count hours before you count software licenses
 
-Order entry time is measurable. Use the [order entry hours calculator](/order-entry/hours-calculator) with your orders per day, minutes per order, and optional headcount. The maths mirror what we put on the [staff assessment](/assessment) findings: times per week, minutes each, loaded rate, fifty-two weeks.
+Order entry time is measurable. Use the [order entry hours calculator](/order-entry/hours-calculator) with your orders per day, minutes per order, and optional headcount. The math mirrors what we put on [Business Assessment](/assessment) findings: times per week, minutes each, loaded rate, fifty-two weeks.
 
 Illustrative numbers help leadership compare hiring another clerk to fixing intake once. Recovered time is real capacity, but dollars only land when spend stops or waiting work gets done.
 
-## Staff assessment for manufacturing ops
+## Business Assessment for manufacturing ops
 
-When you are not ready to buy automation yet, start with evidence. The BOTNIST staff assessment interviews order desk, inside sales, and planning roles confidentially. We rank repeatable work in hours and dollars without naming individuals in the leadership report.
+When you are not ready to buy automation yet, start with evidence. The BOTNIST Business Assessment interviews order desk, inside sales, and planning roles confidentially. We rank repeatable work in hours and dollars without naming individuals in the leadership report.
 
-You get a readout, a demo on redacted customer paperwork, and a build order if the numbers justify it. Under ten hours per week of defensible repeat work and the assessment fee is waived per our published guarantee.
+You get a readout, a demo on redacted customer paperwork, and a build order if the numbers justify it. If we cannot find ways to save at least 10 hours per week, the assessment is free.
 
 ## Related industries
 
@@ -89,10 +89,10 @@ Flagging uncertain lines during approve-then-post gives engineering a feed of mi
 
 ## Coaching reps without naming names in the report
 
-The staff assessment groups tasks by role, not by person. Manufacturing leaders use it to justify training, staffing, and automation in the same conversation. Order entry usually ranks high because volume and minutes are easy to defend with calculator-grade maths and sample paperwork.
+The Business Assessment groups tasks by role, not by person. Manufacturing leaders use it to justify training, staffing, and automation in the same conversation. Order entry usually ranks high because volume and minutes are easy to defend with calculator-grade math and sample paperwork.
 
 ## Next steps
 
 - [Try the sample workflow](/sample-order-entry) to see read, check, and approve in about a minute.
-- [Book a staff assessment](/hire?interest=staff-assessment) to count order entry hours with your team.
+- [Book a chat](/hire?interest=staff-assessment) about a Business Assessment to count order entry hours with your team.
 - Return to the [manual order entry hub](/order-entry) for ERP guides and comparison articles.

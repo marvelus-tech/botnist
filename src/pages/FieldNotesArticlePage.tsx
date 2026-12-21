@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { NotFoundPage } from './NotFoundPage'
 import { ArticleBody } from '../components/fieldNotes/ArticleBody'
 import { ArticleInterestForm } from '../components/forms/ArticleInterestForm'
 import { FooterSection } from '../components/sections/FooterSection'
@@ -16,7 +17,7 @@ export function FieldNotesArticlePage() {
   usePageMeta(article?.seo ?? seo.fieldNotes)
 
   if (!article) {
-    return <Navigate to="/field-notes" replace />
+    return <NotFoundPage />
   }
 
   return (

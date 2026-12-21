@@ -47,13 +47,13 @@ Manufacturers with captive distribution arms share the same mechanics with diffe
 
 ## Measure hours before you buy
 
-Use the [order entry hours calculator](/order-entry/hours-calculator) with orders per day or week, minutes per order, and optional headcount. Numbers are illustrative. They mirror assessment maths: volume, time, rate, fifty-two weeks.
+Use the [order entry hours calculator](/order-entry/hours-calculator) with orders per day or week, minutes per order, and optional headcount. Numbers are illustrative. They mirror assessment math: volume, time, rate, fifty-two weeks.
 
-Leadership compares calculator output to another hire, overtime on cut-off days, or fixing intake once. We pair hour counts with error types in the [staff assessment](/assessment) when you want evidence before build.
+Leadership compares calculator output to another hire, overtime on cut-off days, or fixing intake once. We pair hour counts with error types in the [Business Assessment](/assessment) when you want evidence before build.
 
-## Trust, samples, and assessment
+## Trust, samples, and Business Assessment
 
-We do not publish fake logos or invented case studies. You can [try the sample workflow](/sample-order-entry) to watch read, check, and approve on mock data, then [book assessment](/hire?interest=staff-assessment) to run the same pattern on redacted paperwork from your desk.
+[Try the sample workflow](/sample-order-entry) on mock data, then [book a chat](/hire?interest=staff-assessment) to run read, check, and approve on redacted paperwork from your desk.
 
 The assessment fee credits toward the first month of build when you continue, and findings stay yours either way.
 
@@ -79,7 +79,7 @@ Clarify who approves exceptions before you automate. If only two senior CSRs may
 
 We publish methodology on [how we measure results](/results) instead of logo walls. Ranked hours, demo on redacted paperwork, and agreed re-measure at thirty, sixty, and ninety days when we build after assessment.
 
-That honesty matches how ops leaders already talk about another clerk hire: show the maths, show the risk, then decide.
+That honesty matches how ops leaders already talk about another clerk hire: show the math, show the risk, then decide.
 
 ## Seasonality and temporary labor
 
@@ -100,5 +100,5 @@ CSRs often handle intake and RMA paperwork in the same shift. When you rank hour
 ## Next steps
 
 - [Sample order entry workflow](/sample-order-entry)
-- [Book staff assessment](/hire?interest=staff-assessment)
+- [Book a chat about Business Assessment](/hire?interest=staff-assessment)
 - [Order entry hub](/order-entry)
