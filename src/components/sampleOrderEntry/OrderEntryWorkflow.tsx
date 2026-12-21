@@ -466,18 +466,14 @@ function WorkflowChrome({
                   aria-current={current ? 'step' : undefined}
                   aria-controls={stepPanelId(s.id)}
                   onClick={() => reachable && onGo(s.id)}
-                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-h-0 sm:flex-row sm:justify-start sm:gap-2 sm:px-2 sm:py-2 ${
-                    current
-                      ? 'bg-gold-muted ring-1 ring-gold'
-                      : reachable
-                        ? 'hover:bg-surface-sunken'
-                        : 'cursor-not-allowed text-muted'
+                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-h-0 sm:flex-row sm:justify-start sm:gap-2 sm:px-2 sm:py-2 ${
+                    reachable && !current ? 'hover:bg-surface-sunken rounded-md' : !reachable ? 'cursor-not-allowed text-muted' : ''
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] tabular-nums ${
                       current
-                        ? 'border-gold bg-surface text-ink underline decoration-gold decoration-2 underline-offset-4'
+                        ? 'border-gold bg-surface text-gold-emphasis'
                         : completed
                           ? 'border-ink bg-ink text-paper'
                           : reachable
@@ -490,7 +486,7 @@ function WorkflowChrome({
                   </span>
                   <span
                     className={`max-w-full font-mono text-[8px] leading-tight uppercase tracking-wide sm:text-[10px] sm:tracking-widest ${
-                      current ? 'text-ink' : 'text-muted'
+                      current ? 'text-gold-emphasis' : 'text-muted'
                     }`}
                   >
                     <span className="sm:hidden">{s.label.split(' ')[0]}</span>

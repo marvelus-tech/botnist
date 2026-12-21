@@ -13,6 +13,7 @@
   --color-surface: var(--color-surface);
   --color-surface-sunken: var(--color-surface-sunken);
   --color-gold: var(--color-gold);
+  --color-gold-emphasis: var(--color-gold-emphasis);
   --color-gold-muted: var(--color-gold-muted);
 }
 

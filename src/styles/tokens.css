@@ -7,6 +7,7 @@
   --color-line: rgba(10, 10, 10, 0.14);
   --color-line-strong: rgba(10, 10, 10, 0.38);
   --color-gold: #e1b650;
+  --color-gold-emphasis: color-mix(in srgb, var(--color-gold) 58%, var(--color-ink));
   --color-gold-muted: color-mix(in srgb, var(--color-gold) 22%, var(--color-paper));
   --color-pixel: #0a0a0a;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
