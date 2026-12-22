@@ -29,6 +29,7 @@ export type PrerenderPage = {
   jsonLd: unknown[]
   robots?: string
   includeCanonical?: boolean
+  article?: { published: string; modified: string }
 }
 
 function outForPath(path: string): string {
@@ -88,7 +89,11 @@ export function getPrerenderPages(): PrerenderPage[] {
   ]
 
   for (const article of fieldNoteArticles) {
-    pages.push(entry(article.seo, [fieldNoteArticleJsonLd(article)]))
+    const modified = article.dateModified ?? article.publishedAt
+    pages.push({
+      ...entry(article.seo, [fieldNoteArticleJsonLd(article)]),
+      article: { published: article.publishedAt, modified },
+    })
   }
 
   for (const spoke of orderEntrySpokes) {
@@ -96,7 +101,10 @@ export function getPrerenderPages(): PrerenderPage[] {
     if (spoke.faqForSchema.length > 0) {
       jsonLd.push(orderEntrySpokeFaqJsonLd(spoke))
     }
-    pages.push(entry(spoke.seo, jsonLd))
+    pages.push({
+      ...entry(spoke.seo, jsonLd),
+      article: { published: spoke.publishedAt, modified: spoke.dateModified },
+    })
   }
 
   for (const landing of industryLandings) {

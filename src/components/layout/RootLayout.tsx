@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 
@@ -26,10 +26,19 @@ function routeKey(pathname: string, search: string) {
   return `${pathname}${search}`
 }
 
+function useClientReady() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
+}
+
 export function RootLayout() {
   const location = useLocation()
   const outlet = useOutlet()
   const reduced = usePrefersReducedMotion()
+  const motionReady = useClientReady()
   const routeKeyRef = useRef(routeKey(location.pathname, location.search))
 
   useLayoutEffect(() => {
@@ -66,7 +75,7 @@ export function RootLayout() {
     )
   }, [location.pathname, reduced])
 
-  if (reduced) {
+  if (reduced || !motionReady) {
     return outlet
   }
 

@@ -74,9 +74,51 @@ while ((articleMatch = articleSeoRe.exec(fieldNotesText)) !== null) {
 const metaErrors = []
 for (const [index, desc] of descriptions.entries()) {
   const len = desc.length
-  if (len < 120 || len > 165) {
-    metaErrors.push(`seo description #${index + 1}: length ${len} (want 120–165)`)
+  if (len < 120 || len > 155) {
+    metaErrors.push(`seo description #${index + 1}: length ${len} (want 120–155)`)
   }
+}
+
+const titleRe = /title:\s*\n\s*'([^']+)'|title:\s*'([^']+)'|title:\s*`([^`]+)`/g
+/** @type {string[]} */
+const titles = []
+let titleMatch
+while ((titleMatch = titleRe.exec(seoBlock)) !== null) {
+  titles.push(titleMatch[1] ?? titleMatch[2] ?? titleMatch[3] ?? '')
+}
+for (const [index, title] of titles.entries()) {
+  if (title.length > 60) {
+    metaErrors.push(`seo title #${index + 1}: length ${title.length} (max 60)`)
+  }
+}
+
+const homeDescMatch = siteText.match(
+  /home:\s*\{[\s\S]*?description:\s*`([^`]+)`/,
+)
+if (homeDescMatch) {
+  const expandedHomeDesc = homeDescMatch[1]
+    .replaceAll('${businessAssessmentOfferName}', 'Business Assessment')
+    .replaceAll('${publicPricingLabel}', 'From $1,500')
+    .replace(/\$\{GUARANTEE\}/g, 'If we cannot find ways to save at least 10 hours per week, the assessment is free.')
+  const len = expandedHomeDesc.length
+  if (len < 120 || len > 155) {
+    metaErrors.push(`seo home description: length ${len} (want 120–155)`)
+  }
+  descriptions.push(expandedHomeDesc)
+}
+
+const staffDescMatch = siteText.match(
+  /staffAssessment:\s*\{[\s\S]*?description:\s*`([^`]+)`/,
+)
+if (staffDescMatch) {
+  const expanded = staffDescMatch[1]
+    .replaceAll('${publicPricingLabel}', 'From $1,500')
+    .replace(/\$\{GUARANTEE\}/g, 'If we cannot find ways to save at least 10 hours per week, the assessment is free.')
+  const len = expanded.length
+  if (len < 120 || len > 155) {
+    metaErrors.push(`seo staffAssessment description: length ${len} (want 120–155)`)
+  }
+  descriptions.push(expanded)
 }
 const seen = new Set()
 for (const desc of descriptions) {

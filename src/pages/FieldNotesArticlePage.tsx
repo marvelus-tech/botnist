@@ -35,7 +35,15 @@ export function FieldNotesArticlePage() {
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">{article.dek}</p>
         <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-          {article.publishedAt} · {article.readingTimeMinutes} min read
+          <time dateTime={article.publishedAt}>Published {article.publishedAt}</time>
+          {article.dateModified && article.dateModified !== article.publishedAt ? (
+            <>
+              {' '}
+              ·{' '}
+              <time dateTime={article.dateModified}>Updated {article.dateModified}</time>
+            </>
+          ) : null}{' '}
+          · {article.readingTimeMinutes} min read
         </p>
 
         <div className="mt-10 max-w-3xl">

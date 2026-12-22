@@ -11,6 +11,7 @@ type ContentPageLayoutProps = {
   title: string
   intro: ReactNode
   children: ReactNode
+  articleDates?: { published: string; modified: string }
 }
 
 export function ContentPageLayout({
@@ -19,6 +20,7 @@ export function ContentPageLayout({
   title,
   intro,
   children,
+  articleDates,
 }: ContentPageLayoutProps) {
   return (
     <SiteShell layout="marketing" showSideNav={false}>
@@ -44,6 +46,17 @@ export function ContentPageLayout({
           <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{eyebrow}</p>
           <h1 className="font-display mt-2 max-w-3xl text-4xl text-balance md:text-5xl">{title}</h1>
           <div className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>
+          {articleDates ? (
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+              <time dateTime={articleDates.published}>Published {articleDates.published}</time>
+              {articleDates.modified !== articleDates.published ? (
+                <>
+                  {' '}
+                  · <time dateTime={articleDates.modified}>Updated {articleDates.modified}</time>
+                </>
+              ) : null}
+            </p>
+          ) : null}
         </header>
         <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">{children}</div>
       </article>

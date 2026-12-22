@@ -78,6 +78,17 @@ export function SampleReportPage() {
           </div>
         </div>
         <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted">{sampleReport.footnote}</p>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+          Compare this layout to the{' '}
+          <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
+            order entry hub
+          </Link>{' '}
+          and{' '}
+          <Link to="/results" className="font-medium text-ink underline underline-offset-2">
+            how we measure results
+          </Link>{' '}
+          after a build.
+        </p>
       </section>
 
       <section className="border-t border-line py-12 md:py-16">
