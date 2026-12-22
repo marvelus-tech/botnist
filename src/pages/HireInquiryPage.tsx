@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { HireInquiryForm } from '../components/forms/HireInquiryForm'
 import { FooterSection } from '../components/sections/FooterSection'
+import { DataHandlingSection, ErpFitSection } from '../components/sections/TrustContentBlocks'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { hire, seo } from '../config/site'
@@ -18,11 +19,12 @@ export function HireInquiryPage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Book a chat</p>
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>
         <p className="mt-4 leading-relaxed text-muted">{hire.subline}</p>
-        <p className="mt-4 text-sm text-muted">
-          Share a few details. No calendar link on this page: submit sends your message through our secure form
-          handler.
-        </p>
+        <p className="mt-3 text-sm text-muted">{hire.introDetail}</p>
         <HireInquiryForm />
+        <div className="mt-16 max-w-2xl">
+          <ErpFitSection tone="bordered" id="hire-erp-fit" />
+          <DataHandlingSection tone="bordered" id="hire-data-handling" />
+        </div>
         <Link
           to="/"
           className="mt-10 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"

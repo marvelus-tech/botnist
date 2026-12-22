@@ -82,7 +82,7 @@ export function IndustryShowcaseSection() {
                     {panel.benefit}
                   </p>
                   <span className="mt-4 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest text-paper underline decoration-1 underline-offset-4 group-hover:decoration-2">
-                    Open guide
+                    {panel.linkLabel ?? 'Open guide'}
                   </span>
                 </div>
               </Link>

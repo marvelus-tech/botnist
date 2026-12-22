@@ -129,6 +129,7 @@ export type StaffAssessmentPageContent = {
     intro: string
     bullets: string[]
     ownerNote: string
+    fieldNoteLink: { href: string; label: string; leadIn: string }
   }
   pricing: {
     headline: string
@@ -337,12 +338,14 @@ export const industries = {
     {
       id: 'logistics',
       title: 'Logistics',
-      hook: 'Dispatcher paperwork, POD chasing, and exception updates between carriers and ERP',
+      hook:
+        'Freight and dispatch teams retype BOL and POD paperwork, carrier emails, and exception updates into your TMS or ERP',
     },
     {
       id: 'construction',
       title: 'Construction',
-      hook: 'Submittals, change orders, and field-to-office data on industrial projects',
+      hook:
+        'Submittals, job POs, change orders, and field-to-office packets before job cost and AP posts land in the ERP',
     },
     {
       id: 'industrial',
@@ -367,6 +370,7 @@ export type IndustryShowcasePanel = {
   solutions: readonly string[]
   benefit: string
   href: string
+  linkLabel?: string
   imageSrc: string
   imageAlt: string
 }
@@ -374,8 +378,16 @@ export type IndustryShowcasePanel = {
 export const industryShowcase = {
   eyebrow: industries.eyebrow,
   headline: industries.headline,
-  subline: 'Order entry and review-first intake for teams still moving customer PO PDFs into ERP.',
-  gtmPanelIds: ['manufacturing', 'distribution', 'food-distribution', 'parts-distribution'] as const,
+  subline:
+    'Order entry and review-first intake for manufacturing, distribution, logistics, construction, and field-service teams still moving PDF paperwork into ERP.',
+  gtmPanelIds: [
+    'manufacturing',
+    'distribution',
+    'food-distribution',
+    'parts-distribution',
+    'logistics',
+    'construction',
+  ] as const,
   panels: [
     {
       id: 'manufacturing',
@@ -433,7 +445,105 @@ export const industryShowcase = {
       imageAlt:
         'Overhead view of three people around a low office table, one presenting a laptop chart while another takes notes.',
     },
+    {
+      id: 'logistics',
+      index: '05',
+      title: 'Logistics',
+      metaPrimary: 'Freight paperwork',
+      metaSecondary: 'BOL and POD',
+      roleLine: 'Dispatch and carrier exceptions',
+      solutions: ['Review-first document intake', businessAssessmentOfferName, 'Book a chat'],
+      benefit: 'Fewer retypes between carrier email, shared folders, and your TMS or ERP.',
+      href: staffAssessmentBookHref,
+      linkLabel: 'Book a chat',
+      imageSrc: '/assessment/trust-desk.webp',
+      imageAlt:
+        'Close-up of a desk with folders, a phone, and carrier paperwork in the same office, suggesting dispatch operations',
+    },
+    {
+      id: 'construction',
+      index: '06',
+      title: 'Construction',
+      metaPrimary: 'Job paperwork',
+      metaSecondary: 'Submittals and change orders',
+      roleLine: 'Field to office handoff',
+      solutions: ['Review-first intake', 'Hours calculator', businessAssessmentOfferName],
+      benefit: 'Catch missing job PO and change-order detail before cost and AP posts.',
+      href: staffAssessmentBookHref,
+      linkLabel: 'Book a chat',
+      imageSrc: '/assessment/part-01-interview.webp',
+      imageAlt:
+        'Two colleagues at a desk in conversation with job paperwork and a laptop between them in a white-brick office',
+    },
   ] satisfies IndustryShowcasePanel[],
+} as const
+
+export const industryContextFaq = {
+  headline: 'Logistics, construction, and field-service paperwork',
+  intro:
+    'Same assessment when the repeat work is dispatch packets, job folders, or service invoices, not only wholesale POs.',
+  items: [
+    {
+      question: 'Logistics and freight dispatch?',
+      answer:
+        'We map BOL and POD intake, carrier email threads, rate exceptions, and status updates your team retypes into a TMS or ERP. The Business Assessment ranks that repeat work in hours and dollars before any integration build.',
+    },
+    {
+      question: 'Construction and industrial field work?',
+      answer:
+        'Submittals, job purchase orders, change orders, and field photos often land as PDFs and email before they hit job cost or AP. We interview project coordinators and field admins, then design review-first intake that respects your existing ERP rules.',
+    },
+    {
+      question: 'Field service and dual-system shops?',
+      answer:
+        'Teams on ServiceTitan, QuickBooks, or similar pairs still lose hours on duplicate entry and invoice matching. We scope one bounded workflow first, often dispatch or AP paperwork, before expanding.',
+    },
+    {
+      question: 'Manufacturing and distribution still covered?',
+      answer:
+        'Yes. Guides for manufacturing, distribution, food, and parts distribution remain the deep dives. Logistics and construction sit on the same evidence path: sample workflow, ranked assessment, optional build.',
+    },
+  ],
+} as const
+
+export const erpFitBlock = {
+  eyebrow: 'ERP fit',
+  headline: 'How it fits your ERP',
+  steps: [
+    'Read incoming purchase orders, vendor invoices, and dispatch or job PDFs from the shared inbox or folder you already use.',
+    'Flag exceptions such as price mismatches, credit holds, missing SKUs, or ship-to changes for your team to review and approve in one queue.',
+    'Write approved entries through your ERP supported integration path without bypassing credit, allocation, or pricing rules.',
+  ],
+  itNote:
+    'IT is involved early, not at the end: a short scoping call for sandbox or integration access, then one bounded workflow in pilot before you expand coverage.',
+} as const
+
+export const dataHandlingBlock = {
+  eyebrow: 'Data handling',
+  headline: 'How we handle your data',
+  bullets: [
+    'Redacted sample documents are enough for the Business Assessment and design phase; we do not need production volumes to map the workflow.',
+    'Production workflows run in environments your IT team approves, using least-privilege credentials for each integration.',
+    'Every automated write can require human approval in a review queue, with a log of who approved each entry.',
+    'We do not keep customer purchase orders longer than needed for delivery and support, and we do not train public models on your business data.',
+  ],
+} as const
+
+export const whoYouWorkWith = {
+  headline: 'Who you will work with',
+  briefOnHome:
+    'Founder-led engineering and operations automation for industrial teams across the US and Australia. You talk to the people who scope, build, and support your workflows.',
+  intro:
+    'Founder-led engineering and operations automation team working with industrial teams across the US and Australia.',
+  directDelivery:
+    'You work directly with the people scoping, building, and supporting your workflows, not a sales layer handing off to junior staff.',
+  honestScope: {
+    beforeSampleWorkflow:
+      'We do not paste logo walls or invented case studies. You see the working pattern up front on our',
+    betweenLinks: 'and',
+    beforeAssessment: 'pages, and every engagement starts with a measurable',
+    afterAssessment: '.',
+  },
 } as const
 
 export type ApproachStep = { number: string; title: string; body: string }
@@ -564,7 +674,9 @@ export const resultsPage = {
 export const hire = {
   headline: 'Book a chat',
   subline:
-    'Free intro first: tell us your ERP stack, team size, and where paperwork slows the week. We reply with next steps, including Business Assessment when evidence should come before build.',
+    'A 15-minute intro chat about your ERP, order and document volume, and repeat paperwork. We reply within one business day with sensible next steps, including Business Assessment when you want evidence before build.',
+  introDetail:
+    'Share only what you know today. Name, work email, company, and ERP are enough for us to prepare.',
 }
 
 export const hireQualifiers = {
@@ -625,12 +737,12 @@ export const staffAssessmentPage = {
   problem: {
     headline: 'Start with one business problem, not an AI shopping list.',
     body:
-      'Most owners sense lost time. Few can map it. The people doing quoting, chasing, and data entry usually know. They rarely get asked.',
+      'Controllers and ops leaders sense lost hours at the order desk, in AP, and on dispatch packets. The CSRs and coordinators doing purchase order intake, invoice matching, and job paperwork usually know where it breaks. They rarely get asked.',
     points: [
-      'Long quotes and proposals rebuilt from scratch every time.',
-      'Customer requests scattered across email, phone, and chat with no single trail.',
-      'The same details typed into spreadsheets, CRM, and accounting software.',
-      "Follow-up that lives in memory, sticky notes, or someone's inbox instead of a system.",
+      'Customer purchase orders retyped from email PDFs into Sage, Epicor, Acumatica, NetSuite, QuickBooks, ServiceTitan, or Global Shop Solutions.',
+      'Order desk and CSR queues juggling ship-to changes, price holds, and missing SKUs before anything posts to the ERP.',
+      'AP and invoice matching across vendor PDFs, email approvals, and the same fields typed twice into accounting.',
+      'Dispatch and job paperwork: BOL and POD chasing, submittals, change orders, and field packets retyped between inbox and ERP.',
     ],
   },
   timeReclaimDiagram: {
@@ -708,6 +820,11 @@ export const staffAssessmentPage = {
       'Time cost to staff: a short survey and an initial chat by role. One coordination call for the owner.',
     ],
     ownerNote: 'For you, that means honest input, not guarded answers.',
+    fieldNoteLink: {
+      leadIn: 'Staff adoption matters before tools land in production.',
+      href: '/field-notes/trust-before-you-automate-repeat-work',
+      label: 'Trust before tools',
+    },
   },
   pricing: {
     headline: 'Start with the assessment',
@@ -862,7 +979,7 @@ export const homeFaqs: FaqBlock = {
     {
       question: 'What does BOTNIST actually do?',
       answer:
-        'We help growing teams find repeat work that eats hours, then automate the parts worth fixing. That usually starts with staff interviews and a ranked findings report, then optional build if the numbers justify it.',
+        'We automate industrial paperwork between your inbox and ERP: customer and vendor PDFs, dispatch and job documents, and AP intake on Sage, Epicor, Acumatica, NetSuite, QuickBooks, ServiceTitan, or Global Shop Solutions. Staff interviews and a ranked Business Assessment come first; custom build follows when the hours and dollars justify it.',
       imageSrc: '/assessment/trust-desk.webp',
       imageAlt:
         'Close-up of a desk with folders, a phone, and paperwork suggesting confidential operational work',
@@ -892,7 +1009,7 @@ export const homeFaqs: FaqBlock = {
     {
       question: 'Who is this a fit for?',
       answer:
-        'Founders and operators with real repeat work in quoting, inbox chasing, data entry, and follow-up. If you already know exactly what to build, you may skip straight to hire. If you need evidence first, start with assessment.',
+        'Owners, COOs, controllers, and VP-level ops leads at roughly 40 to 400 employee manufacturers, distributors, logistics and freight shops, construction firms, and field-service teams with heavy order-desk, CSR, AP or invoice, dispatch, or ERP retyping work. If you already know exactly what to build, you may skip straight to hire. If you need evidence first, start with assessment.',
       cta: { label: primaryCta.label, href: staffAssessmentBookHref },
     },
     {
