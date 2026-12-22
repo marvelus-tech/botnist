@@ -4,6 +4,7 @@
   "title": "Sage ERP Manual Customer PO Entry from PDF and Email",
   "meta": "Sage 100, Intacct, and X3 teams still retype customer POs from email and PDF. Learn a review-first intake path that keeps Sage as system of record.",
   "heroIntro": "Sage 100, Intacct, and X3 teams still turn customer PDFs and email into sales orders by hand because import paths are list-shaped, not PO-shaped.",
+  "shortAnswer": "Sage stays system of record for Sage 100, Intacct, and X3. BOTNIST reads PO-shaped documents, flags exceptions in one queue, and writes approved orders through your Sage-supported import or API path after your team signs off.",
   "operatorsAsk": "Sage 100, Intacct, and X3 shops still turn customer PDFs and email into sales orders by hand. Import paths are list-focused, not PO-shaped, so CSRs live in copy-paste loops.",
   "sources": [
     "https://www.reddit.com/r/Sage/comments/1m5omdp/looking_for_sage_consultant_po_automation_project/",

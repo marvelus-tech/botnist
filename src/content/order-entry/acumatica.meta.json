@@ -4,6 +4,7 @@
   "title": "Acumatica Sales Order Entry When Not Every Customer Uses EDI",
   "meta": "Manual customer POs still hit SO301000 when EDI is only for big retailers. See a review-first inbox to Acumatica flow without replacing your ERP.",
   "heroIntro": "EDI covers your largest retailers while everyone else still emails PDFs into Sales Orders (SO301000). CSRs type cross-references and UOM while the pick clock runs.",
+  "shortAnswer": "Acumatica remains authoritative. BOTNIST handles the non-EDI long tail: PDF and email POs are extracted, reviewed against your item cross-references, and posted to sales orders through REST or your supported integration once a human approves.",
   "operatorsAsk": "Acumatica teams run EDI for big retailers while everyone else still emails PDFs into SO301000. REST and Business Events help, but the long tail still means manual typing, cross-references, and cleanup after partial automation.",
   "sources": [
     "https://www.reddit.com/r/acumaticaerp/comments/1ubv28y/what_acumatica_teams_should_think_through_before/",

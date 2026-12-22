@@ -4,6 +4,7 @@
   "title": "Why OCR and PO Scanning Still Need Human Review Before ERP Posting",
   "meta": "PO scanning speeds intake until review fatigue hits. See OCR failure modes, lazy approval risk, and why a human gate before ERP post still protects revenue.",
   "heroIntro": "PO scanning demos look fast, but six months later CSRs still open every order on OCR screens. Warehouses report mis-ships and finance chases credits tied to wrong ship-to or unit of measure.",
+  "shortAnswer": "OCR alone is not enough for customer POs. BOTNIST pairs extraction with a mandatory human review gate, plain-language exception flags, and logged approvals before anything posts to your ERP so mis-ships do not slip through tired queues.",
   "operatorsAsk": "Teams buy OCR or document capture expecting autopost savings, then discover every order still needs eyes on ship-to, UOM, and price. The real question is how to design review so it catches errors without becoming another full-time job.",
   "sources": [
     "https://www.reddit.com/r/supplychain/comments/qtfa2n/maybe_not_exactly_supply_chain_but_how_do_you/",

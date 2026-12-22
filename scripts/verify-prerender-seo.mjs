@@ -203,6 +203,82 @@ if (!existsSync(keyPath)) {
   console.error('missing IndexNow key in dist')
 }
 
+const llmsFullPath = join(dist, 'llms-full.txt')
+if (!existsSync(llmsFullPath)) {
+  failed = true
+  console.error('missing dist/llms-full.txt')
+} else {
+  const llmsFull = readFileSync(llmsFullPath, 'utf8')
+  if (llmsFull.trim().length < 500) {
+    failed = true
+    console.error('dist/llms-full.txt is too short')
+  }
+  for (const path of routes) {
+    const urlNeedle = path === '/' ? 'https://botnist.com/' : `https://botnist.com${path}`
+    if (!llmsFull.includes(urlNeedle)) {
+      failed = true
+      console.error(`llms-full.txt missing route ${path}`)
+    }
+  }
+}
+
+function markdownHrefForRoute(path) {
+  if (path === '/') return 'https://botnist.com/index.md'
+  return `https://botnist.com${path}.md`
+}
+
+function markdownFileForRoute(path) {
+  if (path === '/') return join(dist, 'index.md')
+  return join(dist, `${path.replace(/^\//, '')}.md`)
+}
+
+for (const path of routes) {
+  const mdFile = markdownFileForRoute(path)
+  if (!existsSync(mdFile)) {
+    failed = true
+    console.error(`missing markdown file for ${path}`)
+    continue
+  }
+  const htmlFile = htmlPathForRoute(path)
+  const html = readFileSync(htmlFile, 'utf8')
+  const expectedHref = markdownHrefForRoute(path)
+  const altRe = new RegExp(
+    `<link rel="alternate" type="text/markdown" href="${expectedHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`,
+  )
+  if (!altRe.test(html)) {
+    failed = true
+    console.error(`missing or mismatched markdown alternate link on ${path}`)
+  }
+}
+
+const erpGuidePaths = [
+  '/order-entry/netsuite',
+  '/order-entry/epicor',
+  '/order-entry/quickbooks',
+  '/order-entry/acumatica',
+  '/order-entry/sage',
+  '/order-entry/servicetitan',
+  '/order-entry/edi-vs-human-review',
+  '/order-entry/ocr-needs-human-review',
+]
+
+for (const path of erpGuidePaths) {
+  const html = readFileSync(htmlPathForRoute(path), 'utf8')
+  if (!/data-short-answer/.test(html) || !/Short answer/i.test(html)) {
+    failed = true
+    console.error(`ERP guide missing Short answer block: ${path}`)
+  }
+}
+
+const EN_DASH = /\u2013|\u2014/
+for (const path of routes) {
+  const html = readFileSync(htmlPathForRoute(path), 'utf8')
+  if (EN_DASH.test(html)) {
+    failed = true
+    console.error(`en/em dash found in prerendered HTML: ${path}`)
+  }
+}
+
 console.log('\nverify-prerender-seo summary')
 console.log('path | ok | words | h1 | title | desc | outLinks | articleDates')
 for (const row of rows) {
