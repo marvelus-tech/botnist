@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { FieldNoteCard } from '../components/fieldNotes/FieldNoteCard'
 import { FooterSection } from '../components/sections/FooterSection'
 import { SiteShell } from '../components/layout/SiteShell'
@@ -23,6 +24,22 @@ export function FieldNotesIndexPage() {
             {fieldNotesHub.headline}
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{fieldNotesHub.subline}</p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted">{fieldNotesHub.bodyIntro}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+            Related:{' '}
+            <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
+              Order entry hub
+            </Link>
+            ,{' '}
+            <Link to="/sample-order-entry" className="font-medium text-ink underline underline-offset-2">
+              Sample workflow
+            </Link>
+            , and the{' '}
+            <Link to="/assessment" className="font-medium text-ink underline underline-offset-2">
+              Business Assessment
+            </Link>
+            .
+          </p>
 
           <div className="mt-12 space-y-8">
             {fieldNoteArticles.map((article) => (

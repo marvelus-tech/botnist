@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Post-build static HTML shells for crawlers: per-route title, meta, canonical,
- * Open Graph / Twitter tags, and JSON-LD. No headless browser required.
+ * Post-build static HTML for crawlers: full React body via renderToString plus per-route head.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -21,7 +20,7 @@ function escapeHtml(value) {
 
 /**
  * @param {string} html
- * @param {{ title: string, description: string, path: string, ogImage?: string, jsonLd: unknown[] }} page
+ * @param {{ title: string, description: string, path: string, ogImage?: string, jsonLd: unknown[], article?: { published: string, modified: string } }} page
  * @param {{ canonicalUrl: string, ogImage: string }} site
  */
 function injectRouteHead(html, page, site) {
@@ -77,6 +76,7 @@ function injectRouteHead(html, page, site) {
 
   const stripPatterns = [
     /<meta\s+property="og:[^"]+"\s+content="[^"]*"\s*\/?>\s*/gi,
+    /<meta\s+property="article:[^"]+"\s+content="[^"]*"\s*\/?>\s*/gi,
     /<meta\s+name="twitter:[^"]+"\s+content="[^"]*"\s*\/?>\s*/gi,
     /<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi,
   ]
@@ -85,7 +85,7 @@ function injectRouteHead(html, page, site) {
   }
 
   const socialBlock = [
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${page.article ? 'article' : 'website'}" />`,
     `<meta property="og:site_name" content="BOTNIST" />`,
     `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
@@ -97,12 +97,28 @@ function injectRouteHead(html, page, site) {
     `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />`,
   ]
 
+  if (page.article) {
+    socialBlock.push(
+      `<meta property="article:published_time" content="${escapeHtml(page.article.published)}" />`,
+      `<meta property="article:modified_time" content="${escapeHtml(page.article.modified)}" />`,
+    )
+  }
+
   const jsonLdScripts = page.jsonLd.map(
     (block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`,
   )
 
   const injection = [...socialBlock, ...jsonLdScripts].map((line) => `    ${line}`).join('\n')
   return out.replace('</head>', `${injection}\n  </head>`)
+}
+
+/** @param {string} html @param {string} appMarkup */
+function injectAppMarkup(html, appMarkup) {
+  const rootRe = /<div id="root">[\s\S]*?<\/div>/
+  if (!rootRe.test(html)) {
+    throw new Error('prerender: missing #root in template')
+  }
+  return html.replace(rootRe, `<div id="root">${appMarkup}</div>`)
 }
 
 const template = readFileSync(templatePath, 'utf8')
@@ -117,15 +133,21 @@ const vite = await createServer({
 
 try {
   const mod = await vite.ssrLoadModule('/src/lib/prerenderPages.ts')
+  const serverMod = await vite.ssrLoadModule('/src/entry-server.tsx')
   const pages = [...mod.getPrerenderPages(), mod.getNotFoundPrerenderPage()]
   const { site } = await vite.ssrLoadModule('/src/config/site.ts')
 
   for (const page of pages) {
-    const html = injectRouteHead(template, page, site)
+    const ssrPath = page.out === '404.html' ? '/__prerender_404__' : page.path
+    const appMarkup = await serverMod.renderAppAtPath(ssrPath)
+    let html = injectRouteHead(template, page, site)
+    html = injectAppMarkup(html, appMarkup)
     const outPath = join(dist, page.out)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html, 'utf8')
-    console.log(`prerender: wrote ${page.out} (${page.title.length} title chars, ${page.jsonLd.length} json-ld)`)
+    console.log(
+      `prerender: wrote ${page.out} (${page.title.length} title chars, ${page.jsonLd.length} json-ld)`,
+    )
   }
 
   console.log(`prerender: OK (${pages.length} routes)`)

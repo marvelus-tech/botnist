@@ -12,6 +12,7 @@ export type FieldNoteArticle = {
   title: string
   dek: string
   publishedAt: string
+  dateModified?: string
   readingTimeMinutes: number
   seo: RouteSeo
   body: ArticleBlock[]
@@ -23,6 +24,8 @@ export const fieldNotesHub = {
   headline: 'Notes from the workbench',
   subline:
     'Practical write-ups on order desks, ERP workflows, and automation adoption. Free to read. No pitch deck required.',
+  bodyIntro:
+    'We publish Field Notes for ops leaders who need plain language, not hype. Articles link to the order entry hub, the interactive sample workflow, and the Business Assessment when you want evidence on your ERP stack. Start with trust and adoption, or agent eval discipline, then follow the guides that match your intake pain.',
 } as const
 
 const agentEvalsArticleBody: ArticleBlock[] = [
@@ -283,9 +286,10 @@ export const fieldNoteArticles: FieldNoteArticle[] = [
     title: 'Trust before tools: staff adoption when you automate repeat work',
     dek: 'Ops leaders: confidentiality in assessments, plain language for the break room, and human-reviewed automation people will actually use.',
     publishedAt: '2026-12-18',
+    dateModified: '2026-12-21',
     readingTimeMinutes: 7,
     seo: {
-      title: 'Staff trust when automating repeat work | Field Notes | BOTNIST',
+      title: 'Staff trust for repeat-work automation | BOTNIST',
       description:
         'Ops tone guide: confidential staff interviews, no names in reports, human-reviewed PO automation, and adoption steps before ERP projects stall on trust.',
       path: '/field-notes/trust-before-you-automate-repeat-work',

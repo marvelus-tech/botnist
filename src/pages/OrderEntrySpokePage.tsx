@@ -35,6 +35,7 @@ export function OrderEntrySpokePage() {
       eyebrow={`${spoke.erp} order entry`}
       title={spoke.title}
       intro={spoke.dek}
+      articleDates={{ published: spoke.publishedAt, modified: spoke.dateModified }}
     >
       <JsonLd data={orderEntrySpokeArticleJsonLd(spoke)} />
       {spoke.faqForSchema.length > 0 ? <JsonLd data={orderEntrySpokeFaqJsonLd(spoke)} /> : null}

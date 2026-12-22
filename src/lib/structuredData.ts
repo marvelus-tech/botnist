@@ -92,9 +92,11 @@ export function orderEntrySpokeArticleJsonLd(spoke: OrderEntrySpoke) {
   const url = `${base}${spoke.seo.path}`
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'TechArticle',
     headline: spoke.title,
     description: spoke.seo.description,
+    datePublished: spoke.publishedAt,
+    dateModified: spoke.dateModified,
     url,
     author: {
       '@type': 'Organization',
@@ -197,12 +199,14 @@ export function fieldNotesHubJsonLd() {
 
 export function fieldNoteArticleJsonLd(article: FieldNoteArticle) {
   const url = `${base}${article.seo.path}`
+  const dateModified = article.dateModified ?? article.publishedAt
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
     description: article.dek,
     datePublished: article.publishedAt,
+    dateModified,
     url,
     author: {
       '@type': 'Organization',
