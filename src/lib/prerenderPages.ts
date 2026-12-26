@@ -1,4 +1,4 @@
-import { orderEntryHoursCalculatorPage, seo, site, type RouteSeo } from '../config/site'
+import { backOfficeAuditPage, orderEntryHoursCalculatorPage, seo, site, type RouteSeo } from '../config/site'
 import { distributionVerticals } from '../content/distributionVerticals'
 import { fieldNoteArticles } from '../content/fieldNotes'
 import { industryFaqForSchema, industryLandings } from '../content/industryLandings'
@@ -49,7 +49,7 @@ function entry(routeSeo: RouteSeo, jsonLd: unknown[]): PrerenderPage {
   }
 }
 
-/** Indexable routes (25 URLs in sitemap). Single source for build-time HTML head injection. */
+/** Indexable routes (27 URLs in sitemap). Single source for build-time HTML head injection. */
 export function getPrerenderPages(): PrerenderPage[] {
   const pages: PrerenderPage[] = [
     entry(seo.home, [organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]),
@@ -60,6 +60,16 @@ export function getPrerenderPages(): PrerenderPage[] {
     entry(seo.staffAssessment, [assessmentFaqJsonLd(), assessmentServiceJsonLd()]),
     entry(seo.hire, [webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)]),
     entry(seo.privacy, [webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)]),
+    entry(seo.terms, [webPageJsonLd(seo.terms.path, seo.terms.title, seo.terms.description)]),
+    entry(seo.backOfficeAudit, [
+      webPageJsonLd(seo.backOfficeAudit.path, seo.backOfficeAudit.title, seo.backOfficeAudit.description),
+      faqPageJsonLd(
+        backOfficeAuditPage.faqs.items.map((item) => ({
+          question: item.question,
+          answer: item.answer,
+        })),
+      ),
+    ]),
     entry(seo.fieldNotes, [fieldNotesHubJsonLd()]),
     entry(seo.results, [webPageJsonLd(seo.results.path, seo.results.title, seo.results.description)]),
     entry(seo.sampleReport, [
@@ -135,8 +145,8 @@ export function getPrerenderPages(): PrerenderPage[] {
     )
   }
 
-  if (pages.length !== 25) {
-    throw new Error(`prerender manifest: expected 25 routes, got ${pages.length}`)
+  if (pages.length !== 27) {
+    throw new Error(`prerender manifest: expected 27 routes, got ${pages.length}`)
   }
 
   // Sanity: canonical base matches site config

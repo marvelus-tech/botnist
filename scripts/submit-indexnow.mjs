@@ -21,8 +21,8 @@ while ((match = locRe.exec(sitemap)) !== null) {
   urlList.push(match[1].trim())
 }
 
-if (urlList.length !== 24) {
-  console.error(`indexnow: expected 24 sitemap URLs, got ${urlList.length}`)
+if (urlList.length !== 27) {
+  console.error(`indexnow: expected 27 sitemap URLs, got ${urlList.length}`)
   process.exit(1)
 }
 

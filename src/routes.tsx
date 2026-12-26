@@ -10,7 +10,9 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { OrderEntryHoursCalculatorPage } from './pages/OrderEntryHoursCalculatorPage'
 import { OrderEntryPage } from './pages/OrderEntryPage'
 import { OrderEntrySpokePage } from './pages/OrderEntrySpokePage'
+import { BackOfficeAuditPage } from './pages/BackOfficeAuditPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
 import { ResultsPage } from './pages/ResultsPage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { SampleReportPage } from './pages/SampleReportPage'
@@ -35,6 +37,8 @@ export const appRoutes: RouteObject[] = [
       { path: '/sample-order-entry', element: <SampleOrderEntryPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/terms', element: <TermsPage /> },
+      { path: '/back-office-audit', element: <BackOfficeAuditPage /> },
       { path: '/facts', element: <FactsPage /> },
       { path: '/field-notes', element: <FieldNotesIndexPage /> },
       { path: '/field-notes/:slug', element: <FieldNotesArticlePage /> },

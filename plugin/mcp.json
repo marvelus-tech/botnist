@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "botnist-back-office-audit": {
+      "url": "https://botnist.com/api/mcp"
+    }
+  }
+}

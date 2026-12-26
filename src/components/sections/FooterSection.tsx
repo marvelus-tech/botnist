@@ -85,6 +85,11 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
             </Link>
           </li>
           <li>
+            <Link to="/back-office-audit" className="hover:underline">
+              Back-Office Audit
+            </Link>
+          </li>
+          <li>
             <Link to="/facts" className="hover:underline">
               Facts
             </Link>
@@ -92,6 +97,11 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
           <li>
             <Link to="/privacy" className="hover:underline">
               Privacy
+            </Link>
+          </li>
+          <li>
+            <Link to="/terms" className="hover:underline">
+              Terms
             </Link>
           </li>
         </ul>

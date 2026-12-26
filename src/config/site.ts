@@ -1046,6 +1046,18 @@ export const seo = {
       'botnist.com privacy: hire and booking messages, sample workflow analytics, retention, and your contact rights at hello@botnist.com.',
     path: '/privacy',
   },
+  terms: {
+    title: 'Terms of Service | BOTNIST',
+    description:
+      'Terms for using botnist.com and the free BOTNIST Back-Office Audit tool: acceptable use, disclaimers, and how to contact BOTNIST.',
+    path: '/terms',
+  },
+  backOfficeAudit: {
+    title: 'Free back-office paperwork audit | BOTNIST',
+    description:
+      'Free BOTNIST Back-Office Audit for manufacturers and distributors: paste a URL, get a 0 to 100 score, evidence, and top workflows to automate first.',
+    path: '/back-office-audit',
+  },
   notFound: {
     title: 'Page Not Found | BOTNIST',
     description:
@@ -1180,6 +1192,66 @@ export const seo = {
     path: '/facts',
   },
 } satisfies Record<string, RouteSeo>
+
+export const backOfficeAuditPage = {
+  eyebrow: 'Free tool',
+  title: 'BOTNIST Back-Office Audit',
+  intro:
+    'Paste a company website URL in ChatGPT or use this page to learn what the audit checks. You get a deterministic 0 to 100 Back-Office Paperwork Score, the evidence behind each point, and the top three workflows worth a closer look. Read-only. No sign-in.',
+  signals: {
+    title: 'What it inspects on public pages',
+    items: [
+      'Order intake: downloadable order forms, email or fax PO instructions, RFQ forms.',
+      'Documents: linked PDF catalogs, price lists, credit applications, vendor forms.',
+      'Portals and EDI: customer or vendor portals, online ordering mentions.',
+      'AP and payments: remit-to lines, invoice submission instructions.',
+      'Hiring: public job posts for order entry, AP, billing, dispatch, or data entry roles.',
+      'ERP hints: Sage, Epicor, NetSuite, Acumatica, QuickBooks, ServiceTitan, and similar names on the site.',
+    ],
+  },
+  scoring: {
+    title: 'How scoring works',
+    body:
+      'Points come from fixed rules, not from a language model. Every point ties to a line of evidence with the page URL. The score is a prioritization aid from public pages only. It is not a measurement of your internal operations.',
+  },
+  workflows: {
+    title: 'Top workflows',
+    items: [
+      'Customer purchase order entry into your ERP.',
+      'Vendor invoice intake and matching.',
+      'Quote and RFQ intake and follow-up.',
+    ],
+  },
+  faqs: {
+    eyebrow: 'FAQ',
+    title: 'Audit questions',
+    intro: 'What the tool can and cannot see.',
+    items: [
+      {
+        question: 'Does the audit sign in to our ERP?',
+        answer:
+          'No. The tool reads public website pages only, within a small fetch budget, and honors robots.txt. It never logs in to your systems.',
+      },
+      {
+        question: 'What if our site blocks bots?',
+        answer:
+          'You still get a normal result labeled limited or partial read, with next steps. You can add industry, ERP, and volume hints in the tool.',
+      },
+      {
+        question: 'Where do hours estimates come from?',
+        answer:
+          'Only when you supply weekly or daily item volume. Hours use items per week times minutes per item divided by 60, same math as the order entry hours calculator.',
+        cta: { label: 'Hours calculator', href: '/order-entry/hours-calculator' },
+      },
+      {
+        question: 'How is this different from a Business Assessment?',
+        answer:
+          'The audit reads public marketing pages. A Business Assessment interviews staff, ranks repeat work in dollars, and includes a leadership readout and demo on your redacted paperwork.',
+        cta: { label: 'Business Assessment', href: '/assessment' },
+      },
+    ],
+  },
+} as const
 
 export const orderEntryHoursCalculatorPage = {
   eyebrow: 'Order entry math',
