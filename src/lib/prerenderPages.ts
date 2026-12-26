@@ -3,6 +3,7 @@ import { distributionVerticals } from '../content/distributionVerticals'
 import { fieldNoteArticles } from '../content/fieldNotes'
 import { industryFaqForSchema, industryLandings } from '../content/industryLandings'
 import { orderEntrySpokes } from '../content/orderEntrySpokes'
+import { factsFaqsForSchema } from '../content/factsPage'
 import {
   assessmentFaqJsonLd,
   assessmentServiceJsonLd,
@@ -48,10 +49,14 @@ function entry(routeSeo: RouteSeo, jsonLd: unknown[]): PrerenderPage {
   }
 }
 
-/** Indexable routes (24 URLs in sitemap). Single source for build-time HTML head injection. */
+/** Indexable routes (25 URLs in sitemap). Single source for build-time HTML head injection. */
 export function getPrerenderPages(): PrerenderPage[] {
   const pages: PrerenderPage[] = [
     entry(seo.home, [organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]),
+    entry(seo.facts, [
+      webPageJsonLd(seo.facts.path, seo.facts.title, seo.facts.description),
+      faqPageJsonLd(factsFaqsForSchema()),
+    ]),
     entry(seo.staffAssessment, [assessmentFaqJsonLd(), assessmentServiceJsonLd()]),
     entry(seo.hire, [webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)]),
     entry(seo.privacy, [webPageJsonLd(seo.privacy.path, seo.privacy.title, seo.privacy.description)]),
@@ -130,8 +135,8 @@ export function getPrerenderPages(): PrerenderPage[] {
     )
   }
 
-  if (pages.length !== 24) {
-    throw new Error(`prerender manifest: expected 24 routes, got ${pages.length}`)
+  if (pages.length !== 25) {
+    throw new Error(`prerender manifest: expected 25 routes, got ${pages.length}`)
   }
 
   // Sanity: canonical base matches site config

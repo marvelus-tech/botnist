@@ -11,6 +11,11 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://botnist.com/facts</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.76</priority>
+  </url>
+  <url>
     <loc>https://botnist.com/hire</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
+import { generateLlmArtifacts } from './generate-llm-artifacts.mjs'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -108,6 +109,12 @@ function injectRouteHead(html, page, site) {
     (block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`,
   )
 
+  if (includeCanonical) {
+    const mdHref =
+      page.path === '/' ? `${site.canonicalUrl}/index.md` : `${site.canonicalUrl}${page.path}.md`
+    socialBlock.push(`<link rel="alternate" type="text/markdown" href="${escapeHtml(mdHref)}" />`)
+  }
+
   const injection = [...socialBlock, ...jsonLdScripts].map((line) => `    ${line}`).join('\n')
   return out.replace('</head>', `${injection}\n  </head>`)
 }
@@ -134,7 +141,8 @@ const vite = await createServer({
 try {
   const mod = await vite.ssrLoadModule('/src/lib/prerenderPages.ts')
   const serverMod = await vite.ssrLoadModule('/src/entry-server.tsx')
-  const pages = [...mod.getPrerenderPages(), mod.getNotFoundPrerenderPage()]
+  const indexablePages = mod.getPrerenderPages()
+  const pages = [...indexablePages, mod.getNotFoundPrerenderPage()]
   const { site } = await vite.ssrLoadModule('/src/config/site.ts')
 
   for (const page of pages) {
@@ -149,6 +157,8 @@ try {
       `prerender: wrote ${page.out} (${page.title.length} title chars, ${page.jsonLd.length} json-ld)`,
     )
   }
+
+  generateLlmArtifacts(indexablePages, site.canonicalUrl)
 
   console.log(`prerender: OK (${pages.length} routes)`)
 } finally {

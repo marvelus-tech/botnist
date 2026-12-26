@@ -85,6 +85,11 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
             </Link>
           </li>
           <li>
+            <Link to="/facts" className="hover:underline">
+              Facts
+            </Link>
+          </li>
+          <li>
             <Link to="/privacy" className="hover:underline">
               Privacy
             </Link>

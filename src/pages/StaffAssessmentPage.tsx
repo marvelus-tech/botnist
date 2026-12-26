@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
 import { AssessmentSampleReportCta } from '../components/assessment/AssessmentSampleReportCta'
 import { AssessmentFaqs } from '../components/assessment/AssessmentFaqs'
@@ -31,6 +32,17 @@ export function StaffAssessmentPage() {
       <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
         <ErpFitSection />
         <DataHandlingSection />
+        <p className="mt-6 max-w-2xl text-sm text-muted">
+          IT reviewers can start with{' '}
+          <Link to="/facts" className="text-ink underline underline-offset-2">
+            BOTNIST facts and quick answers
+          </Link>{' '}
+          and our{' '}
+          <Link to="/privacy" className="text-ink underline underline-offset-2">
+            privacy page
+          </Link>
+          .
+        </p>
       </div>
       <AssessmentSplitFeatures />
       <AssessmentTasksNotJobs />

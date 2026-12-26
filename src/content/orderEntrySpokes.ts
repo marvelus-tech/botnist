@@ -24,6 +24,7 @@ type SpokeMeta = {
   title: string
   meta: string
   heroIntro: string
+  shortAnswer: string
   operatorsAsk: string
   sources: string[]
   publishedAt: string
@@ -48,6 +49,7 @@ export type OrderEntrySpoke = {
   erp: string
   title: string
   dek: string
+  shortAnswer: string
   path: string
   publishedAt: string
   dateModified: string
@@ -78,6 +80,7 @@ export const orderEntrySpokes: OrderEntrySpoke[] = rawSpokes.map((raw) => {
     erp: raw.erp,
     title: raw.title,
     dek: raw.heroIntro,
+    shortAnswer: raw.shortAnswer,
     path: spokeSeo.path,
     publishedAt: raw.publishedAt,
     dateModified: raw.dateModified,

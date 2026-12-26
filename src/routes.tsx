@@ -15,6 +15,7 @@ import { ResultsPage } from './pages/ResultsPage'
 import { SampleOrderEntryPage } from './pages/SampleOrderEntryPage'
 import { SampleReportPage } from './pages/SampleReportPage'
 import { StaffAssessmentPage } from './pages/StaffAssessmentPage'
+import { FactsPage } from './pages/FactsPage'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -34,6 +35,7 @@ export const appRoutes: RouteObject[] = [
       { path: '/sample-order-entry', element: <SampleOrderEntryPage /> },
       { path: '/hire', element: <HireInquiryPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/facts', element: <FactsPage /> },
       { path: '/field-notes', element: <FieldNotesIndexPage /> },
       { path: '/field-notes/:slug', element: <FieldNotesArticlePage /> },
       { path: '*', element: <NotFoundPage /> },
