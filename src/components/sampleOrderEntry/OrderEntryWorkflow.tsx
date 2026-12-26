@@ -1,573 +1,470 @@
-import { useCallback, useId, useReducer, useState } from 'react'
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import {
-  flaggedFieldId,
-  initialMockOrder,
-  sampleTiming,
+  SAMPLE_OPERATOR,
+  cloneFields,
+  destinationSteps,
+  formatUsd,
+  orderTotal,
+  sampleOrders,
   type OrderFields,
-} from './mockOrder'
-import { MockPoPreview } from './MockPoPreview'
-import { useStepAutoplay } from './useStepAutoplay'
+  type SampleOrder,
+} from './mockOrders'
+import { OrderQueue } from './OrderQueue'
+import { OrderReviewPanel, type FieldFocus } from './OrderReviewPanel'
+import { PoDocumentViewer } from './PoDocumentViewer'
+import { PostDestinations } from './PostDestinations'
+import { RunLogPanel, type RunLogEntry } from './RunLogPanel'
+import { approveBlocked, blockReason, runValidation } from './validation'
 
-const STEPS = [
-  { id: 1, label: 'Order arrives' },
-  { id: 2, label: 'Details read' },
-  { id: 3, label: 'Team reviews' },
-  { id: 4, label: 'Approved' },
-] as const
+type Phase = 'review' | 'posting' | 'done'
 
-type StepId = (typeof STEPS)[number]['id']
+type CompletedMeta = {
+  salesOrderId: string
+  logRowNumber: number
+  approved: OrderFields
+}
 
-type WorkflowState = {
-  step: StepId
-  maxReached: StepId
-  draft: OrderFields
-  approvedSnapshot: OrderFields | null
-  sentBack: boolean
+type State = {
+  selectedId: string
+  drafts: Record<string, OrderFields>
+  completed: Record<string, CompletedMeta>
+  phase: Phase
+  postingIndex: number
+  salesOrderId: string | null
+  logRowNumber: number | null
+  approvedForPost: OrderFields | null
 }
 
 type Action =
-  | { type: 'go'; step: StepId }
-  | { type: 'next' }
-  | { type: 'patch'; field: keyof OrderFields; value: string }
-  | { type: 'patch-line'; id: string; field: 'part' | 'qty' | 'price'; value: string }
-  | { type: 'approve' }
-  | { type: 'send-back' }
+  | { type: 'select'; id: string }
+  | { type: 'patch'; id: string; field: keyof OrderFields; value: string | number }
+  | { type: 'patch-line'; id: string; lineId: string; field: 'part' | 'qty' | 'unitPrice'; value: string }
+  | { type: 'start-post'; approved: OrderFields; salesOrderId: string; logRowNumber: number }
+  | { type: 'advance-post' }
+  | { type: 'finish-post'; meta: CompletedMeta }
+  | { type: 'reset-posting' }
 
-function reducer(state: WorkflowState, action: Action): WorkflowState {
+function buildInitialDrafts(): Record<string, OrderFields> {
+  return Object.fromEntries(sampleOrders.map((o) => [o.id, cloneFields(o.fields)]))
+}
+
+function composeShipTo(draft: OrderFields): string {
+  return [draft.customer, draft.shipStreet, `${draft.shipCity}, ${draft.shipState} ${draft.shipZip}`]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function applyShipPatch(draft: OrderFields, field: keyof OrderFields): OrderFields {
+  const shipFields: (keyof OrderFields)[] = ['shipStreet', 'shipCity', 'shipState', 'shipZip', 'customer']
+  if (!shipFields.includes(field)) return draft
+  return { ...draft, shipTo: composeShipTo(draft) }
+}
+
+function salesOrderIdForIndex(index: number): string {
+  return `SO-${10480 + index}`
+}
+
+function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case 'go': {
-      if (action.step > state.maxReached) return state
-      return { ...state, step: action.step, sentBack: false }
-    }
-    case 'next': {
-      const next = Math.min(4, state.step + 1) as StepId
+    case 'select': {
+      const completed = state.completed[action.id]
+      if (completed) {
+        return {
+          ...state,
+          selectedId: action.id,
+          phase: 'done',
+          postingIndex: destinationSteps.length,
+          approvedForPost: completed.approved,
+          salesOrderId: completed.salesOrderId,
+          logRowNumber: completed.logRowNumber,
+        }
+      }
       return {
         ...state,
-        step: next,
-        maxReached: Math.max(state.maxReached, next) as StepId,
-        sentBack: false,
+        selectedId: action.id,
+        phase: 'review',
+        postingIndex: 0,
+        approvedForPost: null,
+        salesOrderId: null,
+        logRowNumber: null,
       }
     }
-    case 'patch':
+    case 'patch': {
+      const current = state.drafts[action.id]
+      if (!current) return state
+      const next = applyShipPatch({ ...current, [action.field]: action.value }, action.field)
+      return { ...state, drafts: { ...state.drafts, [action.id]: next } }
+    }
+    case 'patch-line': {
+      const current = state.drafts[action.id]
+      if (!current) return state
+      const lineItems = current.lineItems.map((row) => {
+        if (row.id !== action.lineId) return row
+        if (action.field === 'qty') {
+          const qty = Number.parseInt(action.value, 10)
+          return { ...row, qty: Number.isFinite(qty) ? qty : row.qty }
+        }
+        if (action.field === 'unitPrice') {
+          const price = Number.parseFloat(action.value)
+          return { ...row, unitPrice: Number.isFinite(price) ? price : row.unitPrice }
+        }
+        return { ...row, part: action.value }
+      })
+      return { ...state, drafts: { ...state.drafts, [action.id]: { ...current, lineItems } } }
+    }
+    case 'start-post':
       return {
         ...state,
-        draft: { ...state.draft, [action.field]: action.value },
+        phase: 'posting',
+        postingIndex: 0,
+        approvedForPost: action.approved,
+        salesOrderId: action.salesOrderId,
+        logRowNumber: action.logRowNumber,
+        drafts: { ...state.drafts, [state.selectedId]: action.approved },
       }
-    case 'patch-line':
+    case 'advance-post':
+      return { ...state, postingIndex: state.postingIndex + 1 }
+    case 'finish-post':
       return {
         ...state,
-        draft: {
-          ...state.draft,
-          lineItems: state.draft.lineItems.map((row) =>
-            row.id === action.id ? { ...row, [action.field]: action.value } : row,
-          ),
+        phase: 'done',
+        postingIndex: destinationSteps.length,
+        completed: {
+          ...state.completed,
+          [state.selectedId]: action.meta,
         },
       }
-    case 'approve':
-      return {
-        ...state,
-        step: 4,
-        maxReached: 4,
-        approvedSnapshot: { ...state.draft },
-        sentBack: false,
-      }
-    case 'send-back':
-      return { ...state, sentBack: true }
+    case 'reset-posting':
+      return { ...state, phase: 'review', postingIndex: 0 }
     default:
       return state
   }
 }
 
-function CheckBadge({ status }: { status: 'matched' | 'review' }) {
-  const label = status === 'matched' ? 'Matched' : 'Check this'
-  return (
-    <span
-      className={
-        status === 'matched'
-          ? 'inline-block border border-line-strong bg-surface px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-muted'
-          : 'inline-block border border-gold bg-gold-muted px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest text-ink'
-      }
-    >
-      {label}
-    </span>
-  )
-}
-
-function formatAuditTime() {
+function logTimestamp(): string {
   return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
   }).format(new Date())
 }
 
+function nextRunId(): string {
+  return `RF-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
+}
+
+let logRowCounter = 7
+
 export function OrderEntryWorkflow() {
   const headingId = useId()
-  const [state, dispatch] = useReducer(reducer, {
-    step: 1,
-    maxReached: 1,
-    draft: initialMockOrder,
-    approvedSnapshot: null,
-    sentBack: false,
-  })
-  const [auditApprover] = useState('Jordan M. (sample reviewer)')
-  const reducedMotion = usePrefersReducedMotion()
+  const runIdRef = useRef(nextRunId())
+  const [runLog, setRunLog] = useState<RunLogEntry[]>([])
+  const [focus, setFocus] = useState<FieldFocus>({ highlight: null, highlightLineId: null })
+  const [docZoom, setDocZoom] = useState(1)
 
-  const advanceStep = useCallback(() => {
-    dispatch({ type: 'next' })
+  const [state, dispatch] = useReducer(reducer, undefined, () => ({
+    selectedId: sampleOrders[0].id,
+    drafts: buildInitialDrafts(),
+    completed: {} as Record<string, CompletedMeta>,
+    phase: 'review' as Phase,
+    postingIndex: 0,
+    approvedForPost: null,
+    salesOrderId: null,
+    logRowNumber: null,
+  }))
+
+  const appendLog = useCallback((message: string) => {
+    setRunLog((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-${prev.length}`,
+        at: logTimestamp(),
+        runId: runIdRef.current,
+        message,
+      },
+    ])
   }, [])
 
-  const { progress, showProgress, resetAutoplay } = useStepAutoplay(
-    state.step,
-    reducedMotion,
-    advanceStep,
-  )
+  useEffect(() => {
+    appendLog('Sample order desk opened (mock data only)')
+  }, [appendLog])
 
-  const goToStep = useCallback(
-    (step: StepId) => {
-      resetAutoplay()
-      dispatch({ type: 'go', step })
+  const selectedOrder = sampleOrders.find((o) => o.id === state.selectedId) ?? sampleOrders[0]
+  const draft = state.drafts[state.selectedId] ?? selectedOrder.fields
+  const checks = useMemo(() => runValidation(selectedOrder, draft), [selectedOrder, draft])
+  const locked = approveBlocked(checks)
+  const lockReasonText = blockReason(checks)
+
+  const flaggedIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const order of sampleOrders) {
+      const d = state.drafts[order.id] ?? order.fields
+      if (approveBlocked(runValidation(order, d))) ids.add(order.id)
+    }
+    return ids
+  }, [state.drafts])
+
+  const draftsTotal = useMemo(() => {
+    const map: Record<string, number> = {}
+    for (const order of sampleOrders) {
+      map[order.id] = orderTotal(state.drafts[order.id] ?? order.fields)
+    }
+    return map
+  }, [state.drafts])
+
+  const completedIds = useMemo(() => new Set(Object.keys(state.completed)), [state.completed])
+
+  const selectOrder = useCallback(
+    (id: string) => {
+      dispatch({ type: 'select', id })
+      setFocus({ highlight: null, highlightLineId: null })
+      const order = sampleOrders.find((o) => o.id === id)
+      if (order) {
+        appendLog(`Queue: opened ${order.meta.headline} (${order.meta.fileName})`)
+      }
     },
-    [resetAutoplay],
+    [appendLog],
   )
 
-  const manualNext = useCallback(() => {
-    resetAutoplay()
-    dispatch({ type: 'next' })
-  }, [resetAutoplay])
+  const handleApprove = useCallback(() => {
+    if (locked) return
+    const orderIndex = sampleOrders.findIndex((o) => o.id === state.selectedId)
+    const salesOrderId = salesOrderIdForIndex(orderIndex)
+    const logRow = logRowCounter++
+    const approved = cloneFields(draft)
+    appendLog(`${SAMPLE_OPERATOR} approved PO ${draft.poNumber}`)
+    appendLog(`Checks passed for PO ${draft.poNumber} (sample)`)
+    dispatch({ type: 'start-post', approved, salesOrderId, logRowNumber: logRow })
+  }, [appendLog, draft, locked, state.selectedId])
 
-  const manualBack = useCallback(() => {
-    if (state.step <= 1) return
-    resetAutoplay()
-    dispatch({ type: 'go', step: (state.step - 1) as StepId })
-  }, [resetAutoplay, state.step])
+  useEffect(() => {
+    if (state.phase !== 'posting' || !state.approvedForPost) return
+    if (state.postingIndex >= destinationSteps.length) {
+      appendLog(`Done: PO ${state.approvedForPost.poNumber} reached all five destinations`)
+      dispatch({
+        type: 'finish-post',
+        meta: {
+          approved: state.approvedForPost,
+          salesOrderId: state.salesOrderId ?? salesOrderIdForIndex(0),
+          logRowNumber: state.logRowNumber ?? 0,
+        },
+      })
+      return
+    }
 
-  const stepPanelId = (n: StepId) => `order-workflow-panel-${n}`
+    const step = destinationSteps[state.postingIndex]
+    const approved = state.approvedForPost
+    const timer = window.setTimeout(() => {
+      const messages: Record<string, string> = {
+        erp: `ERP: draft ${state.salesOrderId} created (${approved.lineItems.length} lines, ${formatUsd(orderTotal(approved))})`,
+        crm: `CRM: logged activity for ${approved.customer}`,
+        folder: `Folder: saved PO-${approved.poNumber}.pdf and approved-fields.json`,
+        log: `Order log: row ${state.logRowNumber} added (order-log.xlsx rebuilt)`,
+        email: `Email: confirmation to ${selectedOrder.meta.fromEmail} held in Outbox`,
+      }
+      appendLog(messages[step.key] ?? step.label)
+      dispatch({ type: 'advance-post' })
+    }, Math.max(step.durationMs, 50))
+
+    return () => window.clearTimeout(timer)
+  }, [
+    appendLog,
+    selectedOrder.meta.fromEmail,
+    state.approvedForPost,
+    state.logRowNumber,
+    state.phase,
+    state.postingIndex,
+    state.salesOrderId,
+  ])
+
+  const showReview = state.phase === 'review'
+  const showDestinations = state.phase === 'posting' || state.phase === 'done'
+  const approvedSnapshot = state.approvedForPost
 
   return (
     <section className="mt-10" aria-labelledby={headingId}>
       <h2 id={headingId} className="sr-only">
-        Sample order entry workflow
+        Sample order desk workflow
       </h2>
 
-      <div className="surface-card overflow-hidden shadow-[0_12px_40px_rgba(10,10,10,0.06)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-strong bg-surface-sunken px-4 py-2.5 sm:px-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">BOTNIST order queue · Sample</p>
-          <span className="font-mono text-[10px] uppercase tracking-widest text-ink">Inbox · 1 mock PO</span>
-        </div>
+      <DeskShell>
+        <DeskTopBar />
+        <PageHeader />
 
-        <WorkflowChrome
-          step={state.step}
-          maxReached={state.maxReached}
-          progress={progress}
-          showProgress={showProgress}
-          onGo={goToStep}
-          onBack={manualBack}
-          onNext={manualNext}
-          stepPanelId={stepPanelId}
-        />
-
-        <div className="border-t border-line-strong bg-surface p-5 sm:p-8">
-        {state.step === 1 && (
-          <div id={stepPanelId(1)} role="region" aria-label="Step 1: Order arrives">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Inbound</p>
-            <p className="mt-2 text-lg font-medium">A purchase order lands in your queue</p>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-              Email attachment, portal upload, or scan. BOTNIST reads the document; your team stays in control of what
-              gets written to your ERP.
-            </p>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
-              <MockPoPreview />
-              <div className="space-y-3 text-sm">
-                <p>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Customer </span>
-                  <br />
-                  Sample Customer A
-                </p>
-                <p>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Source </span>
-                  <br />
-                  Sample inbox · PDF attachment
-                </p>
-                <p className="text-muted">Status: waiting to be read (mock)</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {state.step === 2 && (
-          <div id={stepPanelId(2)} role="region" aria-label="Step 2: Details read">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Extracted fields</p>
-            <p className="mt-2 text-lg font-medium">Structured data with match hints</p>
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              {(
-                [
-                  ['poNumber', 'PO #', state.draft.poNumber, 'matched'],
-                  ['poDate', 'PO date', state.draft.poDate, 'matched'],
-                  ['customer', 'Customer', state.draft.customer, 'matched'],
-                  ['billTo', 'Bill to', state.draft.billTo, 'matched'],
-                  ['shipTo', 'Ship to', state.draft.shipTo, 'review'],
-                ] as const
-              ).map(([key, label, value, status]) => (
-                <div
-                  key={key}
-                  className={`p-4 ${key === flaggedFieldId ? 'gold-highlight' : 'border border-line-strong bg-surface'}`}
-                >
-                  <dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{label}</dt>
-                  <dd className="mt-2 whitespace-pre-line text-sm">{value}</dd>
-                  {key === flaggedFieldId ? (
-                    <p className="mt-2 text-xs text-muted">Ship-to differs from customer record. Confirm before post.</p>
-                  ) : null}
-                  <dd className="mt-3">
-                    <CheckBadge status={key === flaggedFieldId ? 'review' : status} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 overflow-x-auto border border-line">
-              <table className="w-full min-w-[320px] text-left text-sm">
-                <caption className="sr-only">Extracted line items</caption>
-                <thead>
-                  <tr className="border-b border-line font-mono text-[10px] uppercase tracking-widest text-muted">
-                    <th className="px-4 py-3" scope="col">
-                      Part
-                    </th>
-                    <th className="px-4 py-3" scope="col">
-                      Qty
-                    </th>
-                    <th className="px-4 py-3" scope="col">
-                      Price
-                    </th>
-                    <th className="px-4 py-3" scope="col">
-                      Check
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {state.draft.lineItems.map((row) => (
-                    <tr key={row.id} className="border-b border-line last:border-b-0">
-                      <td className="px-4 py-3 font-mono text-xs">{row.part}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{row.qty}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{row.price}</td>
-                      <td className="px-4 py-3">
-                        <CheckBadge status="matched" />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {state.step === 3 && (
-          <div id={stepPanelId(3)} role="region" aria-label="Step 3: Team reviews">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Human review</p>
-            <p className="mt-2 text-lg font-medium">Edit anything before it posts</p>
-            <p className="mt-2 max-w-2xl text-sm text-muted">
-              Nothing writes to your system until someone approves. Fix the flagged ship-to or any other field.
-            </p>
-            {state.sentBack && (
-              <p className="mt-4 border border-line bg-paper px-4 py-3 text-sm" role="status">
-                Sent back for another look (sample). In production this would return to the queue with notes.
-              </p>
+        <DeskGrid>
+          <div className="min-w-0 p-4 sm:p-6">
+            {showDestinations && approvedSnapshot ? (
+              <DoneHeader order={selectedOrder} draft={approvedSnapshot} phase={state.phase} />
+            ) : (
+              <QueueSummary order={selectedOrder} draft={draft} />
             )}
-            <div className="mt-6 space-y-4">
-              <div>
-                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-po">
-                  PO #
-                </label>
-                <input
-                  id="review-po"
-                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  value={state.draft.poNumber}
-                  onChange={(e) => dispatch({ type: 'patch', field: 'poNumber', value: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-date">
-                  PO date
-                </label>
-                <input
-                  id="review-date"
-                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  value={state.draft.poDate}
-                  onChange={(e) => dispatch({ type: 'patch', field: 'poDate', value: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-customer">
-                  Customer
-                </label>
-                <input
-                  id="review-customer"
-                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  value={state.draft.customer}
-                  onChange={(e) => dispatch({ type: 'patch', field: 'customer', value: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-bill">
-                  Bill to
-                </label>
-                <textarea
-                  id="review-bill"
-                  rows={3}
-                  className="mt-2 w-full border border-line bg-paper px-4 py-3 font-body text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                  value={state.draft.billTo}
-                  onChange={(e) => dispatch({ type: 'patch', field: 'billTo', value: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="font-mono text-[10px] uppercase tracking-widest text-muted" htmlFor="review-ship">
-                  Ship to
-                </label>
-                <textarea
-                  id="review-ship"
-                  rows={3}
-                  className="input-field mt-2 gold-highlight px-4 py-3 text-sm"
-                  value={state.draft.shipTo}
-                  onChange={(e) => dispatch({ type: 'patch', field: 'shipTo', value: e.target.value })}
-                />
-              </div>
-              <fieldset className="border border-line p-4">
-                <legend className="px-1 font-mono text-[10px] uppercase tracking-widest text-muted">Line items</legend>
-                <ul className="mt-3 space-y-4">
-                  {state.draft.lineItems.map((row, index) => (
-                    <li key={row.id} className="grid gap-3 sm:grid-cols-3">
-                      <MotionLabel id={`part-${row.id}`} text="Part" />
-                      <input
-                        id={`part-${row.id}`}
-                        aria-label={`Line ${index + 1} part number`}
-                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        value={row.part}
-                        onChange={(e) =>
-                          dispatch({ type: 'patch-line', id: row.id, field: 'part', value: e.target.value })
-                        }
-                      />
-                      <MotionLabel id={`qty-${row.id}`} text="Qty" />
-                      <input
-                        id={`qty-${row.id}`}
-                        inputMode="numeric"
-                        aria-label={`Line ${index + 1} quantity`}
-                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        value={String(row.qty)}
-                        onChange={(e) =>
-                          dispatch({ type: 'patch-line', id: row.id, field: 'qty', value: e.target.value })
-                        }
-                      />
-                      <MotionLabel id={`price-${row.id}`} text="Price" />
-                      <input
-                        id={`price-${row.id}`}
-                        aria-label={`Line ${index + 1} price`}
-                        className="border border-line bg-paper px-3 py-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        value={row.price}
-                        onChange={(e) =>
-                          dispatch({ type: 'patch-line', id: row.id, field: 'price', value: e.target.value })
-                        }
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </fieldset>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                onClick={() => {
-                  resetAutoplay()
-                  dispatch({ type: 'approve' })
-                }}
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                onClick={() => dispatch({ type: 'send-back' })}
-              >
-                Send back
-              </button>
-            </div>
-          </div>
-        )}
 
-        {state.step === 4 && state.approvedSnapshot && (
-          <div id={stepPanelId(4)} role="region" aria-label="Step 4: Approved">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Receipt</p>
-            <p className="mt-2 font-display text-2xl">Human approved</p>
-            <p className="mt-2 text-sm text-muted">
-              Mock post only: no data left this page. In production, approved fields would write to your order system.
-            </p>
-            <div className="mt-6 border border-line p-4">
-              <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted">Audit log (sample)</h3>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li>
-                  <span className="text-muted">{formatAuditTime()}</span> · {auditApprover} approved PO{' '}
-                  {state.approvedSnapshot.poNumber}
-                </li>
-                {state.approvedSnapshot.shipTo !== initialMockOrder.shipTo && (
-                  <li>
-                    <span className="text-muted">{formatAuditTime()}</span> · Ship to updated before approval (sample)
-                  </li>
-                )}
-                <li>
-                  <span className="text-muted">{formatAuditTime()}</span> · Three line items matched on read (sample)
-                </li>
-              </ul>
-            </div>
-            <SampleTimingCards />
+            {showReview ? (
+              <div className="mt-6 grid grid-cols-1 gap-4 min-[1280px]:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <DocToolbar zoom={docZoom} onZoom={setDocZoom} />
+                  <PoDocumentViewer
+                    order={selectedOrder}
+                    fields={draft}
+                    highlight={focus.highlight}
+                    highlightLineId={focus.highlightLineId}
+                    zoom={docZoom}
+                  />
+                </div>
+                <OrderReviewPanel
+                  order={selectedOrder}
+                  draft={draft}
+                  checks={checks}
+                  approveLocked={locked}
+                  lockReason={lockReasonText}
+                  onFocusField={setFocus}
+                  onPatch={(field, value) => dispatch({ type: 'patch', id: state.selectedId, field, value })}
+                  onPatchLine={(lineId, field, value) =>
+                    dispatch({ type: 'patch-line', id: state.selectedId, lineId, field, value })
+                  }
+                  onApprove={handleApprove}
+                  posting={state.phase === 'posting'}
+                />
+              </div>
+            ) : null}
+
+            {showDestinations && approvedSnapshot ? (
+              <div className="mt-8">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Destinations</p>
+                <div className="mt-4">
+                  <PostDestinations
+                    order={selectedOrder}
+                    approvedFields={approvedSnapshot}
+                    activeIndex={state.postingIndex}
+                    finished={state.phase === 'done'}
+                    salesOrderId={state.salesOrderId ?? salesOrderIdForIndex(0)}
+                    logRowNumber={state.logRowNumber ?? 0}
+                  />
+                </div>
+              </div>
+            ) : null}
           </div>
-        )}
-        </div>
-      </div>
+
+          <OrderQueue
+            orders={sampleOrders}
+            draftsTotal={draftsTotal}
+            selectedId={state.selectedId}
+            completedIds={completedIds}
+            flaggedIds={flaggedIds}
+            onSelect={selectOrder}
+          />
+        </DeskGrid>
+
+        <RunLogPanel entries={runLog} />
+      </DeskShell>
     </section>
   )
 }
 
-type WorkflowChromeProps = {
-  step: StepId
-  maxReached: StepId
-  progress: number
-  showProgress: boolean
-  onGo: (step: StepId) => void
-  onBack: () => void
-  onNext: () => void
-  stepPanelId: (n: StepId) => string
+function DeskShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="surface-card overflow-hidden shadow-[0_16px_48px_rgba(10,10,10,0.08)]">{children}</div>
+  )
 }
 
-function WorkflowChrome({
-  step,
-  maxReached,
-  progress,
-  showProgress,
-  onGo,
-  onBack,
-  onNext,
-  stepPanelId,
-}: WorkflowChromeProps) {
-  const progressId = useId()
+function DeskGrid({ children }: { children: ReactNode }) {
+  return <div className="grid lg:grid-cols-[1fr_minmax(17rem,20rem)]">{children}</div>
+}
 
+function DeskTopBar() {
+  const tabs = ['Pipeline', 'Queue', 'Colubris ERP', 'CRM', 'Folders', 'Order log', 'Outbox', 'Activity']
   return (
-    <header className="sticky top-[4.25rem] z-10 border-b border-line-strong bg-surface p-3 sm:top-16 sm:p-4">
-      <nav aria-label="Workflow steps">
-        <ol className="grid grid-cols-4 gap-1 sm:gap-2">
-          {STEPS.map((s) => {
-            const reachable = s.id <= maxReached
-            const current = s.id === step
-            const completed = s.id < step
-
-            return (
-              <li key={s.id} className="flex min-w-0 flex-col items-stretch">
-                <button
-                  type="button"
-                  disabled={!reachable}
-                  aria-current={current ? 'step' : undefined}
-                  aria-controls={stepPanelId(s.id)}
-                  onClick={() => reachable && onGo(s.id)}
-                  className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 py-1.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-h-0 sm:flex-row sm:justify-start sm:gap-2 sm:px-2 sm:py-2 ${
-                    reachable && !current ? 'hover:bg-surface-sunken rounded-md' : !reachable ? 'cursor-not-allowed text-muted' : ''
-                  }`}
-                >
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] tabular-nums ${
-                      current
-                        ? 'border-gold bg-surface text-gold-emphasis'
-                        : completed
-                          ? 'border-ink bg-ink text-paper'
-                          : reachable
-                            ? 'border-[color-mix(in_srgb,var(--color-ink)_35%,transparent)] bg-paper text-muted'
-                            : 'border-line bg-paper/60 text-muted'
-                    }`}
-                    aria-hidden
-                  >
-                    {completed ? '✓' : s.id}
-                  </span>
-                  <span
-                    className={`max-w-full font-mono text-[8px] leading-tight uppercase tracking-wide sm:text-[10px] sm:tracking-widest ${
-                      current ? 'text-gold-emphasis' : 'text-muted'
-                    }`}
-                  >
-                    <span className="sm:hidden">{s.label.split(' ')[0]}</span>
-                    <span className="hidden sm:inline">{s.label}</span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-sunken px-4 py-3 sm:px-5">
+      <div>
+        <p className="font-display text-lg leading-none">Order desk</p>
+        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-widest text-muted">Colubris Industrial · sample</p>
+      </div>
+      <nav aria-label="Sample desk sections" className="hidden flex-wrap gap-1 md:flex">
+        {tabs.map((tab, i) => (
+          <span
+            key={tab}
+            className={`rounded-md px-2 py-1 font-mono text-[9px] uppercase tracking-wide ${
+              i === 0 ? 'bg-ink text-paper' : 'text-muted'
+            }`}
+          >
+            {tab}
+            {tab === 'Outbox' ? ' · 1' : ''}
+          </span>
+        ))}
       </nav>
-
-      {showProgress && (
-        <div className="mt-3">
-          <p className="sr-only" id={progressId}>
-            Demo advances to the next step when the bar completes. Use Next to skip.
-          </p>
-          <div
-            className="h-1 w-full overflow-hidden rounded-full bg-line"
-            role="progressbar"
-            aria-labelledby={progressId}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
-          >
-            <div className="h-full origin-left bg-ink" style={{ width: `${progress * 100}%` }} />
-          </div>
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-        <button
-          type="button"
-          disabled={step <= 1}
-          onClick={onBack}
-          className="pixel-border btn-secondary disabled:opacity-40"
-        >
-          Back
-        </button>
-
-        {step < 3 ? (
-          <button
-            type="button"
-            className="pixel-border inline-flex min-h-11 items-center bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6 sm:py-3"
-            onClick={onNext}
-          >
-            Next
-          </button>
-        ) : step === 3 ? (
-          <p className="max-w-[14rem] text-right text-[11px] leading-snug text-muted sm:max-w-none">
-            Approve or send back below to finish the sample.
-          </p>
-        ) : (
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted">Complete</span>
-        )}
-      </div>
-    </header>
+      <p className="font-mono text-[10px] text-muted">{SAMPLE_OPERATOR}</p>
+    </div>
   )
 }
 
-function MotionLabel({ id, text }: { id: string; text: string }) {
+function PageHeader() {
   return (
-    <label htmlFor={id} className="sr-only sm:not-sr-only sm:font-mono sm:text-[10px] sm:uppercase sm:tracking-widest sm:text-muted">
-      {text}
-    </label>
+    <div className="border-b border-line px-4 py-5 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h3 className="font-display text-2xl text-balance sm:text-3xl">Customer POs</h3>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-muted">Uploads this hour · 1 of 50</p>
+      </div>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+        The system reads the PDF. Plain code checks it. A person approves. Then it lands in all five places. Mock data
+        only; nothing leaves this page.
+      </p>
+    </div>
   )
 }
 
-function SampleTimingCards() {
+function DocToolbar({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void }) {
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2">
-      <div className="border border-line p-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted">{sampleTiming.beforeLabel}</p>
-        <p className="mt-2 font-display text-xl">{sampleTiming.beforeValue}</p>
-      </div>
-      <div className="border border-gold bg-gold-muted p-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted">{sampleTiming.afterLabel}</p>
-        <p className="mt-2 font-display text-xl text-ink">{sampleTiming.afterValue}</p>
-      </div>
-      <p className="sm:col-span-2 text-xs text-muted">
-        Sample timings only, not results from a client engagement.
+    <div className="flex justify-end gap-2">
+      <button
+        type="button"
+        className="rounded border border-line bg-surface px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-ink"
+        onClick={() => onZoom(Math.max(0.85, zoom - 0.05))}
+      >
+        Zoom out
+      </button>
+      <button
+        type="button"
+        className="rounded border border-line bg-surface px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-ink"
+        onClick={() => onZoom(Math.min(1.15, zoom + 0.05))}
+      >
+        Zoom in
+      </button>
+    </div>
+  )
+}
+
+function QueueSummary({ order, draft }: { order: SampleOrder; draft: OrderFields }) {
+  return (
+    <div className="rounded-lg border border-line bg-surface-sunken/50 px-4 py-3">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-muted">This order</p>
+      <p className="mt-1 text-sm font-medium">
+        PO {draft.poNumber} · {order.fields.customer} · {formatUsd(orderTotal(draft))}
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        From {order.meta.contactName} &lt;{order.meta.fromEmail}&gt; · {order.meta.fileName}
+      </p>
+    </div>
+  )
+}
+
+function DoneHeader({
+  order,
+  draft,
+  phase,
+}: {
+  order: SampleOrder
+  draft: OrderFields
+  phase: Phase
+}) {
+  return (
+    <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 px-4 py-3">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-900">Operator checkpoint</p>
+      <p className="mt-1 text-sm font-medium text-emerald-950">
+        Approved by {SAMPLE_OPERATOR} · {phase === 'done' ? 'Posted to all 5 places' : 'Posting…'}
+      </p>
+      <p className="mt-1 font-mono text-[11px] text-emerald-900">
+        PO {draft.poNumber} · {formatUsd(orderTotal(draft))} · read in {order.extractionSeconds}s (sample)
       </p>
     </div>
   )
