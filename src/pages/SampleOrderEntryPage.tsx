@@ -116,7 +116,7 @@ export function SampleOrderEntryPage() {
 function WorkflowTagline() {
   return (
     <div className="mt-14 md:mt-16">
-      <p className="font-display text-2xl text-balance md:text-3xl">AI reads. Code writes. Your team approves.</p>
+      <p className="font-display text-2xl text-balance md:text-3xl">Read it. Check it. Your team approves.</p>
       <p className="mt-4 max-w-2xl leading-relaxed text-muted">
         Your system stays. The retyping goes. BOTNIST builds around the systems you already run.
       </p>
