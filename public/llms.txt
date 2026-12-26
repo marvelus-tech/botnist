@@ -54,11 +54,18 @@ Custom build after assessment and monthly build and support are separate engagem
 - Summary: How to run agent evals with functional, behavioral, and experiential scores, golden test sets, release gates, and the difference between a demo and a product.
 - Hire link for build or assessment questions: https://botnist.com/hire
 
+## Free tools
+
+- Back-Office Audit landing: https://botnist.com/back-office-audit
+- Summary: Free read-only ChatGPT plugin and MCP server. Paste a company URL, get a deterministic 0 to 100 Back-Office Paperwork Score, evidence lines, top three workflows, and optional hours when you supply volume. Public pages only, honors robots.txt, no ERP sign-in.
+- MCP endpoint: https://botnist.com/api/mcp
+
 ## Other pages
 
 - Home: https://botnist.com/
 - Book a chat / contact: https://botnist.com/hire
 - Privacy: https://botnist.com/privacy
+- Terms: https://botnist.com/terms
 
 ## Contact
 

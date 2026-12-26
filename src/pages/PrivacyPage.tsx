@@ -16,7 +16,7 @@ export function PrivacyPage() {
         <article className="max-w-2xl flex-1 py-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
           <h1 className="font-display mt-3 text-4xl">Privacy policy</h1>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted">Last updated: December 20, 2026</p>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted">Last updated: December 26, 2026</p>
 
           <div className="mt-8 space-y-6 text-base leading-relaxed text-muted">
             <p>
@@ -44,6 +44,19 @@ export function PrivacyPage() {
                 <li>Prepare scoped follow-up on assessments or builds you ask about.</li>
                 <li>Improve our site copy and workflows when patterns show confusion (aggregated, not sold).</li>
               </ul>
+            </section>
+
+            <section aria-labelledby="privacy-plugin">
+              <h2 id="privacy-plugin" className="font-display text-2xl text-ink">
+                Back-Office Audit plugin
+              </h2>
+              <p className="mt-3">
+                The free BOTNIST Back-Office Audit ChatGPT plugin sends URLs you provide to our MCP server so we can
+                fetch public pages, score paperwork signals, and return structured results. We do not require sign-in for
+                the tool. We cache public page signals per domain for up to seven days to reduce repeat load. We do not
+                store your ChatGPT account ID with those URLs. Aggregate counters (tool name, mode, latency bucket, day)
+                help us keep the service reliable.
+              </p>
             </section>
 
             <section aria-labelledby="privacy-analytics">

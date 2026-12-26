@@ -15,7 +15,11 @@
 
 For full static HTML snapshots (SEO), run `npm run build` on a machine with Playwright browsers installed and deploy that `dist`, or add a CI job that does prerender before upload.
 
-No environment variables are required for v1.
+No environment variables are required for the static site.
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_APPS_CHALLENGE_TOKEN` | Plain text served at `/.well-known/openai-apps-challenge` for Plugin Directory domain verification. Returns HTTP 404 when unset. |
 
 ### Optional analytics (postcard attribution)
 

@@ -280,6 +280,41 @@ export function faqPageJsonLd(items: { question: string; answer: string }[]) {
   }
 }
 
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.path === '/' ? base : `${base}${item.path}`,
+    })),
+  }
+}
+
+export function backOfficeAuditSoftwareJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'BOTNIST Back-Office Audit',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    description: seo.backOfficeAudit.description,
+    url: `${base}${seo.backOfficeAudit.path}`,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    provider: {
+      '@type': 'Organization',
+      name: site.name,
+      url: base,
+    },
+  }
+}
+
 export function webPageJsonLd(path: string, title: string, description: string) {
   const url = path === '/' ? base : `${base}${path}`
   return {

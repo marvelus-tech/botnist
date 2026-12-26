@@ -1,0 +1,15 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "BOTNIST Back-Office Audit",
+  "name_for_model": "botnist_back_office_audit",
+  "description_for_human": "Score a company's public website for manual back-office paperwork and see which workflows to automate first. Read-only. No sign-in.",
+  "description_for_model": "Read-only audit of a public company URL for manual back-office signals: order forms, RFQs, PDFs, AP instructions, hiring for order entry or AP, ERP mentions. Returns deterministic 0-100 score, evidence, top 3 workflows. Optional volume-based hours use items*minutes/60. No pricing in tool output.",
+  "auth": {
+    "type": "none"
+  },
+  "logo_url": "https://botnist.com/favicon.svg",
+  "contact_email": "hello@botnist.com",
+  "legal_info_url": "https://botnist.com/terms",
+  "privacy_policy_url": "https://botnist.com/privacy",
+  "website_url": "https://botnist.com/back-office-audit"
+}
