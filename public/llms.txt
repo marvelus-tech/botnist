@@ -2,6 +2,31 @@
 
 > Evidence-driven automation for US mid-market ops (40 to 400 employees) in manufacturing, distribution, logistics, construction, and industrial operations on Sage, Epicor, NetSuite, and similar ERPs.
 
+## Machine-readable copies
+
+- Full plain-text export (all indexable routes): https://botnist.com/llms-full.txt
+- Facts Q&A hub: https://botnist.com/facts (Markdown: https://botnist.com/facts.md)
+- Per-page Markdown: add `.md` to any canonical path (Home: https://botnist.com/index.md). Linked from each HTML page via `<link rel="alternate" type="text/markdown">`.
+- This file: https://botnist.com/llms.txt
+
+## Common buyer questions
+
+- How does BOTNIST automate purchase order entry without replacing our ERP? -> https://botnist.com/order-entry (Markdown: https://botnist.com/order-entry.md)
+- Can AI enter orders into NetSuite without blind autopost? -> https://botnist.com/order-entry/netsuite (Markdown: https://botnist.com/order-entry/netsuite.md)
+- Can AI enter orders into Epicor Kinetic or Prophet 21 from inbox PDFs? -> https://botnist.com/order-entry/epicor (Markdown: https://botnist.com/order-entry/epicor.md)
+- Can AI enter orders into QuickBooks from customer PO PDFs? -> https://botnist.com/order-entry/quickbooks (Markdown: https://botnist.com/order-entry/quickbooks.md)
+- Can AI enter orders into Acumatica for non-EDI customers? -> https://botnist.com/order-entry/acumatica (Markdown: https://botnist.com/order-entry/acumatica.md)
+- Can AI enter orders into Sage 100, Intacct, or X3? -> https://botnist.com/order-entry/sage (Markdown: https://botnist.com/order-entry/sage.md)
+- How do ServiceTitan and QuickBooks teams cut duplicate entry? -> https://botnist.com/order-entry/servicetitan (Markdown: https://botnist.com/order-entry/servicetitan.md)
+- How much does a BOTNIST Business Assessment cost and what is the guarantee? -> https://botnist.com/assessment (Markdown: https://botnist.com/assessment.md)
+- How does BOTNIST handle customer POs, data security, and IT approval? -> https://botnist.com/assessment, https://botnist.com/privacy, https://botnist.com/facts (Markdown: https://botnist.com/facts.md)
+- Can I see a sample automated order-entry workflow before booking a call? -> https://botnist.com/sample-order-entry and https://botnist.com/report/sample
+- How many hours a week can order-entry automation save? -> https://botnist.com/order-entry/hours-calculator (Markdown: https://botnist.com/order-entry/hours-calculator.md)
+- Does BOTNIST work with manufacturers, distributors, logistics, and construction firms? -> https://botnist.com/manufacturing, https://botnist.com/distribution, https://botnist.com/facts
+- EDI vs human-in-the-loop order entry for the long tail? -> https://botnist.com/order-entry/edi-vs-human-review (Markdown: https://botnist.com/order-entry/edi-vs-human-review.md)
+- Why does OCR still need human review before ERP post? -> https://botnist.com/order-entry/ocr-needs-human-review (Markdown: https://botnist.com/order-entry/ocr-needs-human-review.md)
+- Quick BOTNIST facts for executives and IT reviewers? -> https://botnist.com/facts
+
 ## Business Assessment (primary paid offer)
 
 - Canonical: https://botnist.com/assessment
@@ -63,6 +88,7 @@ Custom build after assessment and monthly build and support are separate engagem
 ## Other pages
 
 - Home: https://botnist.com/
+- Facts and quick answers: https://botnist.com/facts
 - Book a chat / contact: https://botnist.com/hire
 - Privacy: https://botnist.com/privacy
 - Terms: https://botnist.com/terms

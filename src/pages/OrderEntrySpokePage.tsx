@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { NotFoundPage } from './NotFoundPage'
 import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCard'
+import { ShortAnswerCallout } from '../components/orderEntry/ShortAnswerCallout'
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
@@ -39,6 +40,8 @@ export function OrderEntrySpokePage() {
     >
       <JsonLd data={orderEntrySpokeArticleJsonLd(spoke)} />
       {spoke.faqForSchema.length > 0 ? <JsonLd data={orderEntrySpokeFaqJsonLd(spoke)} /> : null}
+
+      {spoke.shortAnswer ? <ShortAnswerCallout>{spoke.shortAnswer}</ShortAnswerCallout> : null}
 
       {spoke.operatorsAsk ? (
         <aside className="mt-8 max-w-3xl border border-line bg-paper px-5 py-4">

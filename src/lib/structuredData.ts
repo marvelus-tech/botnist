@@ -259,7 +259,7 @@ export function sampleOrderEntryHowToJsonLd() {
         '@type': 'HowToStep',
         position: 4,
         name: 'Approved',
-        text: 'After approval, the workflow records who approved and when, then simulates posting into your ERP. Production integrations write through your existing sales order screens.',
+        text: 'After approval, the sample simulates five destinations (ERP draft order, CRM activity, customer folder, order log, and a confirmation email held in Outbox) with an audit run log. Production integrations write through your existing systems.',
       },
     ],
   }

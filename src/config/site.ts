@@ -1185,6 +1185,12 @@ export const seo = {
       'Parts distributors match supersessions, cores, and branch stock on every PO. Review-first PDF intake into Sage, Epicor, or NetSuite before you post.',
     path: '/distribution/parts',
   },
+  facts: {
+    title: 'BOTNIST facts and quick answers | BOTNIST',
+    description:
+      'Quotable BOTNIST facts: supported ERPs, Business Assessment From $1,500, 10-hour guarantee, data handling, and how to book a chat for mid-market ops.',
+    path: '/facts',
+  },
 } satisfies Record<string, RouteSeo>
 
 export const backOfficeAuditPage = {

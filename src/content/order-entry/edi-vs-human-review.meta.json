@@ -4,6 +4,7 @@
   "title": "EDI vs Human-Reviewed Order Entry for Mid-Market Manufacturers and Distributors",
   "meta": "EDI fits mandated big accounts. Mid-market teams still intake PDF and email POs. Compare EDI, manual CSR entry, and human-reviewed automation for the long tail.",
   "heroIntro": "Your top retail account sends EDI 850s while dozens of smaller buyers still email PDF POs with different layouts. Someone on the order desk retypes those lines while the EDI program eats budget and calendar time.",
+  "shortAnswer": "Keep EDI for mandated partners. For PDF and email POs, human-reviewed automation reads documents, maps lines to your ERP shape, and requires approval before post so you do not fund another VAN mapping for every small buyer.",
   "operatorsAsk": "Ops leaders ask whether they should keep funding EDI for a handful of giants while CSRs retype everyone else, or whether a review-first automation layer can cover the long tail without another VAN project per customer.",
   "sources": [
     "https://www.reddit.com/r/supplychain/comments/qtfa2n/maybe_not_exactly_supply_chain_but_how_do_you/",

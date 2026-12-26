@@ -4,6 +4,7 @@
   "title": "Customer PO PDF and Email to QuickBooks Sales Order (Desktop and Online)",
   "meta": "QuickBooks cannot read PO PDFs natively. Extract, review prices and SKUs, then create sales orders in Desktop or Online apps. Demo on BOTNIST.",
   "heroIntro": "Wholesale teams on QuickBooks know the rhythm: inbox ping, open PDF, highlight ship-to and PO number, alt-tab into QuickBooks, and add lines until the pick slip prints.",
+  "shortAnswer": "QuickBooks stays your ledger. BOTNIST reads customer PO PDFs, surfaces SKU and price mismatches for human approval, then creates sales orders in QuickBooks Desktop or Online through the paths your firm already uses.",
   "operatorsAsk": "Wholesale and distribution teams on QuickBooks Premier or Enterprise live in Customers > Create Sales Orders, but orders arrive as email PDFs with dozens of ship-tos and hundreds of SKUs. QuickBooks Desktop cannot import sales orders from Excel or IIF through built-in tools; Online does not ship native sales orders at all. Reddit and Intuit Community threads are full of line-by-line typing complaints and requests for approval before the order is real.",
   "sources": [
     "https://www.reddit.com/r/QuickBooks/comments/xr9d4q/email_pdf_to_sales_order_automate_sales_order/",
