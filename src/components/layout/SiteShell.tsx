@@ -113,20 +113,15 @@ export function SiteShell({ children, showSideNav = true, layout = 'editorial' }
     )
   }
 
+  const shellGridClass = navVisible
+    ? 'mx-auto grid w-full max-w-[var(--max-content)] flex-1 gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]'
+    : 'mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10'
+
   return (
     <div className="flex min-h-screen flex-col bg-paper">
       <SiteHeader />
-      <div
-        className="mx-auto grid w-full max-w-[var(--max-content)] flex-1 gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]"
-        style={{ maxWidth: 'var(--max-content)' }}
-      >
-        {navVisible ? (
-          <AnchorNav />
-        ) : (
-          <NavAside className="hidden lg:block" aria-hidden>
-            <span className="sr-only">Navigation</span>
-          </NavAside>
-        )}
+      <div className={shellGridClass} style={{ maxWidth: 'var(--max-content)' }}>
+        {navVisible ? <AnchorNav /> : null}
         <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
     </div>
