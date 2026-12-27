@@ -198,13 +198,13 @@ function TextField({
   className?: string
 }) {
   return (
-    <div className={className}>
+    <div className={`min-w-0 ${className}`}>
       <label htmlFor={id} className="font-mono text-[10px] uppercase tracking-widest text-muted">
         {label}
       </label>
       <input
         id={id}
-        className="input-field mt-1.5 text-sm"
+        className="input-field mt-1.5 min-w-0 text-sm"
         value={value}
         onFocus={onFocus}
         onChange={(e) => onChange(e.target.value)}

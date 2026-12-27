@@ -60,7 +60,7 @@ export function PoDocumentViewer({ order, fields, highlight, highlightLineId, zo
       </div>
       <div className="flex-1 overflow-auto p-3 sm:p-4">
         <div
-          className="mx-auto w-full max-w-md origin-top transition-transform duration-200 motion-reduce:transition-none"
+          className="mx-auto w-full min-w-0 max-w-full origin-top transition-transform duration-200 motion-reduce:transition-none"
           style={{ transform: `scale(${zoom})` }}
         >
           {body}

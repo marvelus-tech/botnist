@@ -292,26 +292,23 @@ export function OrderEntryWorkflow() {
         <DeskTopBar />
         <PageHeader />
 
-        <DeskGrid>
-          <div className="min-w-0 p-4 sm:p-6">
-            {showDestinations && approvedSnapshot ? (
-              <DoneHeader order={selectedOrder} draft={approvedSnapshot} phase={state.phase} />
-            ) : (
-              <QueueSummary order={selectedOrder} draft={draft} />
-            )}
-
-            {showReview ? (
-              <div className="mt-6 grid grid-cols-1 gap-4 min-[1280px]:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <DocToolbar zoom={docZoom} onZoom={setDocZoom} />
-                  <PoDocumentViewer
-                    order={selectedOrder}
-                    fields={draft}
-                    highlight={focus.highlight}
-                    highlightLineId={focus.highlightLineId}
-                    zoom={docZoom}
-                  />
-                </div>
+        <DeskGrid threeColumn={showReview}>
+          {showReview ? (
+            <>
+              <div className="col-span-full border-b border-line px-4 py-3 sm:px-6">
+                <QueueSummary order={selectedOrder} draft={draft} />
+              </div>
+              <div className="flex min-w-0 flex-col gap-2 border-b border-line p-4 sm:p-6 xl:border-b-0 xl:border-r">
+                <DocToolbar zoom={docZoom} onZoom={setDocZoom} />
+                <PoDocumentViewer
+                  order={selectedOrder}
+                  fields={draft}
+                  highlight={focus.highlight}
+                  highlightLineId={focus.highlightLineId}
+                  zoom={docZoom}
+                />
+              </div>
+              <div className="min-w-0 border-b border-line p-4 sm:p-6 xl:border-b-0 xl:border-r">
                 <OrderReviewPanel
                   order={selectedOrder}
                   draft={draft}
@@ -327,24 +324,30 @@ export function OrderEntryWorkflow() {
                   posting={state.phase === 'posting'}
                 />
               </div>
-            ) : null}
+            </>
+          ) : (
+            <div className="min-w-0 p-4 sm:p-6">
+              {showDestinations && approvedSnapshot ? (
+                <DoneHeader order={selectedOrder} draft={approvedSnapshot} phase={state.phase} />
+              ) : null}
 
-            {showDestinations && approvedSnapshot ? (
-              <div className="mt-8">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Destinations</p>
-                <div className="mt-4">
-                  <PostDestinations
-                    order={selectedOrder}
-                    approvedFields={approvedSnapshot}
-                    activeIndex={state.postingIndex}
-                    finished={state.phase === 'done'}
-                    salesOrderId={state.salesOrderId ?? salesOrderIdForIndex(0)}
-                    logRowNumber={state.logRowNumber ?? 0}
-                  />
+              {showDestinations && approvedSnapshot ? (
+                <div className="mt-8">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Destinations</p>
+                  <div className="mt-4">
+                    <PostDestinations
+                      order={selectedOrder}
+                      approvedFields={approvedSnapshot}
+                      activeIndex={state.postingIndex}
+                      finished={state.phase === 'done'}
+                      salesOrderId={state.salesOrderId ?? salesOrderIdForIndex(0)}
+                      logRowNumber={state.logRowNumber ?? 0}
+                    />
+                  </div>
                 </div>
-              </div>
-            ) : null}
-          </div>
+              ) : null}
+            </div>
+          )}
 
           <OrderQueue
             orders={sampleOrders}
@@ -368,8 +371,12 @@ function DeskShell({ children }: { children: ReactNode }) {
   )
 }
 
-function DeskGrid({ children }: { children: ReactNode }) {
-  return <div className="grid lg:grid-cols-[1fr_minmax(17rem,20rem)]">{children}</div>
+function DeskGrid({ children, threeColumn }: { children: ReactNode; threeColumn?: boolean }) {
+  const gridClass = threeColumn
+    ? 'grid grid-cols-1 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(16.25rem,18.75rem)]'
+    : 'grid grid-cols-1 lg:grid-cols-[1fr_minmax(16.25rem,18.75rem)]'
+
+  return <div className={gridClass}>{children}</div>
 }
 
 function DeskTopBar() {
