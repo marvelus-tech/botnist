@@ -29,7 +29,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             >
               BOTNIST
             </Link>
-            <span className="hidden rounded-full border border-[var(--color-line)] bg-white px-2 py-0.5 font-mono-ui text-[10px] text-[var(--color-muted)] sm:inline">
+            <span className="hidden rounded-full border border-[var(--color-line)] bg-white px-2 py-0.5 font-mono-ui text-[10px] text-[var(--color-muted)] min-[1200px]:inline">
               MockProd demo
             </span>
           </div>

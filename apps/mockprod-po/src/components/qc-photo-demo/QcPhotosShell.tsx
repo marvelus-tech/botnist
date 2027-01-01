@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import type { ChecklistViewId, QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
 import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
 import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
 import { TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
@@ -273,6 +273,7 @@ export function QcPhotosShell() {
           erpStatus={state.erpWriteStatus}
           erpDetail={state.erpWriteDetail}
           erpAt={state.erpLastWriteAt}
+          erpWriteJobId={state.erpWriteJobId}
           onClose={() => setState((s) => closeGallery(s))}
           onErp={() => setState((s) => commitErpPhotoNote(s, galleryJob.id))}
         />
@@ -288,9 +289,9 @@ function StatusPanel({
   checklistViews,
 }: {
   panel: ReturnType<typeof statusPanel>;
-  checklist?: Partial<Record<ChecklistViewId, boolean>>;
+  checklist?: Partial<Record<QcPhotoViewId, boolean>>;
   phase?: string;
-  checklistViews: { id: ChecklistViewId; label: string }[];
+  checklistViews: { id: QcPhotoViewId; label: string }[];
 }) {
   return (
     <div
@@ -726,6 +727,7 @@ function GalleryModal({
   erpStatus,
   erpDetail,
   erpAt,
+  erpWriteJobId,
   onClose,
   onErp,
 }: {
@@ -734,9 +736,11 @@ function GalleryModal({
   erpStatus: QcPhotoDemoState["erpWriteStatus"];
   erpDetail: string | null;
   erpAt: string | null;
+  erpWriteJobId: string | null;
   onClose: () => void;
   onErp: () => void;
 }) {
+  const erpForThisJob = erpWriteJobId === job.id;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="qc-gallery">
       <Card>
@@ -772,7 +776,7 @@ function GalleryModal({
           </button>
         </div>
         {shareDraft && !shareDraft.approved && <ShareDraftPanel draft={shareDraft} onApprove={() => {}} />}
-        {(erpStatus === "success" || erpStatus === "timeout") && (
+        {erpForThisJob && (erpStatus === "success" || erpStatus === "timeout") && (
           <ErpNoteCard status={erpStatus} detail={erpDetail} at={erpAt} onRetry={onErp} />
         )}
       </Card>

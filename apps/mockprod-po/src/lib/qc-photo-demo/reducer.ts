@@ -30,12 +30,25 @@ export function setSearch(state: QcPhotoDemoState, q: string): QcPhotoDemoState 
   return { ...state, searchQuery: q };
 }
 
+function withGalleryOpen(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  return {
+    ...state,
+    selectedJobId: jobId,
+    galleryJobId: jobId,
+    erpWriteStatus: "idle",
+    erpWriteDetail: null,
+    erpLastWriteAt: null,
+    erpWriteJobId: null,
+    erpSimulateTimeout: false,
+  };
+}
+
 export function selectJob(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
-  return { ...state, selectedJobId: jobId, galleryJobId: jobId };
+  return withGalleryOpen(state, jobId);
 }
 
 export function openGallery(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
-  return { ...state, galleryJobId: jobId, selectedJobId: jobId };
+  return withGalleryOpen(state, jobId);
 }
 
 export function closeGallery(state: QcPhotoDemoState): QcPhotoDemoState {
@@ -447,10 +460,11 @@ export function commitErpPhotoNote(state: QcPhotoDemoState, jobId: string): QcPh
     return {
       ...state,
       erpWriteStatus: "timeout",
+      erpWriteJobId: jobId,
       erpSimulateTimeout: false,
     };
   }
-  const count = job.photos.length;
+  const count = atShipPhotos(job, 1).length;
   const path = `Customers/${job.customerSlug}/${job.jobNumber}`;
   const detail = `JOB_PHOTOS ${job.jobNumber} · COUNT ${count} · LINK ${path}`;
   return {
@@ -458,6 +472,7 @@ export function commitErpPhotoNote(state: QcPhotoDemoState, jobId: string): QcPh
     erpWriteStatus: "success",
     erpWriteDetail: detail,
     erpLastWriteAt: QC_ERP_WRITE_AT,
+    erpWriteJobId: jobId,
     jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
   };
 }
@@ -465,13 +480,14 @@ export function commitErpPhotoNote(state: QcPhotoDemoState, jobId: string): QcPh
 export function retryErp(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
   const job = jobById(state, jobId);
   if (!job) return state;
-  const count = job.photos.length;
+  const count = atShipPhotos(job, 1).length;
   const path = `Customers/${job.customerSlug}/${job.jobNumber}`;
   return {
     ...state,
     erpWriteStatus: "success",
     erpWriteDetail: `JOB_PHOTOS ${job.jobNumber} · COUNT ${count} · LINK ${path}`,
     erpLastWriteAt: QC_ERP_WRITE_AT,
+    erpWriteJobId: jobId,
     jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
   };
 }

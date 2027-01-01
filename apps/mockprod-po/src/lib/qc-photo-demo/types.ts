@@ -49,7 +49,7 @@ export interface ActiveCapture {
   unit: number;
   phase: CapturePhase;
   folderPath: string;
-  checklistDone: Partial<Record<ChecklistViewId, boolean>>;
+  checklistDone: Partial<Record<QcPhotoViewId, boolean>>;
   blockReason?: string;
 }
 
@@ -107,6 +107,7 @@ export interface QcPhotoDemoState {
   erpSimulateTimeout?: boolean;
   erpWriteDetail: string | null;
   erpLastWriteAt: string | null;
+  erpWriteJobId: string | null;
   banner: QcBanner | null;
   photosFiledToday: number;
   unitsCompletedToday: number;

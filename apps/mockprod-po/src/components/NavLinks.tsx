@@ -26,18 +26,18 @@ function NavItem({
   href,
   label,
   active,
-  className = "",
+  displayClass = "inline-flex",
 }: {
   href: string;
   label: string;
   active: boolean;
-  className?: string;
+  displayClass?: string;
 }) {
   return (
     <Link
       href={href}
       data-nav-label={label}
-      className={`inline-flex shrink-0 items-center whitespace-nowrap ${className} ${
+      className={`${displayClass} shrink-0 items-center whitespace-nowrap ${
         active
           ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
           : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
@@ -56,23 +56,25 @@ export function NavLinks() {
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
   return (
-    <nav
-      className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5"
+    <div
+      className="flex min-w-0 flex-1 items-center gap-1.5 min-[1024px]:gap-2"
       data-testid="app-nav"
     >
-      {primaryNav.map((item) => (
-        <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
-      ))}
-      <NavItem
-        href={queueNav.href}
-        label={queueNav.label}
-        active={isActive(queueNav.href)}
-        className="hidden min-[1200px]:inline-flex"
-      />
-      <div className="relative shrink-0">
+      <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5">
+        {primaryNav.map((item) => (
+          <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
+        ))}
+        <NavItem
+          href={queueNav.href}
+          label={queueNav.label}
+          active={isActive(queueNav.href)}
+          displayClass="max-[1199px]:hidden min-[1200px]:inline-flex"
+        />
+      </div>
+      <div className="relative shrink-0" data-testid="nav-more-wrap">
         <button
           type="button"
-          className="whitespace-nowrap rounded-md border border-[var(--color-line)] px-2 py-0.5 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+          className="whitespace-nowrap rounded-md border border-[var(--color-line)] px-2 py-0.5 text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
           onClick={() => setMoreOpen((o) => !o)}
           aria-expanded={moreOpen}
           data-testid="nav-more-toggle"
@@ -80,7 +82,7 @@ export function NavLinks() {
           More
         </button>
         {moreOpen && (
-          <div className="absolute left-0 top-full z-40 mt-1 w-48 rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+          <div className="absolute right-0 top-full z-40 mt-1 w-48 rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
             <Link
               href={queueNav.href}
               className={`block px-3 py-2 hover:bg-[var(--color-surface-soft)] min-[1200px]:hidden ${
@@ -107,6 +109,6 @@ export function NavLinks() {
           </div>
         )}
       </div>
-    </nav>
+    </div>
   );
 }

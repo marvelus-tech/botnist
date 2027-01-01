@@ -1,9 +1,10 @@
-import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import type { QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
 
 const BASE = "/qc/generated";
 
 export const QC_IMAGES = {
   tag127: `${BASE}/tag-24-127.jpg`,
+  tag129: `${BASE}/tag-24-127.jpg`,
   cartFront: `${BASE}/cart-front.jpg`,
   cartNameplate: `${BASE}/cart-nameplate.jpg`,
   cartPackaging: `${BASE}/cart-packaging.jpg`,
@@ -17,7 +18,16 @@ export const QC_IMAGES = {
   reefer: `${BASE}/refrigeration-unit.jpg`,
 } as const;
 
-export type QcImageVariant = "default" | "flip" | "crop-left" | "crop-right" | "crop-tight";
+export type QcImageVariant =
+  | "default"
+  | "flip"
+  | "crop-left"
+  | "crop-right"
+  | "crop-tight"
+  | "crop-left-third"
+  | "crop-right-third"
+  | "crop-control-panel"
+  | "crop-shelving";
 
 export interface QcImageRef {
   src: string;
@@ -25,7 +35,7 @@ export interface QcImageRef {
   packagingOverlay?: boolean;
 }
 
-type ViewMap = Partial<Record<ChecklistViewId, QcImageRef>>;
+type ViewMap = Partial<Record<QcPhotoViewId, QcImageRef>>;
 
 const CART_VIEWS: ViewMap = {
   front: { src: QC_IMAGES.cartFront },
@@ -46,6 +56,14 @@ const CABINET_VIEWS: ViewMap = {
   nameplate: { src: QC_IMAGES.cabinetNameplate },
   packaging: { src: QC_IMAGES.cabinetPackaging },
   drawer: { src: QC_IMAGES.cabinetDrawers },
+};
+
+const DISPLAY_CASE_VIEWS: ViewMap = {
+  front: { src: QC_IMAGES.reefer },
+  left: { src: QC_IMAGES.reefer, variant: "crop-left-third" },
+  right: { src: QC_IMAGES.reefer, variant: "crop-right-third" },
+  control_panel: { src: QC_IMAGES.reefer, variant: "crop-control-panel" },
+  shelving_detail: { src: QC_IMAGES.reefer, variant: "crop-shelving" },
 };
 
 const TRUCK_VIEWS: ViewMap = {
@@ -70,27 +88,15 @@ const SHELF_VIEWS: ViewMap = {
   drawer: { src: QC_IMAGES.shelving, variant: "crop-left" },
 };
 
-/** Every view is the reefer asset (crops/flips only) so folders never read as shelving. */
-const REEFER_VIEWS: ViewMap = {
-  front: { src: QC_IMAGES.reefer },
-  back: { src: QC_IMAGES.reefer, variant: "flip" },
-  left: { src: QC_IMAGES.reefer, variant: "crop-left" },
-  right: { src: QC_IMAGES.reefer, variant: "crop-right" },
-  top: { src: QC_IMAGES.reefer, variant: "crop-tight" },
-  nameplate: { src: QC_IMAGES.reefer, variant: "crop-tight" },
-  packaging: { src: QC_IMAGES.reefer, variant: "flip" },
-  drawer: { src: QC_IMAGES.reefer, variant: "crop-left" },
-};
-
 const BY_JOB: Record<string, ViewMap> = {
   "24-127": CART_VIEWS,
   "24-131": CABINET_VIEWS,
   "24-118": TRUCK_VIEWS,
   "24-135": SHELF_VIEWS,
-  "24-129": REEFER_VIEWS,
+  "24-129": DISPLAY_CASE_VIEWS,
 };
 
-export function photoRefForJob(jobNumber: string, view: ChecklistViewId): QcImageRef {
+export function photoRefForJob(jobNumber: string, view: QcPhotoViewId): QcImageRef {
   const map = BY_JOB[jobNumber] ?? CART_VIEWS;
   return map[view] ?? map.front ?? { src: QC_IMAGES.cartFront };
 }

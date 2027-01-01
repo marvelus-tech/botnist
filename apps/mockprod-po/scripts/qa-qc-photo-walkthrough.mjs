@@ -34,23 +34,35 @@ async function assertImagesLoaded(page) {
 
 async function assertNavInViewport(page) {
   return page.evaluate(() => {
-    const nav = document.querySelector('[data-testid="app-nav"]');
-    if (!nav) return { ok: false, reason: "no nav" };
     const vw = window.innerWidth;
     const more = document.querySelector('[data-testid="nav-more-toggle"]');
-    if (!more) return { ok: false, reason: "no More" };
+    if (!more) return { ok: false, reason: "no More button" };
     const mr = more.getBoundingClientRect();
-    if (mr.right > vw - 2 || mr.left < 0)
-      return { ok: false, reason: "More clipped" };
-    for (const el of nav.querySelectorAll("a, button[data-testid='nav-more-toggle']")) {
-      const s = getComputedStyle(el);
-      if (s.display === "none" || s.visibility === "hidden") continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 2) continue;
-      if (r.right > vw - 2 || r.left < 0)
-        return { ok: false, reason: `${(el.textContent || "").trim()} clipped` };
-      if (el.scrollWidth > el.clientWidth + 2)
-        return { ok: false, reason: `${(el.textContent || "").trim()} truncated` };
+    if (mr.right > vw - 2 || mr.left < 0) return { ok: false, reason: "More clipped" };
+  if ((more.textContent || "").trim() !== "More") return { ok: false, reason: "More label wrong" };
+
+    const queueInBar = document.querySelector(
+      '[data-testid="app-nav"] a[href="/queue"]',
+    );
+    if (queueInBar) {
+      const qs = getComputedStyle(queueInBar);
+      if (qs.display !== "none" && queueInBar.getBoundingClientRect().width > 2) {
+        return { ok: false, reason: "Queue still in bar below 1200px" };
+      }
+    }
+
+    const primary = document.querySelector('[data-testid="app-nav"] > div:first-child');
+    if (primary) {
+      for (const el of primary.querySelectorAll("a")) {
+        const s = getComputedStyle(el);
+        if (s.display === "none" || s.visibility === "hidden") continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2) continue;
+        if (r.right > vw - 2 || r.left < 0)
+          return { ok: false, reason: `${(el.textContent || "").trim()} clipped` };
+        if (el.scrollWidth > el.clientWidth + 2)
+          return { ok: false, reason: `${(el.textContent || "").trim()} truncated` };
+      }
     }
     return { ok: true, reason: "ok" };
   });
@@ -278,6 +290,9 @@ async function main() {
   await record(page, "card-24-127-count", "Folder shows 8 photos", /8 photos/.test(count127), count127.slice(0, 40));
 
   const card129 = page.getByTestId("qc-job-card-24-129");
+  const count129 = await card129.innerText();
+  await record(page, "card-24-129-count", "Folder 6 photos", /6 photos/.test(count129), count129.slice(0, 40));
+
   let reeferThumbsOk = true;
   let badThumbSrc = "";
   for (const img of await card129.locator("img").all()) {
@@ -292,15 +307,25 @@ async function main() {
 
   await page.getByTestId("qc-job-card-24-129").click();
   await page.getByTestId("qc-gallery").waitFor();
+  const gallery129Text = await page.getByTestId("qc-gallery").innerText();
   await snapArtifact(page, "qc-demo4-gallery-24-129.png");
-  const gallery129src =
-    (await page.getByTestId("qc-gallery").locator("img").first().getAttribute("src")) ?? "";
   await record(
     page,
-    "gallery-24-129",
-    "Gallery uses reefer asset",
-    /refrigeration-unit/i.test(gallery129src),
-    gallery129src,
+    "gallery-24-129-labels",
+    "Display case views only",
+    /Left end/i.test(gallery129Text) &&
+      /Control panel/i.test(gallery129Text) &&
+      !/Drawers open/i.test(gallery129Text),
+    gallery129Text.slice(0, 80),
+  );
+  await page.getByTestId("qc-erp-write").click();
+  const erp129 = await page.getByTestId("qc-erp-result").innerText();
+  await record(
+    page,
+    "erp-24-129",
+    "ERP note for 24-129",
+    /JOB_PHOTOS 24-129/.test(erp129) && /COUNT 5/.test(erp129) && /Greer-Lowe/i.test(erp129),
+    erp129.slice(0, 60),
   );
   await closeGalleryIfOpen(page);
 

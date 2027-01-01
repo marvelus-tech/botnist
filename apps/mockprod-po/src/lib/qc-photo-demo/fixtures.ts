@@ -1,4 +1,4 @@
-import { checklistViewIdsForJob, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import { checklistViewIdsForJob, type QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
 import { photoRefForJob, TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
 import { qcShootTimestamp } from "@/lib/qc-photo-demo/dates";
 import type { JobFolder, QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
@@ -14,7 +14,7 @@ export function jobFolderPath(job: JobFolder, unit: number): string {
 function makePhoto(
   job: { id: string; jobNumber: string },
   unit: number,
-  view: ChecklistViewId,
+  view: QcPhotoViewId,
   index: number,
 ): QcPhoto {
   const ref = photoRefForJob(job.jobNumber, view);
@@ -34,7 +34,7 @@ function makePhoto(
 function seedJobPhotos(
   job: { id: string; jobNumber: string },
   units: number[],
-  views: ChecklistViewId[],
+  views: QcPhotoViewId[],
   startIndex: number,
 ): QcPhoto[] {
   const out: QcPhoto[] = [];
@@ -70,16 +70,10 @@ export function folderCardThumbnails(job: JobFolder): QcPhoto[] {
     job.jobNumber === "24-129"
       ? job.photos.filter((p) => p.src.includes("refrigeration-unit"))
       : job.photos;
-  const order: ChecklistViewId[] = [
-    "front",
-    "back",
-    "nameplate",
-    "left",
-    "packaging",
-    "right",
-    "top",
-    "drawer",
-  ];
+  const order: QcPhotoViewId[] =
+    job.jobNumber === "24-129"
+      ? ["front", "left", "right", "control_panel", "shelving_detail"]
+      : ["front", "back", "nameplate", "left", "packaging", "right", "top", "drawer"];
   const picked: QcPhoto[] = [];
   for (const v of order) {
     const p = pool.find((ph) => ph.view === v);
@@ -87,6 +81,20 @@ export function folderCardThumbnails(job: JobFolder): QcPhoto[] {
     if (picked.length >= 4) break;
   }
   return picked.length > 0 ? picked : pool.slice(-4);
+}
+
+function greer129Photos(): QcPhoto[] {
+  const job = { id: "job-24-129", jobNumber: "24-129" };
+  const tag: QcPhoto = {
+    id: "job-24-129-tag",
+    jobId: job.id,
+    unit: 1,
+    view: "job_tag",
+    src: TAG_VIEWFINDER_SRC,
+    uploadStatus: "synced",
+    capturedAtIso: qcShootTimestamp(50),
+  };
+  return [tag, ...seedJobPhotos(job, [1], checklistViewIdsForJob("24-129"), 51)];
 }
 
 function kessler127Photos(): QcPhoto[] {
@@ -133,13 +141,8 @@ const JOB_DEFS = [
     customerSlug: "Greer-Lowe",
     partNumber: "GL-1102",
     status: "open" as const,
-    extraPhotos: () =>
-      seedJobPhotos(
-        { id: "job-24-129", jobNumber: "24-129" },
-        [1],
-        checklistViewIdsForJob("24-129"),
-        50,
-      ),
+    plannedUnits: 1,
+    extraPhotos: greer129Photos,
   },
   {
     id: "job-24-135",
@@ -210,8 +213,9 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     erpWriteStatus: "idle",
     erpWriteDetail: null,
     erpLastWriteAt: null,
+    erpWriteJobId: null,
     banner: null,
-    photosFiledToday: 40,
+    photosFiledToday: 38,
     unitsCompletedToday: 6,
     offlineQueued: 0,
     undoReassign: null,

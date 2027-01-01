@@ -8,6 +8,7 @@ import {
   completeTagRead,
   confirmTagAndCapture,
   draftDentClaimReply,
+  openGallery,
   nextUnit,
   shutterTag,
   statusPanel,
@@ -57,6 +58,15 @@ test("erp timeout then retry succeeds", () => {
   assert.equal(s.erpWriteStatus, "timeout");
   s = commitErpPhotoNote(s, "job-24-131");
   assert.equal(s.erpWriteStatus, "success");
+});
+
+test("erp note uses open gallery job", () => {
+  let s = buildInitialQcPhotoDemoState();
+  s = openGallery(s, "job-24-129");
+  s = commitErpPhotoNote(s, "job-24-129");
+  assert.match(s.erpWriteDetail ?? "", /24-129/);
+  assert.match(s.erpWriteDetail ?? "", /Greer-Lowe/);
+  assert.match(s.erpWriteDetail ?? "", /COUNT 5/);
 });
 
 test("next unit clears session to waiting line", () => {

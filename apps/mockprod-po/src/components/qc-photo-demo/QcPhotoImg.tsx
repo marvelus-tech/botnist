@@ -19,16 +19,35 @@ export function QcPhotoImg({
       ? "object-[center_30%]"
       : variant === "crop-right"
         ? "object-[70%_center]"
-        : variant === "crop-tight"
-          ? "object-[50%_35%] scale-125"
-          : "object-center";
+        : variant === "crop-left-third"
+          ? "object-[18%_center]"
+          : variant === "crop-right-third"
+            ? "object-[82%_center]"
+            : variant === "crop-control-panel"
+              ? "object-[88%_78%]"
+              : variant === "crop-shelving"
+                ? "object-[52%_52%]"
+                : variant === "crop-tight"
+                  ? "object-[50%_35%]"
+                  : "object-center";
+
+  const scale =
+    variant === "crop-left-third" || variant === "crop-right-third"
+      ? "scale-[1.65]"
+      : variant === "crop-control-panel"
+        ? "scale-[2.4]"
+        : variant === "crop-shelving"
+          ? "scale-150"
+          : variant === "crop-tight"
+            ? "scale-125"
+            : "";
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <img
         src={src}
         alt={alt}
-        className={`h-full w-full object-cover ${pos} ${flip ? "-scale-x-100" : ""} ${variant === "crop-tight" ? "origin-center" : ""}`}
+        className={`h-full w-full object-cover ${pos} ${scale} ${flip ? "-scale-x-100" : ""} ${scale ? "origin-center" : ""}`}
         loading="eager"
         decoding="async"
       />
