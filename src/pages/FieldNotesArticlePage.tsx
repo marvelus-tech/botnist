@@ -34,7 +34,7 @@ export function FieldNotesArticlePage() {
             Field Notes
           </Link>
         </p>
-        <h1 className="font-display mt-3 text-3xl text-balance md:text-[2.75rem] md:leading-tight">
+        <h1 className="font-display mt-3 text-4xl text-balance md:text-5xl">
           {article.title}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">{article.dek}</p>

@@ -1,13 +1,9 @@
 import { Link } from 'react-router-dom'
-import { primaryCta } from '../../config/siteNav'
-
 const steps = [
   {
     id: 'book-chat',
     title: 'Book a chat',
     body: 'A short fit conversation on your ERP, order volume, and where paperwork slows the team. No pitch deck.',
-    href: primaryCta.href,
-    linkLabel: primaryCta.label,
   },
   {
     id: 'assessment',
@@ -20,8 +16,6 @@ const steps = [
     id: 'build-support',
     title: 'Build and support',
     body: 'Custom automations scoped after you see the evidence. Pricing follows the assessment, with optional monthly support.',
-    href: '/hire',
-    linkLabel: primaryCta.label,
   },
 ] as const
 
@@ -41,12 +35,14 @@ export function HowWeWorkSection() {
           <article key={step.id} className="surface-card p-6">
             <h3 className="font-display text-2xl">{step.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted">{step.body}</p>
-            <Link
-              to={step.href}
-              className="mt-5 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest text-ink underline decoration-gold decoration-2 underline-offset-4"
-            >
-              {step.linkLabel}
-            </Link>
+            {'href' in step && step.href && 'linkLabel' in step && step.linkLabel ? (
+              <Link
+                to={step.href}
+                className="mt-5 inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-widest text-ink underline decoration-gold decoration-2 underline-offset-4"
+              >
+                {step.linkLabel}
+              </Link>
+            ) : null}
           </article>
         ))}
       </div>

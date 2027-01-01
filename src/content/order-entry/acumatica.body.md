@@ -1,6 +1,6 @@
 # Acumatica sales order entry when you cannot rely on EDI for every customer
 
-### Who this is for
+## Who this is for
 
 You run Acumatica Cloud ERP as a distributor or manufacturer. A slice of revenue comes from retailers or OEMs on EDI. The rest of your customers send purchase orders the old way: PDF attachments, email bodies, spreadsheets, or customer service phone calls.
 
@@ -8,7 +8,7 @@ Your order desk lives on **Sales Orders (SO301000)**. The **Customer Order Nbr.*
 
 If that sounds familiar, you do not have an "EDI problem" alone. You have a **mixed intake problem**. EDI handles the compliant minority. Everyone else still depends on typing, copying, and hoping someone catches the mistake before the pick ticket prints.
 
-### Why EDI-only planning leaves gaps in Acumatica
+## Why EDI-only planning leaves gaps in Acumatica
 
 Acumatica gives a strong integration foundation: REST API, Generic Inquiries, Business Events, and customization hooks. It does not ship full X12 EDI as a turnkey module.
 
@@ -23,7 +23,7 @@ Supply chain forums say the quiet part out loud: after you price VAN fees, partn
 
 That is a rational mid-market choice. It is also why your CSR team still retypes sold-to, ship-to, requested dates, and every line into Acumatica.
 
-### What does manual Acumatica order entry look like today?
+## What does manual Acumatica order entry look like today?
 
 A typical CSR workflow, confirmed in Acumatica training docs and partner KB articles, looks like this:
 
@@ -40,7 +40,7 @@ When the customer reorders, experienced users copy a prior sales order and paste
 
 Field sales teams often cannot safely use the full SO screen. One Acumatica go-live thread describes reps using a minimal app that emails order requests to inside sales ([r/acumaticaerp 1b4cm7c](https://www.reddit.com/r/acumaticaerp/comments/1b4cm7c/order_entry_point/)). The ERP is not the bottleneck. **Intake shape** is.
 
-### Why do PDF and email orders break more often than EDI?
+## Why do PDF and email orders break more often than EDI?
 
 EDI forces structure. PDFs do not. Common failure modes from forum threads and order desk interviews:
 
@@ -55,7 +55,7 @@ EDI forces structure. PDFs do not. Common failure modes from forum threads and o
 
 EDI projects slow down on cross-reference and UOM for the same reasons ([r/acumaticaerp 1ubv28y](https://www.reddit.com/r/acumaticaerp/comments/1ubv28y/what_acumatica_teams_should_think_through_before/)). PDF intake skips the translator but **keeps the data quality risk**.
 
-### Can you force every customer onto a portal or web EDI?
+## Can you force every customer onto a portal or web EDI?
 
 Sometimes. Often not.
 
@@ -63,7 +63,7 @@ NetSuite wholesale threads mirror Acumatica teams: small garden centers and loca
 
 Web EDI (human-readable 850 in a browser) satisfies a retailer mandate without full ERP automation. Someone still keys the order into SO301000 ([r/edi 1j4hfj5](https://www.reddit.com/r/edi/comments/1j4hfj5/new_to_edi_need_basic_help/)). You have compliance, not capacity.
 
-### What is the middle path between typing and full EDI for everyone?
+## What is the middle path between typing and full EDI for everyone?
 
 Operators want three things at once:
 
@@ -85,7 +85,7 @@ The workable pattern is narrower:
 
 That is not "unattended EDI." It is **governed order entry** for the non-EDI majority.
 
-### How should EDI and non-EDI orders coexist?
+## How should EDI and non-EDI orders coexist?
 
 Teams with mixed channels need different rails:
 
@@ -98,7 +98,7 @@ Teams with mixed channels need different rails:
 
 An Acumatica 2025R1 thread highlights holds: half the orders are EDI or web and should flow; **manual** orders should stop for discussion ([r/acumaticaerp 1nq68gc](https://www.reddit.com/r/acumaticaerp/comments/1nq68gc/2025r1_cant_assign_hold_on_sales_order_if_50/)). Your automation layer should respect that split: auto-release only when policy says so.
 
-### What should you validate before anything hits SO301000?
+## What should you validate before anything hits SO301000?
 
 Use this checklist as approval screen requirements, not project scope creep:
 
@@ -126,7 +126,7 @@ Use this checklist as approval screen requirements, not project scope creep:
 
 - No open SO with the same Customer Order Nbr. for that customer.
 
-### How do you connect approval to Acumatica without a rip-and-replace?
+## How do you connect approval to Acumatica without a rip-and-replace?
 
 Technical paths teams already use:
 
@@ -137,7 +137,7 @@ Technical paths teams already use:
 
 EDI middleware already sits outside Acumatica ([r/EDISupport 1u9oka9](https://www.reddit.com/r/EDISupport/comments/1u9oka9/how_elevate_integrates_edi_with_acumatica_cloud/)). A human-reviewed intake layer fits the same architecture: **outside translation, inside ERP posting**.
 
-### What should you measure after go-live?
+## What should you measure after go-live?
 
 Skip vanity "AI accuracy" percentages. Track operations metrics:
 
@@ -149,7 +149,7 @@ Skip vanity "AI accuracy" percentages. Track operations metrics:
 
 Tie metrics to a 30/60/90 day re-measure if you run a formal automation program.
 
-### Where should you start if volume is climbing?
+## Where should you start if volume is climbing?
 
 1. **Inventory the channels:** Count orders per week by EDI, portal, PDF, email body, phone.
 2. **Sample real PDFs:** Ten customers, three POs each. Note layout variance.
@@ -159,7 +159,7 @@ Tie metrics to a 30/60/90 day re-measure if you run a formal automation program.
 
 If you lack internal time to scope this, a [Business Assessment](https://botnist.com/assessment) that interviews CSRs and quantifies retype hours in dollars is a sane first contract. BOTNIST runs those assessments with confidential interviews and demos on **your** redacted paperwork, not a toy dataset.
 
-### Try the review-first workflow on sample paperwork
+## Try the review-first workflow on sample paperwork
 
 See an interactive flow: customer PO read, fields flagged, human approval, then ERP post (simulated).
 

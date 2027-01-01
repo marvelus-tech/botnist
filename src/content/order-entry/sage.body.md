@@ -1,6 +1,6 @@
 # Sage ERP manual customer PO entry from PDF and email
 
-### Who should read this guide?
+## Who should read this guide?
 
 This guide is for US operators on **Sage 100**, **Sage Intacct**, or **Sage X3** who sell B2B and still turn customer purchase orders into **sales orders** by hand.
 
@@ -8,7 +8,7 @@ The PO arrives as a PDF attachment, a scanned image, an Excel file, or text in t
 
 If you also run work orders or production orders off that sales order (common in Sage 100 manufacturing), a typo at entry becomes a shop floor problem, not just an AR dispute.
 
-### What does the manual workflow look like in each Sage product?
+## What does the manual workflow look like in each Sage product?
 
 The screen names differ. The human steps rhyme.
 
@@ -34,7 +34,7 @@ Teams sometimes maintain a **second system** for purchasing POs and re-key into 
 
 CSR still types lines unless you add a partner automation or custom integration.
 
-### Why is PDF and email intake harder than EDI or a customer portal?
+## Why is PDF and email intake harder than EDI or a customer portal?
 
 1. **Layout variance:** Hundreds of customer-specific formats ([r/supplychain 1mg95yn](https://www.reddit.com/r/supplychain/comments/1mg95yn/anyone_find_a_way_to_cut_down_on_all_the_manual/)).
 2. **Channel sprawl:** Email, WhatsApp, text, phone notes for the same customer.
@@ -44,7 +44,7 @@ CSR still types lines unless you add a partner automation or custom integration.
 
 Procurement threads show one-person shops cutting **60 to 120 POs per week** in Sage 100 with manual email quotes and PO email-backs ([r/procurement 1kgiy7b](https://www.reddit.com/r/procurement/comments/1kgiy7b/how_are_you_guys_managing_quotes_and_orders_from/)). Customer sales order desks at distributors see similar volume with more line detail.
 
-### Can OCR or ChatGPT replace the Sage keystrokes?
+## Can OCR or ChatGPT replace the Sage keystrokes?
 
 Partially, never completely unattended.
 
@@ -56,7 +56,7 @@ Side project discussions on PO parsers note distributors still retype 20 to 40 o
 
 That is the BOTNIST pattern: **AI reads. Code writes. Your team approves.**
 
-### What are the technical paths to write an approved order into Sage?
+## What are the technical paths to write an approved order into Sage?
 
 | Sage product | Common automation paths | What you still need |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Forum consensus on Sage 100: **VI is enough** if Excel columns are stable ([r/Sa
 
 Do not start with the tool. Start with **approved data shape** your reviewer sees before write.
 
-### What should a human approval screen include?
+## What should a human approval screen include?
 
 Treat this as your functional spec.
 
@@ -96,7 +96,7 @@ Treat this as your functional spec.
 
 Only after approval should VI, BOI, or API run. Failed writes should surface to the same queue, not a generic IT inbox.
 
-### How do Sage 100, Intacct, and X3 differ for rollout?
+## How do Sage 100, Intacct, and X3 differ for rollout?
 
 **Sage 100** mid-market manufacturers
 
@@ -118,7 +118,7 @@ Only after approval should VI, BOI, or API run. Failed writes should surface to 
 
 One article cannot replace a partner scoping call, but the **intake and approval layer is shared** across all three.
 
-### Why not buy a generic OCR or order portal?
+## Why not buy a generic OCR or order portal?
 
 Category tools help **read** documents. Forums complain when:
 
@@ -130,7 +130,7 @@ Portals fail when small customers refuse logins (same story as NetSuite wholesal
 
 BOTNIST is not selling OCR. It is selling **governed automation**: your Sage stays; the inbox bridge gets smarter with staff approval required.
 
-### What metrics prove the project worked?
+## What metrics prove the project worked?
 
 Measure operations, not demo accuracy.
 
@@ -142,7 +142,7 @@ Measure operations, not demo accuracy.
 
 Re-measure at 30, 60, and 90 days if you engage a build partner with a retainer.
 
-### What are the most common Sage order entry mistakes from PDFs?
+## What are the most common Sage order entry mistakes from PDFs?
 
 These show up in credit memos and shop floor rework, not in the CSR training deck.
 
@@ -155,7 +155,7 @@ These show up in credit memos and shop floor rework, not in the CSR training dec
 
 An approval screen that highlights deltas against the last order, not only against master data, catches classes of error OCR alone will miss.
 
-### Where should you start this quarter?
+## Where should you start this quarter?
 
 1. Collect **30 real POs** across your top ten customers (PDF + email).
 2. Time your CSRs: header only vs full line entry.
@@ -165,7 +165,7 @@ An approval screen that highlights deltas against the last order, not only again
 
 If leadership does not yet know how many hours retyping costs, a confidential [Business Assessment](https://botnist.com/assessment) interviews the desk and ranks repeat work in dollars before anyone sells you integration hours.
 
-### See the approve-before-post pattern
+## See the approve-before-post pattern
 
 **[Sample order entry workflow](https://botnist.com/sample-order-entry)** (interactive demo on customer PO review).
 

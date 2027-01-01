@@ -107,12 +107,11 @@ export function HireInquiryForm() {
 
       <div>
         <label className={labelClass} htmlFor="hire-need">
-          Message or notes <span className="text-ink">*</span>
+          Message or notes
         </label>
         <textarea
           id="hire-need"
           name="need"
-          required
           rows={3}
           className={fieldClass}
           placeholder="Order volume, paperwork pain, or timing (optional detail)"

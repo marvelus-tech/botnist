@@ -26,19 +26,9 @@ BOTNIST builds a workflow between mailbox and ERP post:
 
 Read the full pattern on the [manual order entry hub](/order-entry). For channel strategy, see [EDI vs human-reviewed entry](/order-entry/edi-vs-human-review).
 
-## ERP guides distributors use most
-
-| Situation | Guide |
-| --- | --- |
-| NetSuite as corporate system | [PDF to NetSuite sales order](/order-entry/netsuite) |
-| Epicor Prophet 21 or Kinetic | [Inbox bottleneck before Epicor](/order-entry/epicor) |
-| Sage 100 or Intacct | [Sage manual PO entry](/order-entry/sage) |
-| Mixed EDI and email | [Acumatica non-EDI customers](/order-entry/acumatica) |
-| Smaller branch on QuickBooks | [Customer PO to QuickBooks sales order](/order-entry/quickbooks) |
-
 ## Vertical flavors inside distribution
 
-Not every distributor fails on the same field. Food teams fight catch weight, lot codes, and short dating. Parts teams fight supersessions, cores, and branch availability. We keep separate field notes so search and outreach stay specific without duplicating the whole hub:
+Not every distributor fails on the same field. Food teams fight catch weight, lot codes, and short dating. Parts teams fight supersessions, cores, and branch availability:
 
 - [Food distributor order entry](/distribution/food)
 - [Parts and industrial distributor order entry](/distribution/parts)
@@ -53,15 +43,9 @@ Leadership compares calculator output to another hire, overtime on cut-off days,
 
 ## Trust, samples, and Business Assessment
 
-[Try the sample workflow](/sample-order-entry) on mock data, then [book a chat](/hire?interest=staff-assessment) to run read, check, and approve on redacted paperwork from your desk.
+[Try the sample workflow](/sample-order-entry) on mock data, then [book a chat](/hire) to run read, check, and approve on redacted paperwork from your desk.
 
 The assessment fee credits toward the first month of build when you continue, and findings stay yours either way.
-
-## Operations tone, not hype
-
-Field Notes and ERP guides on this site are written for operators and IT leads at mid-market firms. Plain language, cited forum pain where relevant, and clear limits on what automation should post without a human.
-
-When you are ready to compare OCR-only paths, read [why PO scanning still needs human review](/order-entry/ocr-needs-human-review) before you wire autopost.
 
 ## Baseline the queue before you change it
 
@@ -100,5 +84,5 @@ CSRs often handle intake and RMA paperwork in the same shift. When you rank hour
 ## Next steps
 
 - [Sample order entry workflow](/sample-order-entry)
-- [Book a chat about Business Assessment](/hire?interest=staff-assessment)
+- [Book a chat](/hire)
 - [Order entry hub](/order-entry)

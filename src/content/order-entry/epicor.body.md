@@ -162,5 +162,3 @@ Start with the interactive demo on the [sample order entry workflow](https://bot
 ## Conclusion
 
 When Epicor feels slow, the constraint is often **upstream in email**, not **downstream in the order entry form**. Fix intake and review, then let Epicor do what it already does well. EDI and ECM remain valid for the right volumes; the long tail of PDF buyers needs **governed automation** that respects pricing, credit, and SKU reality.
-
-**Next step:** Review a sample inbox-to-order workflow at [botnist.com/sample-order-entry](https://botnist.com/sample-order-entry), then scope Epicor-specific delivery via [botnist.com/assessment](https://botnist.com/assessment).

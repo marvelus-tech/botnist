@@ -152,5 +152,3 @@ Explore the [sample order entry workflow](https://botnist.com/sample-order-entry
 ## Conclusion
 
 QuickBooks Desktop can run your wholesale workflow **after** the sales order exists. Customer PO PDFs will keep arriving by email. Native import will not save you. The durable approach is **extraction, validation, human approval, then programmatic SO create**, with attachments and PO numbers preserved for the warehouse and AR.
-
-**Next step:** See a reviewed PDF-to-order flow at [botnist.com/sample-order-entry](https://botnist.com/sample-order-entry), then scope QuickBooks delivery on [botnist.com/assessment](https://botnist.com/assessment).

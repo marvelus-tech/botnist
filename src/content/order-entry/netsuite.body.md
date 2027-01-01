@@ -132,5 +132,3 @@ BOTNIST builds **order-entry bridges** aligned with a simple rule: **AI reads, y
 ## Conclusion
 
 NetSuite will run your business well once the sales order is right. Customer PO PDFs will keep arriving in messy formats until your largest buyers adopt EDI or a portal. The durable fix is not hoping for a magic SuiteApp that never needs review. It is **governed extraction, master-data matching, and human approval before post**, the same control model finance already trusts on payables.
-
-**Next step:** Walk through a sample PO-to-sales-order review flow on [botnist.com/sample-order-entry](https://botnist.com/sample-order-entry), then book an [assessment](https://botnist.com/assessment) if you want measured hours and a delivery plan for NetSuite.

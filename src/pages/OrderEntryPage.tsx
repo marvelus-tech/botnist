@@ -30,16 +30,16 @@ export function OrderEntryPage() {
 
       <div className="mt-10 flex flex-wrap gap-4">
         <Link
-          to={orderEntryPage.ctas.primary.href}
+          to={orderEntryPage.ctas.secondary.href}
           className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
         >
-          {orderEntryPage.ctas.primary.label}
+          {orderEntryPage.ctas.secondary.label}
         </Link>
         <Link
-          to={orderEntryPage.ctas.secondary.href}
+          to={orderEntryPage.ctas.primary.href}
           className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
         >
-          {orderEntryPage.ctas.secondary.label}
+          {orderEntryPage.ctas.primary.label}
         </Link>
         <Link
           to="/order-entry/hours-calculator"
@@ -225,12 +225,6 @@ export function OrderEntryPage() {
             className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
           >
             {orderEntryPage.ctas.secondary.label}
-          </Link>
-          <Link
-            to={orderEntryPage.ctas.tertiary.href}
-            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
-          >
-            {orderEntryPage.ctas.tertiary.label}
           </Link>
         </div>
       </section>

@@ -3,7 +3,7 @@ import { FaqAccordion } from '../components/faq/FaqAccordion'
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
-import { primaryCta, seo, staffAssessmentBookHref } from '../config/site'
+import { primaryCta, seo } from '../config/site'
 import { getDistributionVertical, type DistributionVerticalId } from '../content/distributionVerticals'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { faqPageJsonLd, webPageJsonLd } from '../lib/structuredData'
@@ -50,16 +50,16 @@ export function DistributionVerticalPage() {
 
       <div className="mt-10 flex flex-wrap gap-4">
         <Link
-          to="/sample-order-entry"
+          to={primaryCta.href}
           className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
         >
-          Try sample workflow
+          {primaryCta.label}
         </Link>
         <Link
-          to={staffAssessmentBookHref}
+          to="/sample-order-entry"
           className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
         >
-          {primaryCta.label}
+          Try sample workflow
         </Link>
         <Link
           to="/distribution"

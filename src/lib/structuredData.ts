@@ -165,7 +165,7 @@ export function assessmentServiceJsonLd() {
     },
     offers: {
       '@type': 'Offer',
-      url: `${base}/hire?interest=staff-assessment`,
+      url: `${base}/hire`,
       priceCurrency: 'USD',
       priceSpecification: {
         '@type': 'PriceSpecification',

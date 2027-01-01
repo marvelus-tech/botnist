@@ -103,14 +103,14 @@ export function BackOfficeAuditPage() {
         </dl>
       </section>
 
-      <section className="mt-16 max-w-3xl border border-line bg-ink p-6 text-paper md:p-8">
+      <section className="mt-16 max-w-3xl border border-line bg-paper p-6 md:p-8">
         <h2 className="font-display text-2xl">Want staff interviews and a ranked report?</h2>
-        <p className="mt-3 text-sm leading-relaxed text-paper/80">
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           The free audit reads public pages. The Business Assessment maps how work actually runs through your team.
         </p>
         <Link
-          to="/assessment"
-          className="mt-6 inline-flex min-h-11 items-center border border-gold bg-gold px-5 font-mono text-xs uppercase tracking-widest text-ink"
+          to="/hire"
+          className="pixel-border mt-6 inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
         >
           {primaryCta.label}
         </Link>

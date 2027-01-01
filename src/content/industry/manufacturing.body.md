@@ -34,17 +34,6 @@ Nothing posts without an approver. Matched lines move quickly. Uncertain lines g
 
 See the [order entry hub](/order-entry) for the full pattern and ERP-specific guides.
 
-## ERP guides that match factory floors
-
-| System | Typical manufacturing pain |
-| --- | --- |
-| [Epicor](/order-entry/epicor) | Kinetic and Prophet 21 run well after the order exists; PDF POs wait in email first. |
-| [Sage](/order-entry/sage) | Sage 100 ties sales orders to work orders; typos at entry become shop floor problems. |
-| [NetSuite](/order-entry/netsuite) | Item masters and subsidiaries multiply mapping work on every non-EDI customer. |
-| [Acumatica](/order-entry/acumatica) | Mixed EDI for big box retailers and email PDF for everyone else hits the same CSR team. |
-
-If you are comparing channels before you pick software, read [EDI vs human-reviewed order entry](/order-entry/edi-vs-human-review) and [why OCR still needs a human gate](/order-entry/ocr-needs-human-review).
-
 ## Count hours before you count software licenses
 
 Order entry time is measurable. Use the [order entry hours calculator](/order-entry/hours-calculator) with your orders per day, minutes per order, and optional headcount. The math mirrors what we put on [Business Assessment](/assessment) findings: times per week, minutes each, loaded rate, fifty-two weeks.
@@ -94,5 +83,5 @@ The Business Assessment groups tasks by role, not by person. Manufacturing leade
 ## Next steps
 
 - [Try the sample workflow](/sample-order-entry) to see read, check, and approve in about a minute.
-- [Book a chat](/hire?interest=staff-assessment) about a Business Assessment to count order entry hours with your team.
+- [Book a chat](/hire) about a Business Assessment to count order entry hours with your team.
 - Return to the [manual order entry hub](/order-entry) for ERP guides and comparison articles.

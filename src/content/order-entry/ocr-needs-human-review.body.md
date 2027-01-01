@@ -185,5 +185,3 @@ Move to read-plus-review when hiring another data entry clerk is the proposed "a
 ## Conclusion
 
 OCR and PO scanning shorten the path from PDF to structured data. They do not remove the need for a **human decision** before inventory and revenue move. Failure modes are predictable: layout drift, weak matching, review fatigue, lazy approval. The fix is governance: exception-first UI, business rules, audit logs, and metrics on mis-ships, not autopost marketing.
-
-**Next step:** See approve-then-post on the [sample order entry workflow](https://botnist.com/sample-order-entry), read ERP guides on the [order entry hub](https://botnist.com/order-entry), and book a [Business Assessment](https://botnist.com/assessment) to size review workload on your redacted POs.

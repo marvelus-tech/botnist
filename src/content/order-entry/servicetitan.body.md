@@ -1,6 +1,6 @@
 # Reducing duplicate data entry between ServiceTitan and QuickBooks
 
-### Who is this for?
+## Who is this for?
 
 You run a trades or home services business: HVAC, plumbing, electrical, garage door, pest, or similar. **ServiceTitan** runs dispatch, jobs, estimates, invoices, and payments. **QuickBooks Online or QuickBooks Desktop** runs GL, tax, banking, and owner reporting.
 
@@ -8,7 +8,7 @@ You adopted the integration so nobody retypes every invoice. Yet finance still f
 
 If that is weekly life, you have an **accounting seam** problem. The seam is where operational truth meets financial truth. When the seam is sloppy, humans become the integration.
 
-### What counts as duplicate data entry at the seam?
+## What counts as duplicate data entry at the seam?
 
 Duplicate entry is broader than typing the same invoice in two systems.
 
@@ -23,7 +23,7 @@ Duplicate entry is broader than typing the same invoice in two systems.
 
 Pantheon conversations with contractors rank **systems that do not talk** and **too much duplicate data entry** among top pain themes ([r/ServiceTitanFAQ 1x1oew3](https://www.reddit.com/r/ServiceTitanFAQ/comments/1x1oew3/what_were_the_themes_you_heard_at_pantheon/)).
 
-### Why does the ServiceTitan to QuickBooks sync feel fine until it does not?
+## Why does the ServiceTitan to QuickBooks sync feel fine until it does not?
 
 Bookkeepers with high-volume clients note sync engines often work when **initial mapping** is disciplined ([r/Bookkeeping 1ujlmqh](https://www.reddit.com/r/Bookkeeping/comments/1ujlmqh/syncing_quickbooks_with_service_titan/)).
 
@@ -38,7 +38,7 @@ Common break points:
 
 A ServiceTitan FAQ thread describes **manual cleanup after every export** and discrepancies that appear only at month-end ([r/ServiceTitanFAQ 1tec57o](https://www.reddit.com/r/ServiceTitanFAQ/comments/1tec57o/is_anyone_else_struggling_to_get_servicetitan/)).
 
-### Should ServiceTitan or QuickBooks be the source of truth?
+## Should ServiceTitan or QuickBooks be the source of truth?
 
 QuickBooks Online threads about trades software stress a boring rule: **pick ownership per data type before you connect** ([r/quickbooksonline 1tqkok7](https://www.reddit.com/r/quickbooksonline/comments/1tqkok7/how_are_you_handling_the_sync_for_trades/)).
 
@@ -54,7 +54,7 @@ A practical split for many shops:
 
 When ownership is unclear, staff **re-enter** to make one system match the other. That is duplicate entry by policy failure, not laziness.
 
-### How do duplicate customers happen in QuickBooks after ServiceTitan export?
+## How do duplicate customers happen in QuickBooks after ServiceTitan export?
 
 ServiceTitan documents the issue: spacing and display name differences create a **new QBO customer** on export ([ServiceTitan help](https://help.servicetitan.com/docs/duplicate-customers-in-qb-after-exporting-from-servicetitan)).
 
@@ -69,7 +69,7 @@ Fix discipline:
 
 Prevention beats quarterly cleanup.
 
-### What is the silent failure mode finance fears most?
+## What is the silent failure mode finance fears most?
 
 Worse than a hard export error: invoice syncs to QBO **looking complete** while a mapped field was dropped (custom item, tax class, customer reference) ([r/Bookkeeping 1ujlmqh](https://www.reddit.com/r/Bookkeeping/comments/1ujlmqh/syncing_quickbooks_with_service_titan/)).
 
@@ -81,7 +81,7 @@ Defense:
 
 This is the same "human approve before post" instinct as customer PO entry, applied to **export batches**.
 
-### Why do deposits disagree between ServiceTitan, QuickBooks, and the bank?
+## Why do deposits disagree between ServiceTitan, QuickBooks, and the bank?
 
 A bookkeeping thread describes **$20k on ST deposit report not in bank** and **$50k in bank missing from ST report** ([r/Bookkeeping 1uqux5a](https://www.reddit.com/r/Bookkeeping/comments/1uqux5a/servicetitan_push_into_qbo_what_issues_have_you/)).
 
@@ -96,13 +96,13 @@ Recommended pattern from practitioners: treat ST deposit report, QBO undeposited
 
 That reduces finance re-keying deposits to "fix" symptoms.
 
-### Where does duplicate entry show up outside the invoice export?
+## Where does duplicate entry show up outside the invoice export?
 
 Large shops describe dispatch complexity: multiple job legs (diagnostic, sales visit, install), warehouse transfers, commission disputes, and **payments on account** not visible to techs until accounting applies them ([r/ServiceTitanFAQ Pantheon comment](https://www.reddit.com/r/ServiceTitanFAQ/comments/1x1oew3/what_were_the_themes_you_heard_at_pantheon/)).
 
 Those are process + visibility problems. QuickBooks sync will not fix them alone. But unclear payment application forces CSRs and techs to **re-ask** customers for money already paid: customer-facing duplicate effort.
 
-### What can you automate without breaking QuickBooks?
+## What can you automate without breaking QuickBooks?
 
 Realistic automation at the seam:
 
@@ -116,7 +116,7 @@ BOTNIST builds agent-native workflows with **AI reads, code writes, team approve
 
 That is narrower than "replace ServiceTitan." It targets **repeat repair loops** your bookkeeper already runs.
 
-### Does QuickBooks Desktop behave differently from QuickBooks Online?
+## Does QuickBooks Desktop behave differently from QuickBooks Online?
 
 Yes. Operators in ServiceTitan threads report **desktop integrations can feel worse** when exports are brittle or IT-owned ([r/ServiceTitanFAQ 1tec57o](https://www.reddit.com/r/ServiceTitanFAQ/comments/1tec57o/is_anyone_else_struggling_to_get_servicetitan/)).
 
@@ -131,7 +131,7 @@ Practical differences:
 
 The seam discipline stays the same: **one owner per data type**, batch totals same day, no silent field drops. Desktop shops still benefit from an exception queue before finance touches QBO or QBDT registers.
 
-### What should you fix in the first 30 days?
+## What should you fix in the first 30 days?
 
 **Week 1: Ownership workshop (90 minutes)**
 
@@ -156,7 +156,7 @@ The seam discipline stays the same: **one owner per data type**, batch totals sa
 
 If internal bandwidth is zero, start with a [Business Assessment](https://botnist.com/assessment) focused on finance and dispatch interviews. BOTNIST ranks repeat work in hours and dollars before proposing build scope.
 
-### How is this different from hiring another bookkeeper?
+## How is this different from hiring another bookkeeper?
 
 More headcount can speed cleanup. It does not stop **new** duplicates. You want fewer exceptions entering QBO, not faster exception typing.
 
@@ -167,7 +167,7 @@ Measure:
 - Duplicate customer creates per month.
 - Days to detect mapping drift after pricebook change.
 
-### See the review-before-post pattern on order paperwork
+## See the review-before-post pattern on order paperwork
 
 Trades shops with parts POs or vendor bills retyping into accounting follow the same human gate pattern as distributors.
 
