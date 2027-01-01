@@ -12,8 +12,8 @@ export default function DemoSuitePage() {
           </p>
           <h1 className="font-display mt-2 text-4xl">Boring automations, one screen at a time</h1>
           <p className="mt-3 max-w-2xl text-[var(--color-muted)]">
-            Six standalone demos for manufacturers and distributors. Demo 1 is live. The rest will
-            land in later phases. All data is fictional. Nothing sends or saves without an explicit
+            Six standalone demos for manufacturers and distributors. Demos 1 and 2 are live. The
+            rest will land in later phases. All data is fictional. Nothing sends or saves without an explicit
             approval step in each demo.
           </p>
           <Link

@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+.vendor-highlight {
+  background: rgba(225, 182, 80, 0.25);
+  color: var(--color-ink);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
 :root {
   --color-paper: #f6f4ef;
   --color-ink: #0a0a0a;

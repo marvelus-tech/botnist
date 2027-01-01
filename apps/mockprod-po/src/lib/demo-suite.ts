@@ -22,11 +22,11 @@ export const DEMO_SUITE: DemoSuiteEntry[] = [
   },
   {
     number: 2,
-    slug: null,
-    href: null,
+    slug: "vendor-follow-ups",
+    href: "/vendor-follow-ups",
     title: "Supplier orders and follow-ups",
     summary: "Draft supplier POs, track confirmations, and approve follow-up emails when a supplier is quiet.",
-    status: "planned",
+    status: "live",
   },
   {
     number: 3,
