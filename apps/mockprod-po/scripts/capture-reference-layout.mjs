@@ -162,7 +162,8 @@ captures.erpFailed = await capture(page, "demo1-pipeline-erp-failed.png");
 await page.goto(withShare(`/?order=${midwestId}`), { waitUntil: "networkidle" });
 await waitPipelineDone(page);
 await page.getByTestId("open-outbox-inline").click();
-await page.locator("pre").first().waitFor({ timeout: 30_000 });
+await page.getByTestId("outbox-inline").waitFor({ timeout: 30_000 });
+await page.getByText("Sent after approval").waitFor({ timeout: 15_000 });
 captures.outbox = await capture(page, "demo1-outbox-email-open.png");
 
 await browser.close();

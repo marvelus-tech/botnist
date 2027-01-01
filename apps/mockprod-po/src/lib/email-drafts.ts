@@ -10,7 +10,7 @@ export function confirmationEmailDraft(data: ExtractedPo): EmailDraftFields {
   const first = data.buyer_name.split(" ")[0] || data.buyer_name;
   return {
     to: data.buyer_email || "buyer@example.com",
-    subject: `MockProd: Purchase order ${data.po_number} received`,
+    subject: `PO ${data.po_number} received`,
     body: `Hi ${first},
 
 We received purchase order ${data.po_number} dated ${data.po_date}.

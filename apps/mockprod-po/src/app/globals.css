@@ -35,6 +35,15 @@ body {
   font-family: var(--font-serif);
 }
 
+html.mockprod-review-dim header {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+html.mockprod-review-dim main > div:first-child {
+  opacity: 0.38;
+}
+
 .font-display {
   font-family: var(--font-display);
 }

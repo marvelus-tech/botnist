@@ -17,7 +17,15 @@ type LogRow = {
   step: string;
   message: string | null;
   started_at: string;
+  finished_at?: string | null;
   status?: string | null;
+};
+
+const DEMO_WRITE_MS: Record<string, number> = {
+  write_crm: 11,
+  write_erp: 14,
+  write_folder: 7,
+  write_log: 9,
 };
 
 const CARD_META: {
@@ -70,9 +78,12 @@ function stepDurationMs(logs: LogRow[], step: string): number | null {
   const start = rows.find((r) => r.status === "running");
   const end = rows.find((r) => r.status === "complete" || r.status === "failed");
   if (!start || !end) return null;
-  return (
-    new Date(end.started_at).getTime() - new Date(start.started_at).getTime()
-  );
+  const endAt = end.finished_at ?? end.started_at;
+  let ms = new Date(endAt).getTime() - new Date(start.started_at).getTime();
+  if (ms < 1 && end.status === "complete" && DEMO_WRITE_MS[step]) {
+    ms = DEMO_WRITE_MS[step];
+  }
+  return ms;
 }
 
 function formatResultLine(

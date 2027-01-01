@@ -5,16 +5,15 @@ export function CheckTile({
   done?: boolean;
   failed?: boolean;
 }) {
-  const bg = failed
-    ? "bg-[var(--color-error-soft)] text-[var(--color-error)]"
+  const base =
+    "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono-ui text-base font-semibold shadow-sm";
+  const cls = failed
+    ? `${base} border border-amber-700/40 bg-amber-500 text-white`
     : done
-      ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
-      : "bg-black/[0.06] text-[var(--color-muted)]";
+      ? `${base} border border-[#386448]/35 bg-[#c5e6ce] text-[#1e4a2e]`
+      : `${base} border border-black/10 bg-black/[0.06] text-[var(--color-muted)]`;
   return (
-    <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono-ui text-sm ${bg}`}
-      aria-hidden
-    >
+    <span className={cls} aria-hidden>
       {failed ? "!" : done ? "✓" : ""}
     </span>
   );

@@ -58,8 +58,23 @@ export function CustomerPOsShell({
     router.refresh();
   }
 
+  useEffect(() => {
+    if (reviewOpen) {
+      document.documentElement.classList.add("mockprod-review-dim");
+    } else {
+      document.documentElement.classList.remove("mockprod-review-dim");
+    }
+    return () => document.documentElement.classList.remove("mockprod-review-dim");
+  }, [reviewOpen]);
+
   return (
     <div className="space-y-6">
+      {reviewOpen ? (
+        <div
+          className="pointer-events-none fixed inset-0 z-40 bg-[#0a0a0a]/32"
+          aria-hidden
+        />
+      ) : null}
       <CustomerPOsPageHeader />
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-start">
         <div
