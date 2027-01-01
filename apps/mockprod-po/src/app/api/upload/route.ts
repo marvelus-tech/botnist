@@ -27,9 +27,21 @@ export async function POST(request: Request) {
 
   const form = await request.formData();
   const file = form.get("file");
-  if (!(file instanceof File) || file.type !== "application/pdf") {
+  if (!(file instanceof File)) {
     return NextResponse.json(
-      { error: "A PDF file is required." },
+      {
+        error:
+          "We could not read this file. Upload a PDF, image, or email, or enter the order manually.",
+      },
+      { status: 400 },
+    );
+  }
+  if (file.type !== "application/pdf") {
+    return NextResponse.json(
+      {
+        error:
+          "We could not read this file. Upload a PDF, image, or email, or enter the order manually.",
+      },
       { status: 400 },
     );
   }

@@ -1,13 +1,19 @@
 import { OrderPipeline } from "@/components/OrderPipeline";
+import { ReferencePipelineView } from "@/components/customer-pos/ReferencePipelineView";
+import type { ValidationChip } from "@/lib/types";
 import { estimateTokenCostUsd } from "@/lib/cost";
 import { fetchOrder, fetchPipelineLogs } from "@/lib/data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ demo?: string }>;
+};
 
-export default async function OrderPage({ params }: Props) {
+export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { demo } = await searchParams;
   const order = await fetchOrder(id);
   if (!order) notFound();
 
@@ -37,7 +43,21 @@ export default async function OrderPage({ params }: Props) {
           </Link>
         ) : null}
       </div>
-      <OrderPipeline order={order} logs={logs} costUsd={costUsd} />
+      {demo === "1" ? (
+        <ReferencePipelineView
+          order={order}
+          logs={logs}
+          chips={(order.validation_json ?? []) as ValidationChip[]}
+          costUsd={costUsd}
+        />
+      ) : (
+        <OrderPipeline
+          order={order}
+          logs={logs}
+          costUsd={costUsd}
+          demoMode={false}
+        />
+      )}
     </div>
   );
 }

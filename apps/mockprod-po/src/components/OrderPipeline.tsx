@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import type { PoStatus, PurchaseOrderRow, ValidationChip } from "@/lib/types";
+import { IntegrationWritePreview } from "@/components/IntegrationWritePreview";
 import { ValidationChips } from "@/components/ValidationChips";
+import type { ExtractedPo } from "@/lib/types";
+import {
+  buildCrmPreview,
+  buildErpPreview,
+  type IntegrationWriteState,
+} from "@/lib/integration-preview";
+import { DemoPipelineFlow } from "@/components/DemoPipelineFlow";
+import { WriteDestinationsPanel } from "@/components/WriteDestinationsPanel";
+import { buildWriteDestinations } from "@/lib/write-destinations";
 const WRITE_LABELS = [
   { id: "erp", label: "ERP" },
   { id: "crm", label: "CRM" },
@@ -15,20 +25,69 @@ export function OrderPipeline({
   order,
   logs,
   costUsd,
+  demoMode = false,
 }: {
   order: PurchaseOrderRow;
-  logs: { step: string; message: string | null; started_at: string }[];
+  logs: {
+    step: string;
+    message: string | null;
+    started_at: string;
+    status?: string | null;
+  }[];
   costUsd?: number | null;
+  demoMode?: boolean;
 }) {
   const status: PoStatus = order.status;
   const chips = (order.validation_json ?? []) as ValidationChip[];
   const cost = costUsd ?? null;
+  const approvedPo =
+    (order.approved_json ?? order.extracted_json) as ExtractedPo | null;
+  const integrationState: IntegrationWriteState =
+    status === "failed"
+      ? "erp-failed"
+      : status === "done"
+        ? "posted"
+        : status === "writing"
+          ? "posting"
+          : "preview";
+
+  const destinations =
+    demoMode && ["writing", "done", "failed"].includes(status)
+      ? buildWriteDestinations(logs, status)
+      : null;
 
   const uploadToApprove =
     order.uploaded_at && order.approved_at
       ? new Date(order.approved_at).getTime() -
         new Date(order.uploaded_at).getTime()
       : null;
+
+  if (demoMode && order.status === "done") {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
+        <DemoPipelineFlow
+          order={order}
+          logs={logs}
+          chips={(order.validation_json ?? []) as ValidationChip[]}
+        />
+        <aside className="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+          <h3 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Run log
+          </h3>
+          <ul className="mt-3 max-h-[480px] space-y-2 overflow-y-auto text-xs">
+            {logs.map((l, i) => (
+              <li key={i} className="border-b border-[var(--color-line)] pb-2">
+                <span className="font-mono-ui text-[var(--color-muted)]">
+                  {new Date(l.started_at).toLocaleTimeString()}
+                </span>
+                <p>{l.message ?? l.step}</p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
@@ -48,7 +107,7 @@ export function OrderPipeline({
 
         <Step
           n={2}
-          title="Claude reads"
+          title="Read fields"
           active={status === "reading"}
           done={["needs_review", "writing", "done"].includes(status)}
         >
@@ -58,7 +117,7 @@ export function OrderPipeline({
             </p>
           ) : (
             <p className="text-sm text-[var(--color-muted)]">
-              Claude is reading the purchase order…
+              Reading the purchase order…
             </p>
           )}
         </Step>
@@ -86,34 +145,50 @@ export function OrderPipeline({
           ) : null}
         </Step>
 
-        <Step
-          n={4}
-          title="Five writes"
-          active={status === "writing"}
-          done={status === "done"}
-        >
-          <div className="flex flex-wrap gap-2">
-            {WRITE_LABELS.map((w) => {
-              const spinning = status === "writing";
-              const complete = status === "done";
-              return (
-                <div
-                  key={w.id}
-                  className={`rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm ${
-                    complete
-                      ? "bg-[var(--color-success-soft)]"
-                      : "bg-white"
-                  }`}
-                >
-                  <span className="font-mono-ui text-xs">{w.label}</span>
-                  <span className="ml-2">
-                    {complete ? "✓" : spinning ? "…" : "—"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </Step>
+        {demoMode && approvedPo && status !== "reading" ? (
+          <IntegrationWritePreview
+            erp={buildErpPreview(approvedPo, integrationState)}
+            crm={buildCrmPreview(approvedPo, integrationState)}
+            state={integrationState}
+          />
+        ) : null}
+
+        {destinations ? (
+          <WriteDestinationsPanel
+            rows={destinations}
+            orderId={order.id}
+            demoMode={demoMode}
+          />
+        ) : (
+          <Step
+            n={4}
+            title="Five writes"
+            active={status === "writing"}
+            done={status === "done"}
+          >
+            <div className="flex flex-wrap gap-2">
+              {WRITE_LABELS.map((w) => {
+                const spinning = status === "writing";
+                const complete = status === "done";
+                return (
+                  <div
+                    key={w.id}
+                    className={`rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm ${
+                      complete
+                        ? "bg-[var(--color-success-soft)]"
+                        : "bg-white"
+                    }`}
+                  >
+                    <span className="font-mono-ui text-xs">{w.label}</span>
+                    <span className="ml-2">
+                      {complete ? "✓" : spinning ? "…" : "—"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </Step>
+        )}
 
         {status === "done" ? (
           <div className="rounded-2xl bg-black/[0.035] p-5 font-mono-ui text-sm">
@@ -134,22 +209,34 @@ export function OrderPipeline({
                 {cost != null ? `$${cost.toFixed(4)}` : "n/a"}
               </li>
             </ul>
-            {order.customer_id ? (
-              <div className="mt-4 flex flex-wrap gap-3 text-xs">
-                <Link href="/erp" className="underline">
-                  ERP
+            <div className="mt-4 flex flex-wrap gap-3 text-xs">
+              {demoMode ? (
+                <Link href="/outbox" className="font-medium underline">
+                  Confirmation email is in the Outbox. Open it
                 </Link>
-                <Link href="/crm" className="underline">
-                  CRM
+              ) : null}
+              {order.customer_id ? (
+                <>
+                  <Link href="/erp" className="underline">
+                    Open in ERP
+                  </Link>
+                  <Link href="/crm" className="underline">
+                    Open in CRM
+                  </Link>
+                  <Link
+                    href={`/customers/${order.customer_id}/folder`}
+                    className="underline"
+                  >
+                    Open in customer folder
+                  </Link>
+                </>
+              ) : null}
+              {demoMode ? (
+                <Link href="/order-log" className="underline">
+                  Open order log
                 </Link>
-                <Link
-                  href={`/customers/${order.customer_id}/folder`}
-                  className="underline"
-                >
-                  Customer folder
-                </Link>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </div>
         ) : null}
       </div>

@@ -5,13 +5,16 @@
   --color-ink: #0a0a0a;
   --color-muted: #5c5c5c;
   --color-line: #0a0a0a24;
+  --color-gold: #e1b650;
+  --color-gold-soft: rgba(225, 182, 80, 0.22);
   --color-success: #386448;
   --color-success-soft: rgba(72, 120, 86, 0.18);
   --color-error: #963734;
   --color-error-soft: rgba(150, 55, 52, 0.22);
-  --color-surface: #ffffff;
+  --color-surface: #fdfcfa;
   --space-page: clamp(1.25rem, 4vw, 3.5rem);
-  --max-content: 72rem;
+  --max-content: 90rem;
+  --max-demo: min(96rem, 100%);
 }
 
 @theme inline {
@@ -32,10 +35,116 @@ body {
   font-family: var(--font-serif);
 }
 
+html.mockprod-review-dim header {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+html.mockprod-review-dim main > div:first-child {
+  opacity: 0.38;
+}
+
 .font-display {
   font-family: var(--font-display);
 }
 
 .font-mono-ui {
   font-family: var(--font-mono);
+}
+
+.demo-stage {
+  min-height: 60vh;
+}
+
+.demo-foreground {
+  filter: drop-shadow(0 28px 50px rgba(10, 10, 10, 0.12));
+}
+
+.demo-source-panel {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.08),
+    0 18px 40px -24px rgba(10, 10, 10, 0.35);
+}
+
+.demo-source-panel iframe {
+  opacity: 1;
+}
+
+.demo-source-panel-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 10rem);
+}
+
+.demo-source-doc-root {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.demo-source-doc-root .po-source-paper,
+.demo-source-doc-root .po-source-email,
+.demo-source-doc-root .po-source-legacy,
+.demo-source-doc-root .po-source-scan-wrap {
+  width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
+  min-height: calc(100% - 0.5rem);
+  margin-inline: auto;
+}
+
+.demo-source-doc-root .po-source-scan-wrap {
+  align-items: stretch;
+}
+
+.demo-source-doc-root .po-source-scan {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+}
+
+.po-source-scan-wrap {
+  min-height: 48vh;
+  align-items: center;
+}
+
+.po-source-scan {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+ 0 22px 50px -28px rgba(0, 0, 0, 0.45);
+}
+
+.demo-focus-panel {
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgba(225, 182, 80, 0.45),
+    0 20px 45px -28px rgba(10, 10, 10, 0.45);
+}
+
+.demo-cta {
+  background: var(--color-gold);
+  color: var(--color-ink);
+  box-shadow: 0 14px 40px -22px rgba(10, 10, 10, 0.55);
+}
+
+.demo-cta:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.demo-alert {
+  border-color: rgba(150, 55, 52, 0.35);
+  background: var(--color-error-soft);
+}
+
+.field-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-ink);
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
 }

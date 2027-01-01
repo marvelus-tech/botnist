@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "generate:sample-pos": "node scripts/generate-sample-pos.mjs"
+    "generate:sample-pos": "node scripts/generate-sample-pos.mjs",
+    "test": "node --import tsx --test src/lib/integration-preview.test.ts src/lib/ship-to.test.ts src/lib/demo-inbox.test.ts src/lib/demo-samples-validation.test.ts src/lib/review-blocking-audit.test.ts src/lib/po-totals-tax.test.ts src/lib/sample-pos-assets.test.ts src/lib/validation-empty-lines.test.ts src/lib/po-letterhead.test.ts src/lib/source-po-snapshot.test.ts",
+    "qa:presenter": "node scripts/qa-presenter-walkthrough.mjs",
+    "capture:reference": "node scripts/capture-reference-layout.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
@@ -32,7 +35,9 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright": "^1.49.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.19.2",
     "typescript": "^5"
   }
 }

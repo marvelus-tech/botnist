@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extractPoFromPdf } from "@/lib/xai-extract";
+import { dateColumnValue } from "@/lib/db-dates";
+import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { validatePurchaseOrder, defaultEmailDraft } from "@/lib/validation";
 import { logActivity, logPipeline } from "@/lib/audit";
 import type { ExtractedPo } from "@/lib/types";
@@ -35,7 +37,7 @@ export async function POST(_request: Request, { params }: Params) {
     return NextResponse.json({ ok: true, status: po.status });
   }
 
-  await logPipeline(id, "ai_read", "running", "Claude is reading the purchase order…");
+  await logPipeline(id, "ai_read", "running", "Reading the purchase order…");
 
   const { data: fileData, error: dlError } = await admin.storage
     .from("po-pdfs")
@@ -74,11 +76,20 @@ export async function POST(_request: Request, { params }: Params) {
     admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
   ]);
 
-  const chips = validatePurchaseOrder(
-    extracted,
-    parts ?? [],
-    customers ?? [],
-  );
+  const { data: dupes } = await admin
+    .from("purchase_orders")
+    .select("id, status, po_number, extracted_json, approved_json")
+    .eq("org_id", DEMO_ORG_ID)
+    .eq("po_number", extracted.po_number)
+    .neq("id", id);
+
+  const chips = validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {
+    duplicateMatches: filterDuplicatePoMatches(
+      dupes ?? [],
+      extracted.po_number,
+      extracted.customer_name,
+    ),
+  });
 
   const matchedCustomer = (customers ?? []).find(
     (c) =>
@@ -108,13 +119,13 @@ export async function POST(_request: Request, { params }: Params) {
     .update({
       status: "needs_review",
       po_number: extracted.po_number,
-      po_date: extracted.po_date,
+      po_date: dateColumnValue(extracted.po_date),
       customer_id: matchedCustomer?.id ?? null,
       buyer_name: extracted.buyer_name,
       buyer_email: extracted.buyer_email,
       bill_to: extracted.bill_to,
       ship_to: extracted.ship_to,
-      requested_ship_date: extracted.requested_ship_date,
+      requested_ship_date: dateColumnValue(extracted.requested_ship_date),
       subtotal: extracted.subtotal,
       tax: extracted.tax,
       freight: extracted.freight,

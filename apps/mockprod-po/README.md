@@ -4,6 +4,11 @@ Next.js App Router demo for **MockProd** purchase-order automation: PDF upload �
 
 Lives under `apps/mockprod-po` so the main [botnist.com](https://botnist.com) Vite marketing site is unchanged.
 
+## Client demo suite
+
+- **`/demos`** — index of six planned demos (demo 1 live, 2–6 placeholders).
+- **`/sample-order-entry`** — purchase order entry with happy path and error-case triggers (fixture extraction for consistent timing on preview).
+
 ## Quick start
 
 ```bash

@@ -22,10 +22,11 @@ export default async function QueuePage() {
   ) as Record<string, NonNullable<typeof orders>>;
 
   for (const o of orders ?? []) {
-    const key =
+    let key: string =
       o.status === "approving" || o.status === "writing"
         ? "writing"
         : o.status;
+    if (o.status === "failed") key = "needs_review";
     if (grouped[key]) grouped[key].push(o);
   }
 
@@ -54,7 +55,7 @@ export default async function QueuePage() {
                     <Link
                       key={card.id}
                       href={
-                        card.status === "needs_review"
+                        card.status === "needs_review" || card.status === "failed"
                           ? `/orders/${card.id}/review`
                           : `/orders/${card.id}`
                       }

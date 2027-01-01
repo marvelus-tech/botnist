@@ -6,6 +6,11 @@ export type PoStatus =
   | "done"
   | "failed";
 
+export interface PartAlternative {
+  part_number: string;
+  label?: string;
+}
+
 export interface PoLine {
   part_number: string;
   description?: string;
@@ -13,6 +18,36 @@ export interface PoLine {
   unit?: string;
   unit_price: number;
   line_total: number;
+  /** Demo / extraction: model confidence 0–1 for this line */
+  read_confidence?: number;
+  part_alternatives?: PartAlternative[];
+  source_text?: string;
+  buyer_item_number?: string;
+  /** Literal OCR on the customer PDF (source panel only) */
+  source_part_number?: string;
+  source_unit_price?: number;
+  /** Shown on the form after operator corrects a fuzzy read */
+  source_correction_label?: string;
+  corrected_from_source?: string;
+}
+
+export interface PoDemoMeta {
+  scenario?: string;
+  sampleId?: string;
+  sourceFormat?:
+    | "clean-pdf"
+    | "scan-pdf"
+    | "email-body"
+    | "modern-pdf"
+    | "serif-pdf"
+    | "legacy-text";
+  simulateErpFail?: boolean;
+  erpFailConsumed?: boolean;
+  /** PO prints a total that does not match line rollup until operator fixes */
+  declaredTotalMismatch?: boolean;
+  showcase?: boolean;
+  /** Logged when operator overrides duplicate PO block */
+  duplicateOverrideReason?: string;
 }
 
 export interface ExtractedPo {
@@ -29,6 +64,12 @@ export interface ExtractedPo {
   freight: number;
   total: number;
   requested_ship_date: string;
+  tax_rate?: number;
+  tax_label?: string;
+  payment_terms?: string;
+  ship_via?: string;
+  po_note?: string;
+  _demo?: PoDemoMeta;
 }
 
 export type ChipStatus = "pass" | "warn" | "fail" | "pending";

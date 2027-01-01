@@ -1,0 +1,64 @@
+export type DemoSuiteStatus = "live" | "planned";
+
+export interface DemoSuiteEntry {
+  number: number;
+  slug: string | null;
+  href: string | null;
+  title: string;
+  summary: string;
+  status: DemoSuiteStatus;
+}
+
+/** Six-demo suite for client walkthroughs (MockProd fictional data). */
+export const DEMO_SUITE: DemoSuiteEntry[] = [
+  {
+    number: 1,
+    slug: "sample-order-entry",
+    href: "/sample-order-entry",
+    title: "Purchase order entry",
+    summary:
+      "Read a customer PO, run checks, correct a line, and approve before anything is written to ERP, CRM, or email.",
+    status: "live",
+  },
+  {
+    number: 2,
+    slug: null,
+    href: null,
+    title: "Supplier orders and follow-ups",
+    summary: "Draft supplier POs, track confirmations, and approve follow-up emails when a supplier is quiet.",
+    status: "planned",
+  },
+  {
+    number: 3,
+    slug: null,
+    href: null,
+    title: "Freight quotes",
+    summary: "Draft carrier quote requests from order details and compare returned rates on one screen.",
+    status: "planned",
+  },
+  {
+    number: 4,
+    slug: null,
+    href: null,
+    title: "Job photo filing",
+    summary: "Photograph a job tag, then attach unit photos to the right customer job record.",
+    status: "planned",
+  },
+  {
+    number: 5,
+    slug: null,
+    href: null,
+    title: "Quote and invoice checks",
+    summary: "Compare supplier invoices to approved quotes line by line before accounts approves payment.",
+    status: "planned",
+  },
+  {
+    number: 6,
+    slug: null,
+    href: null,
+    title: "One workspace for your team",
+    summary:
+      "See customers, jobs, orders, and approvals in one place while keeping your ERP as the financial record.",
+    status: "planned",
+  },
+];

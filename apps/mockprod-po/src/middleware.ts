@@ -14,6 +14,7 @@ export async function middleware(request: NextRequest) {
   const isAuthCallback = pathname.startsWith("/auth");
   const isHealth = pathname.startsWith("/api/health");
   const isProvisionDemo = pathname.startsWith("/api/internal/provision-demo");
+  const isDemoSignIn = pathname === "/api/demo/sign-in";
 
   if (!hasPublicSupabaseEnv()) {
     if (isHealth || isProvisionDemo) {
@@ -54,7 +55,14 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isLogin && !isAuthCallback && !isHealth && !isProvisionDemo) {
+  if (
+    !user &&
+    !isLogin &&
+    !isAuthCallback &&
+    !isHealth &&
+    !isProvisionDemo &&
+    !isDemoSignIn
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
