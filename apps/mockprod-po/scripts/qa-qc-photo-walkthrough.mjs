@@ -269,13 +269,16 @@ async function main() {
   await snapArtifact(page, "qc-demo4-tag-confirmed.png");
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-checklist").waitFor();
-  await page.getByTestId("qc-viewfinder-img").waitFor();
+  await page.waitForFunction(() => {
+    const img = document.querySelector('[data-testid="qc-viewfinder-img"]');
+    return img && img.naturalWidth > 0;
+  });
   const vfCover = await assertViewfinderCover(page);
   const checkedCount = await page.evaluate(() => {
     const chips = document.querySelectorAll('[data-testid="qc-checklist"] span');
     let n = 0;
     for (const c of chips) {
-      if (c.className.includes("color-success")) n += 1;
+      if (c.className.includes("success-soft")) n += 1;
     }
     return n;
   });

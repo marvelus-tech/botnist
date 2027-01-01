@@ -493,6 +493,7 @@ function PhoneCapture({
                     : "bg-[var(--color-surface-soft)] text-[var(--color-muted)]"
                 }`}
               >
+                {checklist[v.id] ? "✓ " : ""}
                 {v.label}
               </span>
             ))}
