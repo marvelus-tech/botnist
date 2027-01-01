@@ -538,12 +538,23 @@ async function main() {
     await page.getByTestId("confidence-pick-OC-CART-04").click();
     await waitApproveEnabled(60_000);
     const confCls2 = await pillClass(shell, "Confidence");
+    const sourceText = await page.getByTestId("demo-source-document").innerText();
+    const partInput = shell.locator("tbody input").first();
+    const partVal = await partInput.inputValue();
+    const note = await page.getByTestId("line-0-corrected-note").innerText();
+    const sourceStillSmudged =
+      /OC-CART-0\?/i.test(sourceText) && /512\.50/.test(sourceText);
+    const formPicked = partVal.toUpperCase() === "OC-CART-04";
+    const noteOk = /Corrected from source:\s*OC-CART-05\?/i.test(note);
     await record(
       "F",
       "F-low-confidence-resolved",
-      "Picking catalog SKU turns Confidence green",
-      confCls2.includes("color-success"),
-      confCls2,
+      "Pick updates form only; source stays smudged; correction note shown",
+      confCls2.includes("color-success") &&
+        sourceStillSmudged &&
+        formPicked &&
+        noteOk,
+      { confCls2, sourceStillSmudged, formPicked, noteOk, partVal },
     );
     await approve();
     await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
@@ -563,12 +574,15 @@ async function main() {
     const shell = page.locator(".demo-review-shell");
     await shell.waitFor({ timeout: 60_000 });
     const header = await shell.innerText();
+    const sourceHdr = await page.getByTestId("demo-source-document").innerText();
     const contentOk =
       /7721-RQ/.test(header) &&
       /Cascade Retail Group/i.test(header) &&
       /OC-CART-04/i.test(header) &&
       /OC-CART-05/i.test(header) &&
-      /OC-SHELF-56/i.test(header);
+      /OC-SHELF-56/i.test(header) &&
+      /Regional retail/i.test(sourceHdr) &&
+      !/Industrial storage/i.test(sourceHdr);
     const shipDateCls = await pillClass(shell, "Ship date");
     const shipToCls = await pillClass(shell, "Ship-to");
     const customerCls = await pillClass(shell, "New or known customer");

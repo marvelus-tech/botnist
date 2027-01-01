@@ -23,6 +23,12 @@ export interface PoLine {
   part_alternatives?: PartAlternative[];
   source_text?: string;
   buyer_item_number?: string;
+  /** Literal OCR on the customer PDF (source panel only) */
+  source_part_number?: string;
+  source_unit_price?: number;
+  /** Shown on the form after operator corrects a fuzzy read */
+  source_correction_label?: string;
+  corrected_from_source?: string;
 }
 
 export interface PoDemoMeta {

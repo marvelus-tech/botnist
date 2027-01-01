@@ -60,6 +60,7 @@ import {
 } from "@/components/PoSourceDocument";
 import { WriteDestinationsPanel } from "@/components/WriteDestinationsPanel";
 import { buildWriteDestinations } from "@/lib/write-destinations";
+import { frozenSourcePo } from "@/lib/source-po-snapshot";
 
 export function ReviewClient({
   order,
@@ -92,6 +93,7 @@ export function ReviewClient({
     order.approved_json ?? order.extracted_json ?? emptyPo();
 
   const [form, setForm] = useState<ExtractedPo>(() => recalculatePoTotals(initial));
+  const [sourcePo] = useState(() => frozenSourcePo(initial));
   const [emailDraft, setEmailDraft] = useState(order.email_draft ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +110,30 @@ export function ReviewClient({
       return recalculatePoTotals(next);
     });
   }, []);
+
+  const pickConfidentPart = useCallback(
+    (lineIndex: number, partNumber: string, unitPrice: number) => {
+      patchForm((f) => {
+        const lines = [...f.lines];
+        const line = lines[lineIndex]!;
+        const qty = line.quantity;
+        const correction =
+          line.source_correction_label ??
+          sourcePo.lines[lineIndex]?.source_correction_label;
+        lines[lineIndex] = {
+          ...line,
+          part_number: partNumber,
+          unit_price: unitPrice,
+          line_total: Math.round(unitPrice * qty * 100) / 100,
+          read_confidence: 1,
+          part_alternatives: undefined,
+          corrected_from_source: correction,
+        };
+        return { ...f, lines };
+      });
+    },
+    [patchForm, sourcePo.lines],
+  );
 
   const scenario = (form._demo?.scenario ??
     (order.extracted_json as ExtractedPo | null)?._demo?.scenario) as
@@ -339,20 +365,7 @@ export function ReviewClient({
           line={form.lines[uncertainLineIdx]!}
           parts={parts}
           onPick={(partNumber, unitPrice) =>
-            patchForm((f) => {
-              const lines = [...f.lines];
-              const line = lines[uncertainLineIdx]!;
-              const qty = line.quantity;
-              lines[uncertainLineIdx] = {
-                ...line,
-                part_number: partNumber,
-                unit_price: unitPrice,
-                line_total: Math.round(unitPrice * qty * 100) / 100,
-                read_confidence: 1,
-                part_alternatives: undefined,
-              };
-              return { ...f, lines };
-            })
+            pickConfidentPart(uncertainLineIdx, partNumber, unitPrice)
           }
         />
       ) : null}
@@ -363,9 +376,12 @@ export function ReviewClient({
               Source: {sourceFormat}
             </p>
           ) : null}
-          <div className="demo-source-doc-root min-h-0 flex-1 overflow-y-auto rounded-xl bg-[#e8e6e0] p-4">
+          <div
+            className="demo-source-doc-root min-h-0 flex-1 overflow-y-auto rounded-xl bg-[#e8e6e0] p-4"
+            data-testid="demo-source-document"
+          >
             <PoSourceDocument
-              po={form}
+              po={sourcePo}
               highlightField={highlightField}
               errorFields={errorFields}
             />
@@ -510,6 +526,14 @@ export function ReviewClient({
                           }
                           {...link(`line-${idx}-part` as SourceFieldKey)}
                         />
+                        {line.corrected_from_source ? (
+                          <p
+                            data-testid={`line-${idx}-corrected-note`}
+                            className="mt-1 max-w-[9rem] text-[10px] leading-snug text-[var(--color-muted)]"
+                          >
+                            Corrected from source: {line.corrected_from_source}
+                          </p>
+                        ) : null}
                       </td>
                       <td className="p-2">
                         <input
@@ -702,7 +726,7 @@ export function ReviewClient({
         {useHtmlSource ? (
           <div className="max-h-[78vh] overflow-y-auto rounded-xl bg-[#e8e6e0] p-3">
             <PoSourceDocument
-              po={form}
+              po={sourcePo}
               highlightField={highlightField}
               errorFields={errorFields}
             />

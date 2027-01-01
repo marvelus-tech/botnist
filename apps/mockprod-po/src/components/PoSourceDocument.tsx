@@ -3,6 +3,7 @@
 import type { ExtractedPo } from "@/lib/types";
 import { money } from "@/lib/po-totals";
 import { getSampleById } from "@/lib/demo-samples";
+import { customerLetterheadTagline } from "@/lib/po-letterhead";
 
 export type SourceFieldKey =
   | "po_number"
@@ -285,7 +286,7 @@ function CleanPdfSource({
             {po.customer_name}
           </p>
           <p className="text-[10px] uppercase tracking-widest text-[#5a6b5a]">
-            Industrial storage & material handling
+            {customerLetterheadTagline(po.customer_name)}
           </p>
         </div>
         <div className="text-right">

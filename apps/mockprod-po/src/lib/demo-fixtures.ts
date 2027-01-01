@@ -102,6 +102,9 @@ export function fixtureForScenario(
         part_number: "OC-CART-05",
         unit_price: cart05Unit,
         line_total: cart05Unit * po.lines[0].quantity,
+        source_part_number: "OC-CART-0?",
+        source_unit_price: 512.5,
+        source_correction_label: "OC-CART-05?",
         read_confidence: 0.41,
         part_alternatives: [
           { part_number: "OC-CART-05", label: "4850 on scan" },
