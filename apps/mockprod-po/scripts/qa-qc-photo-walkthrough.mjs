@@ -32,6 +32,19 @@ async function assertImagesLoaded(page) {
   });
 }
 
+async function assertNavSingleRow(page) {
+  return page.evaluate(() => {
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    if (!nav) return { ok: false, reason: "no nav" };
+    const rect = nav.getBoundingClientRect();
+    if (rect.height > 36) return { ok: false, reason: `nav height ${Math.round(rect.height)}` };
+    const items = nav.querySelectorAll("a, button");
+    const tops = [...items].map((el) => Math.round(el.getBoundingClientRect().top));
+    if (new Set(tops).size > 1) return { ok: false, reason: "nav wrapped to multiple rows" };
+    return { ok: true, reason: "ok" };
+  });
+}
+
 async function assertNavNoOverlap(page) {
   return page.evaluate(() => {
     const nav = document.querySelector('[data-testid="app-nav"]');
@@ -134,9 +147,19 @@ async function main() {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   const navAt1024 = await assertNavNoOverlap(page);
-  await record(page, "nav-1024", "No nav overlap at 1024", navAt1024.ok, navAt1024.reason);
+  const row1024 = await assertNavSingleRow(page);
+  await record(
+    page,
+    "nav-1024",
+    "Single-row nav at 1024",
+    navAt1024.ok && row1024.ok,
+    row1024.ok ? navAt1024.reason : row1024.reason,
+  );
   await snapArtifact(page, "qc-demo4-nav-1024.png");
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
+  const row1440 = await assertNavSingleRow(page);
+  await record(page, "nav-1440", "Single-row nav at 1440", row1440.ok, row1440.reason);
 
   const status0 = await page.getByTestId("qc-status-line").innerText();
   await record(page, "landing", "Tessaro status", /24-131/.test(status0), status0);
@@ -177,20 +200,34 @@ async function main() {
   await resetQc(page);
   await page.getByTestId("qc-dent-claim-open").click();
   await page.getByTestId("qc-dent-draft-reply").click();
-  await page.getByTestId("qc-dent-reply-draft").waitFor();
-  const draftText = await page.getByTestId("qc-dent-reply-draft").innerText();
-  await snapArtifact(page, "qc-demo4-dent-claim-reply-draft.png");
+  const draftPanel = page.getByTestId("qc-dent-reply-draft");
+  await draftPanel.waitFor();
+  await draftPanel.scrollIntoViewIfNeeded();
+  await draftPanel.screenshot({ path: path.join(ARTIFACT_DIR, "qc-demo4-dent-claim-reply-draft.png") });
+  const draftText = await draftPanel.innerText();
   await record(
     page,
     "dent-draft",
-    "Reply to claims@ + Dana",
-    /claims@kessler-dunn/i.test(draftText) && /Dana|Oakmere/i.test(draftText),
-    draftText.slice(0, 50),
+    "Full reply draft + Approve",
+    /claims@kessler-dunn/i.test(draftText) &&
+      /2:38 to 2:43 PM/i.test(draftText) &&
+      /photos\.oakmere\.demo/i.test(draftText) &&
+      /Happy to discuss/i.test(draftText) &&
+      /Dana Reeves/i.test(draftText) &&
+      /Approve email/i.test(draftText),
+    draftText.slice(0, 60),
   );
   await page.getByTestId("qc-approve-share").click();
   await page.getByTestId("qc-outbox-panel").waitFor();
+  const outboxText = await page.getByTestId("qc-outbox-panel").innerText();
   await snapArtifact(page, "qc-demo4-dent-outbox.png");
-  await record(page, "dent-outbox", "Outbox panel after approve", true, "ok");
+  await record(
+    page,
+    "dent-outbox",
+    "Approved Jan 21 10:14 AM",
+    /Jan 21.*10:14 AM/i.test(outboxText),
+    outboxText.slice(0, 50),
+  );
 
   await resetQc(page);
   await ensurePresenter(page);
@@ -221,8 +258,18 @@ async function main() {
   await page.getByTestId("qc-job-card-24-131").click();
   await page.getByTestId("qc-gallery").waitFor();
   await page.getByTestId("qc-thumb-nameplate").first().waitFor();
+  const nameplateSrc =
+    (await page.getByTestId("qc-thumb-nameplate").first().locator("img").getAttribute("src")) ?? "";
+  const drawerSrc =
+    (await page.getByTestId("qc-thumb-drawer").first().locator("img").getAttribute("src")) ?? "";
   await snapArtifact(page, "qc-demo4-gallery-labels.png");
-  await record(page, "gallery-labels", "View labels on thumbs", true, "ok");
+  await record(
+    page,
+    "gallery-cabinet-assets",
+    "Cabinet nameplate + drawers photos",
+    /cabinet-nameplate/i.test(nameplateSrc) && /cabinet-drawers-open/i.test(drawerSrc),
+    `${nameplateSrc} ${drawerSrc}`,
+  );
   await closeGalleryIfOpen(page);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });

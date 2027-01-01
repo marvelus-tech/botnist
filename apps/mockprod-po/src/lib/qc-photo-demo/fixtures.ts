@@ -1,4 +1,4 @@
-import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import { checklistViewIdsForJob, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
 import { photoRefForJob } from "@/lib/qc-photo-demo/assets";
 import { qcShootTimestamp } from "@/lib/qc-photo-demo/dates";
 import type { JobFolder, QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
@@ -47,11 +47,9 @@ function seedJobPhotos(
   return out;
 }
 
-const VIEWS_ALL = CHECKLIST_VIEWS.map((v) => v.id);
-
 function tessaroPhotos(): QcPhoto[] {
   const job = { id: "job-24-131", jobNumber: "24-131" };
-  const views = VIEWS_ALL;
+  const views = checklistViewIdsForJob(job.jobNumber);
   const photos: QcPhoto[] = [];
   let idx = 20;
   for (let unit = 1; unit <= 4; unit++) {
@@ -102,8 +100,18 @@ const JOB_DEFS = [
     status: "open" as const,
     extraPhotos: () =>
       [
-        ...seedJobPhotos({ id: "job-24-127", jobNumber: "24-127" }, [1], VIEWS_ALL, 0),
-        ...seedJobPhotos({ id: "job-24-127", jobNumber: "24-127" }, [2], VIEWS_ALL, 7),
+        ...seedJobPhotos(
+          { id: "job-24-127", jobNumber: "24-127" },
+          [1],
+          checklistViewIdsForJob("24-127"),
+          0,
+        ),
+        ...seedJobPhotos(
+          { id: "job-24-127", jobNumber: "24-127" },
+          [2],
+          checklistViewIdsForJob("24-127"),
+          checklistViewIdsForJob("24-127").length,
+        ),
       ],
   },
   {
@@ -114,7 +122,12 @@ const JOB_DEFS = [
     partNumber: "GL-1102",
     status: "open" as const,
     extraPhotos: () =>
-      seedJobPhotos({ id: "job-24-129", jobNumber: "24-129" }, [1], VIEWS_ALL, 50),
+      seedJobPhotos(
+        { id: "job-24-129", jobNumber: "24-129" },
+        [1],
+        checklistViewIdsForJob("24-129"),
+        50,
+      ),
   },
   {
     id: "job-24-135",
@@ -124,7 +137,12 @@ const JOB_DEFS = [
     partNumber: "CP-LAB-18",
     status: "open" as const,
     extraPhotos: () =>
-      seedJobPhotos({ id: "job-24-135", jobNumber: "24-135" }, [1], VIEWS_ALL, 60),
+      seedJobPhotos(
+        { id: "job-24-135", jobNumber: "24-135" },
+        [1],
+        checklistViewIdsForJob("24-135"),
+        60,
+      ),
   },
   {
     id: "job-24-137",

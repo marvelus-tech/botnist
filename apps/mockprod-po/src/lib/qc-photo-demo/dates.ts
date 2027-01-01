@@ -21,3 +21,6 @@ export function qcShootTimestamp(index: number): string {
 export const QC_SHIP_DATE_LABEL = "Thu, Jan 7";
 
 export const QC_DENT_CLAIM_EMAIL_DATE = "Thu, Jan 21, 2027";
+
+/** Dana approves dent reply when the claim is in (not dock shoot day). */
+export const QC_DENT_CLAIM_APPROVED_AT = "2027-01-21T10:14:00-06:00";

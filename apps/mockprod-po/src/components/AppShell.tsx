@@ -5,7 +5,7 @@ import { DemoToolbarSlot } from "@/components/DemoToolbarSlot";
 import { SetupBanner } from "@/components/SetupBanner";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
-import { OperatorAvatar } from "@/components/customer-pos/OperatorAvatar";
+import { HeaderUserMenu } from "@/components/HeaderUserMenu";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   let user: { email?: string } | null = null;
@@ -36,24 +36,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           <NavLinks />
           <div className="min-w-2 flex-1" aria-hidden />
           <DemoToolbarSlot />
-          {user ? (
-            <div
-              className="flex shrink-0 items-center gap-2 text-sm text-[var(--color-muted)]"
-              data-testid="header-user"
-            >
-              <OperatorAvatar
-                label={demoOperatorDisplayEmail(user.email).slice(0, 1).toUpperCase()}
-              />
-              <span className="hidden max-w-[10rem] truncate font-mono-ui text-xs xl:inline">
-                {demoOperatorDisplayEmail(user.email)}
-              </span>
-              <form action="/auth/signout" method="post">
-                <button type="submit" className="hover:text-[var(--color-ink)]">
-                  Sign out
-                </button>
-              </form>
-            </div>
-          ) : null}
+          {user ? <HeaderUserMenu email={demoOperatorDisplayEmail(user.email)} /> : null}
         </div>
       </header>
       <main

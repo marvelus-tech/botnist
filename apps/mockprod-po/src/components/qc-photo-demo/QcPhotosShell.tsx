@@ -7,7 +7,7 @@ import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
 import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
 import { TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
 import {
-  CHECKLIST_VIEWS,
+  checklistViewsForJob,
   QC_PHOTO_DEMO_STORAGE_KEY,
   QC_PRESENTER_KEY,
   VIEW_LABEL,
@@ -191,7 +191,12 @@ export function QcPhotosShell() {
             data-testid="qc-search"
           />
 
-          <StatusPanel panel={panel} checklist={state.active?.checklistDone} phase={state.active?.phase} />
+          <StatusPanel
+            panel={panel}
+            checklist={state.active?.checklistDone}
+            phase={state.active?.phase}
+            checklistViews={activeJob ? checklistViewsForJob(activeJob.jobNumber) : []}
+          />
 
           <div className="mb-3 flex flex-wrap gap-2">
             <button
@@ -275,10 +280,12 @@ function StatusPanel({
   panel,
   checklist,
   phase,
+  checklistViews,
 }: {
   panel: ReturnType<typeof statusPanel>;
   checklist?: Partial<Record<ChecklistViewId, boolean>>;
   phase?: string;
+  checklistViews: { id: ChecklistViewId; label: string }[];
 }) {
   return (
     <div
@@ -303,9 +310,9 @@ function StatusPanel({
           ) : null}
         </div>
       </div>
-      {phase === "capturing" && checklist ? (
+      {phase === "capturing" && checklist && checklistViews.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--color-border)] pt-3" data-testid="qc-checklist-status">
-          {CHECKLIST_VIEWS.map((v) => (
+          {checklistViews.map((v) => (
             <span
               key={v.id}
               className={`rounded-full px-2 py-0.5 text-[10px] ${
@@ -394,6 +401,7 @@ function PhoneCapture({
   const showTag =
     !act || phase === "await_tag" || phase === "reading_tag" || phase === "tag_blocked";
   const checklist = act?.checklistDone ?? {};
+  const checklistViews = activeJob ? checklistViewsForJob(activeJob.jobNumber) : [];
   const lastPhoto = activeJob?.photos.filter((p) => p.unit === (act?.unit ?? 1)).at(-1);
 
   return (
@@ -454,9 +462,9 @@ function PhoneCapture({
           )}
         </div>
 
-        {phase === "capturing" && (
+        {phase === "capturing" && checklistViews.length > 0 && (
           <div className="mt-2 flex flex-wrap justify-center gap-1" data-testid="qc-checklist">
-            {CHECKLIST_VIEWS.map((v) => (
+            {checklistViews.map((v) => (
               <span
                 key={v.id}
                 className={`rounded-full px-2 py-0.5 text-[10px] ${

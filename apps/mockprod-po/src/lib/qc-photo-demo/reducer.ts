@@ -1,6 +1,7 @@
-import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import { checklistViewsForJob, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
 import {
   formatDemoDate,
+  QC_DENT_CLAIM_APPROVED_AT,
   QC_ERP_WRITE_AT,
   QC_DENT_CLAIM_EMAIL_DATE,
   QC_SHIP_DATE_LABEL,
@@ -135,8 +136,9 @@ export function capturePhoto(state: QcPhotoDemoState): QcPhotoDemoState {
   const job = jobById(state, act.jobId);
   if (!job) return state;
 
+  const views = checklistViewsForJob(job.jobNumber);
   const nextView =
-    CHECKLIST_VIEWS.find((v) => !act.checklistDone[v.id])?.id ?? "packaging";
+    views.find((v) => !act.checklistDone[v.id])?.id ?? views[views.length - 1]!.id;
   const ref = photoRefForJob(job.jobNumber, nextView);
   const photo: QcPhoto = {
     id: nextPhotoId(),
@@ -389,8 +391,9 @@ export function draftShareGallery(
         bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
 <p>Hi Kessler-Dunn team,</p>
 <p class="mt-3">Thanks for your note on ${QC_DENT_CLAIM_EMAIL_DATE} about a dent on cart serial <strong>24127-01</strong> (job <strong>${job.jobNumber}</strong>).</p>
-<p class="mt-2">Our QC gallery from <strong>${QC_SHIP_DATE_LABEL}</strong> shows the unit before release to freight — ${count} timestamped photos, including all sides and packaging. I do not see damage matching your description at ship time.</p>
-<p class="mt-2">Gallery link (customer view): <a href="${galleryUrl}">${galleryUrl}</a></p>
+<p class="mt-2">Attached are the at-ship photos taken Thu, Jan 7, 2:38 to 2:43 PM — ${count} timestamped images showing all sides and packaging before we released the unit to freight.</p>
+<p class="mt-2">Gallery link: ${galleryUrl}</p>
+<p class="mt-2">Happy to discuss if anything still looks unclear on your end.</p>
 <p class="mt-4">${OAKMERE_OPERATOR.name}<br/>Oakmere Industrial<br/>Fort Wayne, IN</p>
 </div>`,
         approved: false,
@@ -429,7 +432,7 @@ export function approveShareEmail(state: QcPhotoDemoState): QcPhotoDemoState {
         subject: d.subject,
         approvedBy: OAKMERE_OPERATOR.name,
         bodyHtml: d.bodyHtml,
-        approvedAtIso: QC_ERP_WRITE_AT,
+        approvedAtIso: d.id === "share-dent" ? QC_DENT_CLAIM_APPROVED_AT : QC_ERP_WRITE_AT,
       },
     ],
   };
