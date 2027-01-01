@@ -1,0 +1,427 @@
+import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import { formatDemoDate, QC_DEMO_ERP_WRITE_AT } from "@/lib/qc-photo-demo/dates";
+import { STOCK, VIEW_STOCK } from "@/lib/qc-photo-demo/assets";
+import { jobById, jobByNumber, jobFolderPath } from "@/lib/qc-photo-demo/fixtures";
+import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
+import type { QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
+
+let photoSeq = 1000;
+
+function nextPhotoId(): string {
+  photoSeq += 1;
+  return `ph-${photoSeq}`;
+}
+
+function pendingCount(state: QcPhotoDemoState): number {
+  return state.jobs
+    .flatMap((j) => j.photos)
+    .filter((p) => p.uploadStatus === "pending" || p.uploadStatus === "syncing" || p.uploadStatus === "failed")
+    .length;
+}
+
+export function setSearch(state: QcPhotoDemoState, q: string): QcPhotoDemoState {
+  return { ...state, searchQuery: q };
+}
+
+export function selectJob(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  return { ...state, selectedJobId: jobId, galleryJobId: jobId };
+}
+
+export function openGallery(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  return { ...state, galleryJobId: jobId, selectedJobId: jobId };
+}
+
+export function closeGallery(state: QcPhotoDemoState): QcPhotoDemoState {
+  return { ...state, galleryJobId: null, shareDraft: null };
+}
+
+export function shutterTag(state: QcPhotoDemoState): QcPhotoDemoState {
+  if (state.active && state.active.phase !== "await_tag") return state;
+  return {
+    ...state,
+    banner: null,
+    active: {
+      jobId: "",
+      unit: 1,
+      phase: "reading_tag",
+      folderPath: "",
+      checklistDone: {},
+    },
+  };
+}
+
+export function completeTagRead(
+  state: QcPhotoDemoState,
+  tagJobNumber: string,
+  unit = 1,
+): QcPhotoDemoState {
+  const job = jobByNumber(state, tagJobNumber);
+  if (!job) {
+    return {
+      ...state,
+      active: {
+        jobId: "",
+        unit,
+        phase: "tag_blocked",
+        folderPath: "",
+        checklistDone: {},
+        blockReason: "unknown_job",
+      },
+      banner: {
+        tone: "warn",
+        title: "Unknown job number",
+        detail: `${tagJobNumber} is not in Global Shop. Pick a job manually or flag the office.`,
+      },
+      exceptions: [
+        ...state.exceptions,
+        {
+          id: "ex-unknown",
+          kind: "unknown_job",
+          title: `Unknown tag ${tagJobNumber}`,
+          detail: "Worker could not match tag to ERP.",
+        },
+      ],
+    };
+  }
+  if (job.status === "closed") {
+    return {
+      ...state,
+      active: {
+        jobId: job.id,
+        unit,
+        phase: "tag_blocked",
+        folderPath: jobFolderPath(job, unit),
+        checklistDone: {},
+        blockReason: "closed_job",
+      },
+      banner: {
+        tone: "warn",
+        title: "Job already closed",
+        detail: `${job.jobNumber} shipped last week — confirm with office before filing more photos.`,
+      },
+    };
+  }
+  return {
+    ...state,
+    active: {
+      jobId: job.id,
+      unit,
+      phase: "tag_confirmed",
+      folderPath: jobFolderPath(job, unit),
+      checklistDone: {},
+    },
+    lastThumbnailSrc: null,
+  };
+}
+
+export function confirmTagAndCapture(state: QcPhotoDemoState): QcPhotoDemoState {
+  if (!state.active || state.active.phase !== "tag_confirmed") return state;
+  return { ...state, active: { ...state.active, phase: "capturing" } };
+}
+
+export function capturePhoto(state: QcPhotoDemoState): QcPhotoDemoState {
+  const act = state.active;
+  if (!act || act.phase !== "capturing") return state;
+  const job = jobById(state, act.jobId);
+  if (!job) return state;
+
+  const nextView =
+    CHECKLIST_VIEWS.find((v) => !act.checklistDone[v.id])?.id ?? "packaging";
+  const key = VIEW_STOCK[nextView] ?? "warehouseFloor";
+  const photo: QcPhoto = {
+    id: nextPhotoId(),
+    jobId: job.id,
+    unit: act.unit,
+    view: nextView,
+    src: STOCK[key],
+    uploadStatus: "syncing",
+    capturedAtIso: QC_DEMO_ERP_WRITE_AT,
+  };
+
+  const jobs = state.jobs.map((j) =>
+    j.id === job.id ? { ...j, photos: [...j.photos, photo] } : j,
+  );
+
+  let next: QcPhotoDemoState = {
+    ...state,
+    jobs,
+    lastThumbnailSrc: photo.src,
+    photosFiledToday: state.photosFiledToday + 1,
+    active: {
+      ...act,
+      checklistDone: { ...act.checklistDone, [nextView]: true },
+    },
+  };
+
+  next = syncPhotoNow(next, photo.id);
+  return next;
+}
+
+function syncPhotoNow(state: QcPhotoDemoState, photoId: string): QcPhotoDemoState {
+  return {
+    ...state,
+    jobs: state.jobs.map((j) => ({
+      ...j,
+      photos: j.photos.map((p) =>
+        p.id === photoId ? { ...p, uploadStatus: "synced" as const } : p,
+      ),
+    })),
+  };
+}
+
+export function failLastUpload(state: QcPhotoDemoState): QcPhotoDemoState {
+  const all = state.jobs.flatMap((j) => j.photos);
+  const last = all[all.length - 1];
+  if (!last) return state;
+  return {
+    ...state,
+    jobs: state.jobs.map((j) => ({
+      ...j,
+      photos: j.photos.map((p) =>
+        p.id === last.id ? { ...p, uploadStatus: "failed" as const } : p,
+      ),
+    })),
+    exceptions: [
+      ...state.exceptions,
+      {
+        id: `ex-fail-${last.id}`,
+        kind: "failed_upload",
+        title: "Upload failed",
+        detail: "Photo kept on device — retry will not lose the capture.",
+        photoIds: [last.id],
+      },
+    ],
+  };
+}
+
+export function retryPhotoUpload(state: QcPhotoDemoState, photoId: string): QcPhotoDemoState {
+  let next = {
+    ...state,
+    jobs: state.jobs.map((j) => ({
+      ...j,
+      photos: j.photos.map((p) =>
+        p.id === photoId ? { ...p, uploadStatus: "syncing" as const } : p,
+      ),
+    })),
+  };
+  next = syncPhotoNow(next, photoId);
+  next.exceptions = next.exceptions.filter((e) => !e.photoIds?.includes(photoId));
+  return next;
+}
+
+export function nextUnit(state: QcPhotoDemoState): QcPhotoDemoState {
+  const act = state.active;
+  if (!act) return state;
+  const pending = pendingCount(state);
+  if (pending > 0) {
+    return {
+      ...state,
+      banner: {
+        tone: "warn",
+        title: "Uploads still pending",
+        detail: `${pending} photo(s) still uploading. Wait or move photos if you started the wrong unit.`,
+      },
+      pendingMoveCount: Math.min(3, act.unit === 1 ? 2 : 1),
+    };
+  }
+  return {
+    ...state,
+    active: null,
+    banner: null,
+    pendingMoveCount: null,
+    unitsCompletedToday: state.unitsCompletedToday + 1,
+    idleStatusLine: "Waiting for the next job tag",
+  };
+}
+
+export function moveLastPhotosToUnit(
+  state: QcPhotoDemoState,
+  count: number,
+  targetUnit: number,
+): QcPhotoDemoState {
+  const act = state.active;
+  if (!act) return state;
+  const job = jobById(state, act.jobId);
+  if (!job) return state;
+  const unitPhotos = job.photos.filter((p) => p.unit === act.unit);
+  const toMove = unitPhotos.slice(-count);
+  const jobs = state.jobs.map((j) => {
+    if (j.id !== job.id) return j;
+    return {
+      ...j,
+      photos: j.photos.map((p) =>
+        toMove.some((m) => m.id === p.id) ? { ...p, unit: targetUnit } : p,
+      ),
+    };
+  });
+  return {
+    ...state,
+    jobs,
+    pendingMoveCount: null,
+    banner: {
+      tone: "info",
+      title: "Photos moved",
+      detail: `Moved ${count} photo(s) to Unit ${targetUnit}.`,
+    },
+  };
+}
+
+export function manualPickJob(state: QcPhotoDemoState, jobId: string, unit = 1): QcPhotoDemoState {
+  const job = jobById(state, jobId);
+  if (!job) return state;
+  return completeTagRead({ ...state, banner: null }, job.jobNumber, unit);
+}
+
+export function toggleOffice(state: QcPhotoDemoState, open: boolean): QcPhotoDemoState {
+  return { ...state, officeOpen: open };
+}
+
+export function reassignPhoto(
+  state: QcPhotoDemoState,
+  photoId: string,
+  toJobId: string,
+): QcPhotoDemoState {
+  let fromJobId = "";
+  const jobs = state.jobs.map((j) => {
+    const hit = j.photos.find((p) => p.id === photoId);
+    if (hit) fromJobId = j.id;
+    return {
+      ...j,
+      photos: j.photos.filter((p) => p.id !== photoId),
+    };
+  });
+  const toJob = jobs.find((j) => j.id === toJobId);
+  if (!toJob || !fromJobId) return state;
+  const photo = state.jobs.flatMap((j) => j.photos).find((p) => p.id === photoId);
+  if (!photo) return state;
+  const updated = jobs.map((j) =>
+    j.id === toJobId ? { ...j, photos: [...j.photos, { ...photo, jobId: toJobId }] } : j,
+  );
+  return {
+    ...state,
+    jobs: updated,
+    undoReassign: { photoIds: [photoId], fromJobId, toJobId },
+    exceptions: state.exceptions.map((e) =>
+      e.photoIds?.includes(photoId) ? { ...e, resolved: true } : e,
+    ),
+  };
+}
+
+export function undoReassign(state: QcPhotoDemoState): QcPhotoDemoState {
+  const u = state.undoReassign;
+  if (!u) return state;
+  let photo: QcPhoto | undefined;
+  const jobs = state.jobs.map((j) => {
+    if (j.id === u.toJobId) {
+      photo = j.photos.find((p) => u.photoIds.includes(p.id));
+      return { ...j, photos: j.photos.filter((p) => !u.photoIds.includes(p.id)) };
+    }
+    return j;
+  });
+  if (!photo) return { ...state, undoReassign: null };
+  const restored = jobs.map((j) =>
+    j.id === u.fromJobId ? { ...j, photos: [...j.photos, { ...photo!, jobId: u.fromJobId }] } : j,
+  );
+  return { ...state, jobs: restored, undoReassign: null };
+}
+
+export function draftShareGallery(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  const job = jobById(state, jobId);
+  if (!job) return state;
+  const count = job.photos.length;
+  return {
+    ...state,
+    shareDraft: {
+      id: "share-1",
+      jobId,
+      to: "claims@tessaro-precision.example",
+      subject: `QC photos · ${job.jobNumber} · ship condition`,
+      bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
+<p>Hi team,</p>
+<p class="mt-3">Attached is the QC gallery for <strong>${job.jobNumber}</strong> (${job.customerName}) — ${count} photos from ${formatDemoDate("2027-01-07")} showing unit condition before we released it to freight.</p>
+<p class="mt-2">Use these if a transit damage claim comes in later.</p>
+<p class="mt-4">${OAKMERE_OPERATOR.name}<br/>Oakmere Industrial</p>
+</div>`,
+      approved: false,
+    },
+  };
+}
+
+export function approveShareEmail(state: QcPhotoDemoState): QcPhotoDemoState {
+  const d = state.shareDraft;
+  if (!d || d.approved) return state;
+  return {
+    ...state,
+    shareDraft: { ...d, approved: true },
+    outbox: [
+      ...state.outbox,
+      {
+        id: `qc-ob-${state.outbox.length + 1}`,
+        to: d.to,
+        subject: d.subject,
+        approvedBy: OAKMERE_OPERATOR.name,
+        bodyHtml: d.bodyHtml,
+        approvedAtIso: QC_DEMO_ERP_WRITE_AT,
+      },
+    ],
+  };
+}
+
+export function commitErpPhotoNote(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  const job = jobById(state, jobId);
+  if (!job) return state;
+  if (state.erpWriteStatus === "timeout") return retryErp(state, jobId);
+  if (state.erpSimulateTimeout && state.erpWriteStatus === "idle") {
+    return {
+      ...state,
+      erpWriteStatus: "timeout",
+      erpSimulateTimeout: false,
+    };
+  }
+  const count = job.photos.length;
+  const path = `Customers/${job.customerSlug}/${job.jobNumber}`;
+  const detail = `JOB_PHOTOS ${job.jobNumber} · COUNT ${count} · LINK ${path}`;
+  return {
+    ...state,
+    erpWriteStatus: "success",
+    erpWriteDetail: detail,
+    erpLastWriteAt: QC_DEMO_ERP_WRITE_AT,
+    jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
+  };
+}
+
+export function retryErp(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+  const job = jobById(state, jobId);
+  if (!job) return state;
+  const count = job.photos.length;
+  const path = `Customers/${job.customerSlug}/${job.jobNumber}`;
+  return {
+    ...state,
+    erpWriteStatus: "success",
+    erpWriteDetail: `JOB_PHOTOS ${job.jobNumber} · COUNT ${count} · LINK ${path}`,
+    erpLastWriteAt: QC_DEMO_ERP_WRITE_AT,
+    jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
+  };
+}
+
+export function statusLine(state: QcPhotoDemoState): string {
+  const act = state.active;
+  if (!act) return state.idleStatusLine || "Waiting for the next job tag";
+  if (act.phase === "reading_tag") return "Reading tag…";
+  if (act.phase === "tag_blocked") return act.blockReason ?? "Tag blocked";
+  const job = jobById(state, act.jobId);
+  if (!job) return "Waiting for the next job tag";
+  const count = job.photos.filter((p) => p.unit === act.unit).length;
+  return `${job.jobNumber}, unit ${act.unit}: ${count} photos filed`;
+}
+
+export function filteredJobs(state: QcPhotoDemoState) {
+  const q = state.searchQuery.trim().toLowerCase();
+  if (!q) return state.jobs;
+  return state.jobs.filter(
+    (j) =>
+      j.jobNumber.toLowerCase().includes(q) ||
+      j.customerName.toLowerCase().includes(q) ||
+      j.partNumber.toLowerCase().includes(q),
+  );
+}

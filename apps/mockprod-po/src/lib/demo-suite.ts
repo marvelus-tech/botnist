@@ -39,11 +39,12 @@ export const DEMO_SUITE: DemoSuiteEntry[] = [
   },
   {
     number: 4,
-    slug: null,
-    href: null,
-    title: "Job photo filing",
-    summary: "Photograph a job tag, then attach unit photos to the right customer job record.",
-    status: "planned",
+    slug: "qc-photos",
+    href: "/qc-photos",
+    title: "QC photos",
+    summary:
+      "Shoot the job tag first, file unit photos to the customer folder, and share galleries when claims show up later.",
+    status: "live",
   },
   {
     number: 5,

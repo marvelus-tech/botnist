@@ -7,6 +7,7 @@ const nav = [
   { href: "/", label: "Pipeline", icon: PipelineIcon },
   { href: "/vendor-follow-ups", label: "Vendor follow-ups", icon: TruckIcon },
   { href: "/shipping-quotes", label: "Shipping quotes", icon: ShipIcon },
+  { href: "/qc-photos", label: "QC photos", icon: CameraIcon },
   { href: "/queue", label: "Queue", icon: QueueIcon },
   { href: "/erp", label: "ERP", icon: BoxIcon },
   { href: "/crm", label: "CRM", icon: UsersIcon },
@@ -44,6 +45,13 @@ export function NavLinks() {
   );
 }
 
+function CameraIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+      <path d="M3 4.5h2l1-1h4l1 1h2A1.5 1.5 0 0 1 14.5 6v6a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 2 12V6A1.5 1.5 0 0 1 3.5 4.5H3zm5 1.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+    </svg>
+  );
+}
 function ShipIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
