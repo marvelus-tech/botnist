@@ -5,6 +5,8 @@ import { logActivity, logPipeline } from "@/lib/audit";
 import { sendDemoEmail } from "@/lib/resend-email";
 import type { ExtractedPo } from "@/lib/types";
 import { DEMO_ORG_ID } from "@/lib/types";
+import type { DemoScenarioId } from "@/lib/demo-scenarios";
+import { isolateDemoValidationChips, shouldRunDuplicateCheck } from "@/lib/demo-validation";
 import { approvalBlocked, validatePurchaseOrder } from "@/lib/validation";
 
 type Params = { params: Promise<{ id: string }> };
@@ -56,26 +58,29 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
 
-  const [{ data: parts }, { data: customers }, { data: dupes }] =
-    await Promise.all([
-      admin
-        .from("parts")
-        .select("part_number, list_price")
-        .eq("org_id", DEMO_ORG_ID),
-      admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
-      admin
-        .from("purchase_orders")
-        .select("id, status")
-        .eq("org_id", DEMO_ORG_ID)
-        .eq("po_number", body.approved.po_number)
-        .neq("id", id),
-    ]);
+  const scenario = body.approved._demo?.scenario as DemoScenarioId | undefined;
 
-  const chips = validatePurchaseOrder(
-    body.approved,
-    parts ?? [],
-    customers ?? [],
-    { duplicateMatches: dupes ?? [] },
+  const [{ data: parts }, { data: customers }, dupesResult] = await Promise.all([
+    admin
+      .from("parts")
+      .select("part_number, list_price")
+      .eq("org_id", DEMO_ORG_ID),
+    admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
+    shouldRunDuplicateCheck(scenario)
+      ? admin
+          .from("purchase_orders")
+          .select("id, status")
+          .eq("org_id", DEMO_ORG_ID)
+          .eq("po_number", body.approved.po_number)
+          .neq("id", id)
+      : Promise.resolve({ data: [] as { id: string; status: string }[] }),
+  ]);
+
+  const chips = isolateDemoValidationChips(
+    validatePurchaseOrder(body.approved, parts ?? [], customers ?? [], {
+      duplicateMatches: dupesResult.data ?? [],
+    }),
+    scenario,
   );
 
   if (!retryErp && approvalBlocked(chips)) {
