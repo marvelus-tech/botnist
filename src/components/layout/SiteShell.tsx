@@ -5,6 +5,7 @@ import { primaryCta } from '../../config/siteNav'
 import { AnchorNav } from './AnchorNav'
 import { SiteNavMenu } from './SiteNavMenu'
 import { SitePrimaryNav } from './SitePrimaryNav'
+import { SiteChromeWidth } from './SiteChromeWidth'
 
 type SiteShellProps = {
   children: ReactNode
@@ -48,10 +49,6 @@ export function SiteHeader({
     ? `absolute inset-x-0 top-0 z-10 overflow-visible bg-transparent ${className}`
     : `sticky top-0 z-20 overflow-visible bg-paper/90 backdrop-blur-sm ${className}`
 
-  const innerClass = overlay
-    ? 'flex items-center justify-between gap-4 overflow-visible px-5 py-4 md:px-10'
-    : 'mx-auto flex max-w-[var(--max-content)] items-center justify-between gap-4 overflow-visible px-[var(--space-page)] py-4'
-
   const logoOutline = onDark
     ? 'focus-visible:outline-paper'
     : 'focus-visible:outline-ink'
@@ -60,32 +57,45 @@ export function SiteHeader({
     ? 'pixel-border bg-paper text-ink focus-visible:outline-paper'
     : 'pixel-border bg-ink text-paper focus-visible:outline-ink'
 
+  const navRowClass =
+    'flex w-full items-center justify-between gap-4 overflow-visible py-4'
+
+  const navContent = (
+    <>
+      <Link
+        to="/"
+        className={`inline-flex shrink-0 overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${logoOutline}`}
+      >
+        <BrandLockup size="header" tone={tone} />
+      </Link>
+      <NavAside className="flex shrink-0 items-center gap-3 overflow-visible sm:gap-4">
+        {showSectionMenu ? (
+          <SitePrimaryNav tone={onDark ? 'onDark' : 'default'} className="hidden lg:flex" />
+        ) : null}
+        {showSectionMenu ? (
+          <div className="lg:hidden">
+            <SiteNavMenu tone={tone} includeHomeSections={showHomeSectionMenu} />
+          </div>
+        ) : null}
+        <Link
+          to={primaryCta.href}
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible px-3 py-2 font-mono text-xs uppercase tracking-widest sm:px-4 ${ctaClass}`}
+        >
+          {primaryCta.label}
+        </Link>
+      </NavAside>
+    </>
+  )
+
   return (
     <header className={headerClass}>
-      <div className={innerClass} style={overlay ? undefined : { maxWidth: 'var(--max-content)' }}>
-        <Link
-          to="/"
-          className={`inline-flex shrink-0 overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${logoOutline}`}
-        >
-          <BrandLockup size="header" tone={tone} />
-        </Link>
-        <NavAside className="flex shrink-0 items-center gap-3 overflow-visible sm:gap-4">
-          {showSectionMenu ? (
-            <SitePrimaryNav tone={onDark ? 'onDark' : 'default'} className="hidden lg:flex" />
-          ) : null}
-          {showSectionMenu ? (
-            <div className="lg:hidden">
-              <SiteNavMenu tone={tone} includeHomeSections={showHomeSectionMenu} />
-            </div>
-          ) : null}
-          <Link
-            to={primaryCta.href}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center overflow-visible px-3 py-2 font-mono text-xs uppercase tracking-widest sm:px-4 ${ctaClass}`}
-          >
-            {primaryCta.label}
-          </Link>
-        </NavAside>
-      </div>
+      {overlay ? (
+        <div className={`${navRowClass} px-5 md:px-10`}>{navContent}</div>
+      ) : (
+        <SiteChromeWidth chrome="primary-nav" className={navRowClass}>
+          {navContent}
+        </SiteChromeWidth>
+      )}
     </header>
   )
 }
@@ -114,8 +124,8 @@ export function SiteShell({ children, showSideNav = true, layout = 'editorial' }
   }
 
   const shellGridClass = navVisible
-    ? 'mx-auto grid w-full max-w-[var(--max-content)] flex-1 gap-10 px-[var(--space-page)] py-10 lg:grid-cols-[9rem_1fr]'
-    : 'mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10'
+    ? 'mx-auto grid w-full max-w-[var(--max-content)] flex-1 gap-10 py-10 lg:grid-cols-[9rem_1fr]'
+    : 'mx-auto w-full max-w-[var(--max-content)] flex-1 py-10'
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">

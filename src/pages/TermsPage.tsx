@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteChromeWidth } from '../components/layout/SiteChromeWidth'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { seo, social } from '../config/site'
@@ -13,7 +14,8 @@ export function TermsPage() {
     <SiteShell showSideNav={false}>
       <JsonLd data={webPageJsonLd(seo.terms.path, seo.terms.title, seo.terms.description)} />
       <div className="flex flex-1 flex-col">
-        <article className="max-w-2xl flex-1 py-8">
+        <SiteChromeWidth className="flex-1">
+          <article className="max-w-2xl py-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Legal</p>
           <h1 className="font-display mt-3 text-4xl">Terms of Service</h1>
           <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted">Last updated: December 26, 2026</p>
@@ -94,8 +96,9 @@ export function TermsPage() {
           >
             Back to home
           </Link>
-        </article>
-        <FooterSection />
+          </article>
+        </SiteChromeWidth>
+        <SiteFooter />
       </div>
     </SiteShell>
   )

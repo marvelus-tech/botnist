@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { NotFoundPage } from './NotFoundPage'
 import { ArticleBody } from '../components/fieldNotes/ArticleBody'
 import { FieldNoteArticleCta } from '../components/fieldNotes/FieldNoteArticleCta'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { getFieldNoteBySlug } from '../content/fieldNotes'
@@ -24,7 +24,7 @@ export function FieldNotesArticlePage() {
     <SiteShell layout="marketing">
       <JsonLd data={fieldNoteArticleJsonLd(article)} />
       <div className="flex flex-1 flex-col">
-      <article className="mx-auto max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
+      <article className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">
           <Link to="/field-notes" className="hover:underline">
             Field Notes
@@ -66,9 +66,7 @@ export function FieldNotesArticlePage() {
 
         <FieldNoteArticleCta />
       </article>
-      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
-        <FooterSection />
-      </div>
+      <SiteFooter />
       </div>
     </SiteShell>
   )

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { FooterSection } from '../sections/FooterSection'
+import { SiteFooter } from './SiteFooter'
 import { SiteShell } from './SiteShell'
 
 export type ContentBreadcrumb = { label: string; href?: string }
@@ -60,9 +60,7 @@ export function ContentPageLayout({
         </header>
         <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">{children}</div>
       </article>
-      <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
-        <FooterSection />
-      </div>
+      <SiteFooter />
       </div>
     </SiteShell>
   )

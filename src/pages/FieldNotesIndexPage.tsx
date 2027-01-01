@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FieldNoteCard } from '../components/fieldNotes/FieldNoteCard'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { fieldNoteArticles, fieldNotesHub } from '../content/fieldNotes'
@@ -15,7 +15,7 @@ export function FieldNotesIndexPage() {
     <SiteShell layout="marketing">
       <JsonLd data={fieldNotesHubJsonLd()} />
       <div className="flex flex-1 flex-col">
-        <div className="mx-auto max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
+        <div className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-10 md:py-14">
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{fieldNotesHub.label}</p>
           <h1
             id="field-notes-heading"
@@ -47,9 +47,7 @@ export function FieldNotesIndexPage() {
             ))}
           </div>
         </div>
-        <div className="mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
-          <FooterSection />
-        </div>
+        <SiteFooter />
       </div>
     </SiteShell>
   )

@@ -3,7 +3,7 @@ import { BrandLockup } from '../brand/BrandLockup'
 import { InstagramIcon, XLogoIcon } from '../icons/SocialBrandIcons'
 import { site, social } from '../../config/site'
 
-type FooterSectionProps = {
+export type FooterSectionProps = {
   /** When false, omits the top hairline (e.g. directly under a full-bleed CTA on /assessment). */
   showTopBorder?: boolean
 }
@@ -44,7 +44,7 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="BOTNIST on X"
-                className="inline-flex min-h-8 min-w-8 items-center justify-center text-muted hover:text-ink"
+                className="inline-flex h-8 min-w-8 items-center justify-end text-muted hover:text-ink"
               >
                 <XLogoIcon className="h-4 w-4 shrink-0" />
               </a>
