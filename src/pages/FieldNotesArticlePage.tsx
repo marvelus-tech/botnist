@@ -5,6 +5,8 @@ import { FieldNoteArticleCta } from '../components/fieldNotes/FieldNoteArticleCt
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
+import { GuidePhoto } from '../components/guides/GuidePhoto'
+import { getGuideImagery } from '../content/guideImagery'
 import { getFieldNoteBySlug } from '../content/fieldNotes'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -19,6 +21,8 @@ export function FieldNotesArticlePage() {
   if (!article) {
     return <NotFoundPage />
   }
+
+  const imagery = getGuideImagery(article.seo.path)
 
   return (
     <SiteShell layout="marketing">
@@ -45,6 +49,18 @@ export function FieldNotesArticlePage() {
           ) : null}{' '}
           · {article.readingTimeMinutes} min read
         </p>
+
+        {imagery?.hero ? (
+          <div className="mt-8 w-full">
+            <GuidePhoto {...imagery.hero} />
+          </div>
+        ) : null}
+
+        {imagery?.inline ? (
+          <div className="mt-10 w-full">
+            <GuidePhoto {...imagery.inline} />
+          </div>
+        ) : null}
 
         <div className="mt-10 max-w-3xl">
           <ArticleBody blocks={article.body} />

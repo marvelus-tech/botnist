@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { GuidePhoto, type GuidePhotoProps } from '../guides/GuidePhoto'
 import { SiteFooter } from './SiteFooter'
 import { SiteShell } from './SiteShell'
 
@@ -12,6 +13,8 @@ type ContentPageLayoutProps = {
   intro: ReactNode
   children: ReactNode
   articleDates?: { published: string; modified: string }
+  /** Column-width hero photo (not full-bleed). */
+  heroImage?: GuidePhotoProps
 }
 
 export function ContentPageLayout({
@@ -21,6 +24,7 @@ export function ContentPageLayout({
   intro,
   children,
   articleDates,
+  heroImage,
 }: ContentPageLayoutProps) {
   return (
     <SiteShell layout="marketing" showSideNav={false}>
@@ -46,6 +50,11 @@ export function ContentPageLayout({
           <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{eyebrow}</p>
           <h1 className="font-display mt-2 max-w-3xl text-4xl text-balance md:text-5xl">{title}</h1>
           <div className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{intro}</div>
+          {heroImage ? (
+            <div className="mt-8 w-full">
+              <GuidePhoto {...heroImage} />
+            </div>
+          ) : null}
           {articleDates ? (
             <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
               <time dateTime={articleDates.published}>Published {articleDates.published}</time>
