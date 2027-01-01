@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extractPoFromPdf } from "@/lib/xai-extract";
+import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { validatePurchaseOrder, defaultEmailDraft } from "@/lib/validation";
 import { logActivity, logPipeline } from "@/lib/audit";
 import type { ExtractedPo } from "@/lib/types";
@@ -76,13 +77,17 @@ export async function POST(_request: Request, { params }: Params) {
 
   const { data: dupes } = await admin
     .from("purchase_orders")
-    .select("id, status")
+    .select("id, status, po_number, extracted_json, approved_json")
     .eq("org_id", DEMO_ORG_ID)
     .eq("po_number", extracted.po_number)
     .neq("id", id);
 
   const chips = validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {
-    duplicateMatches: dupes ?? [],
+    duplicateMatches: filterDuplicatePoMatches(
+      dupes ?? [],
+      extracted.po_number,
+      extracted.customer_name,
+    ),
   });
 
   const matchedCustomer = (customers ?? []).find(

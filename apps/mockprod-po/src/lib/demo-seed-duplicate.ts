@@ -1,7 +1,15 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { applyExtractionToOrder } from "@/lib/apply-extraction";
-import { duplicateSeedExtracted, DUPLICATE_SEED_PO_NUMBER } from "@/lib/demo-fixtures";
+import {
+  duplicateSeedExtracted,
+  DUPLICATE_SEED_PO_NUMBER,
+} from "@/lib/demo-fixtures";
+import {
+  customerNameFromStoredPo,
+  filterDuplicatePoMatches,
+  normalizeCustomerName,
+} from "@/lib/duplicate-po-match";
 import { SAMPLE_PDF_FILENAME } from "@/lib/demo-scenarios";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logPipeline } from "@/lib/audit";
@@ -10,18 +18,35 @@ import { DEMO_ORG_ID } from "@/lib/types";
 /** Ensures a completed PO exists so the duplicate scenario has something to collide with. */
 export async function ensureDuplicateSeedOrder(userId: string) {
   const admin = createAdminClient();
-  const { data: existing } = await admin
+  const extracted = duplicateSeedExtracted();
+  const customerKey = normalizeCustomerName(extracted.customer_name);
+
+  const { data: samePoRows } = await admin
     .from("purchase_orders")
-    .select("id, status")
+    .select("id, status, po_number, extracted_json, approved_json")
     .eq("org_id", DEMO_ORG_ID)
     .eq("po_number", DUPLICATE_SEED_PO_NUMBER)
-    .eq("status", "done")
-    .maybeSingle();
+    .eq("status", "done");
 
-  if (existing) return existing.id;
+  const matching = filterDuplicatePoMatches(
+    samePoRows ?? [],
+    DUPLICATE_SEED_PO_NUMBER,
+    extracted.customer_name,
+  );
+  if (matching[0]) return matching[0].id;
+
+  for (const row of samePoRows ?? []) {
+    const rowCustomer = normalizeCustomerName(
+      customerNameFromStoredPo(row.extracted_json, row.approved_json),
+    );
+    if (rowCustomer && rowCustomer !== customerKey) {
+      await admin.from("sales_orders").delete().eq("purchase_order_id", row.id);
+      await admin.from("purchase_orders").delete().eq("id", row.id);
+    }
+  }
 
   const poId = crypto.randomUUID();
-  const pdfName = "mockprod-harbor-logistics-po-3310.pdf";
+  const pdfName = "mockprod-midwest-fabrication-po-7721.pdf";
   const pdfPath = path.join(
     process.cwd(),
     "seed-assets/sample-pos",
@@ -50,7 +75,6 @@ export async function ensureDuplicateSeedOrder(userId: string) {
     uploaded_by: userId,
   });
 
-  const extracted = duplicateSeedExtracted();
   await applyExtractionToOrder(poId, extracted, {
     pipelineMessage: "Seed order for duplicate demo",
   });

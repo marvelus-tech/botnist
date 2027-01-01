@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchOrder } from "@/lib/data";
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
+import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { shouldRunDuplicateCheck } from "@/lib/demo-validation";
 import type { ExtractedPo } from "@/lib/types";
 import { DEMO_ORG_ID } from "@/lib/types";
@@ -24,18 +25,25 @@ export async function GET(
     await Promise.all([
       admin.from("parts").select("part_number, list_price").eq("org_id", DEMO_ORG_ID),
       admin.from("customers").select("name").eq("org_id", DEMO_ORG_ID),
-      shouldRunDuplicateCheck(scenario) && order.po_number
+      shouldRunDuplicateCheck(scenario) && order.po_number && extracted?.customer_name
         ? admin
             .from("purchase_orders")
-            .select("id")
+            .select("id, po_number, extracted_json, approved_json, status")
             .eq("org_id", DEMO_ORG_ID)
             .eq("po_number", order.po_number)
             .neq("id", id)
-            .limit(1)
         : Promise.resolve({ data: null }),
     ]);
 
-  const duplicateOfId = dupes?.[0]?.id ?? null;
+  const duplicateMatches =
+    extracted?.customer_name && order.po_number
+      ? filterDuplicatePoMatches(
+          dupes ?? [],
+          order.po_number,
+          extracted.customer_name,
+        )
+      : [];
+  const duplicateOfId = duplicateMatches[0]?.id ?? null;
   let duplicateContext: {
     existingOrderId: string;
     poNumber: string;

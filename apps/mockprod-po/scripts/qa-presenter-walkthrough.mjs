@@ -430,7 +430,7 @@ async function main() {
     return (await pill.getAttribute("class")) ?? "";
   }
 
-  async function runLauncherScenario(label, buttonText, expectFn) {
+  async function runLauncherScenario(label, buttonText, expectFn, expectedDetail) {
     await ensurePresenterOn();
     const btn = page.getByRole("button", { name: new RegExp(buttonText, "i") }).first();
     await btn.waitFor({ state: "visible", timeout: 30_000 });
@@ -443,8 +443,14 @@ async function main() {
       /* bad-file and similar stay on home */
     }
     await page.waitForTimeout(500);
-    const pass = await expectFn();
-    await record("F", `F-${label}`, `Scenario ${label}`, pass, "see screenshot");
+    const { pass, actual } = await expectFn();
+    await record(
+      "F",
+      `F-${label}`,
+      expectedDetail ?? `Scenario ${label}`,
+      pass,
+      typeof actual === "string" ? actual : JSON.stringify(actual),
+    );
     await goHome();
     await ensurePresenterOn();
   }
@@ -472,12 +478,19 @@ async function main() {
     const blocked = await page
       .locator("footer.demo-review-footer button.demo-cta")
       .isDisabled();
+    const dupCustomerOk =
+      /Midwest Fabrication LLC/i.test(bannerText) &&
+      !/Harbor Logistics/i.test(bannerText);
     await record(
       "F",
       "F-duplicate-initial",
       "Duplicate pill red + ERP banner + Approve blocked",
-      dupRed && banner && blocked && /already in the ERP/i.test(bannerText),
-      { dupRed, banner, blocked },
+      dupRed &&
+        banner &&
+        blocked &&
+        /already in the ERP/i.test(bannerText) &&
+        dupCustomerOk,
+      { dupRed, banner, blocked, dupCustomerOk, bannerText: bannerText.slice(0, 120) },
     );
     await page.getByRole("button", { name: /Not a duplicate/i }).click();
     await page
@@ -545,26 +558,77 @@ async function main() {
     await ensurePresenterOn();
   }
 
-  await runLauncherScenario("review-queue", "Held for review", async () => {
-    if (!page.url().includes("review=1")) return false;
+  await launchErrorScenario("Held for review");
+  {
     const shell = page.locator(".demo-review-shell");
-    const blocked = await page
+    await shell.waitFor({ timeout: 60_000 });
+    const header = await shell.innerText();
+    const contentOk =
+      /7721-RQ/.test(header) &&
+      /Cascade Retail Group/i.test(header) &&
+      /OC-CART-04/i.test(header) &&
+      /OC-CART-05/i.test(header) &&
+      /OC-SHELF-56/i.test(header);
+    const shipDateCls = await pillClass(shell, "Ship date");
+    const shipToCls = await pillClass(shell, "Ship-to");
+    const customerCls = await pillClass(shell, "New or known customer");
+    const totalsCls = await pillClass(shell, "Totals");
+    const pillsOk =
+      shipDateCls.includes("color-error") &&
+      shipToCls.includes("color-error") &&
+      customerCls.includes("color-gold-soft") &&
+      totalsCls.includes("color-success");
+    const banner = await page.getByTestId("review-queue-banner").isVisible();
+    const bannerText = await page.getByTestId("review-queue-banner").innerText();
+    const bannerOk = /ship date/i.test(bannerText) && /ZIP/i.test(bannerText);
+  const blocked = await page
       .locator("footer.demo-review-footer button.demo-cta")
       .isDisabled();
-    const pills = shell.locator(
-      '[data-testid="review-check-pills"] span.rounded-full',
+    await record(
+      "F",
+      "F-review-queue-initial",
+      "Multi-failure PO: content, pill colors, issue banner, blocked",
+      contentOk && pillsOk && banner && bannerOk && blocked,
+      {
+        contentOk,
+        pillsOk,
+        banner,
+        bannerOk,
+        blocked,
+      },
     );
-    const n = await pills.count();
-    let nonGreen = 0;
-    for (let i = 0; i < n; i += 1) {
-      const cls = (await pills.nth(i).getAttribute("class")) ?? "";
-      if (!cls.includes("color-success")) nonGreen += 1;
-    }
-    return blocked && nonGreen >= 2;
-  });
+    await page.getByTestId("review-queue-ship-date").fill("2026-12-20");
+    await page.getByTestId("review-queue-ship-zip").fill("97201");
+    await page.waitForTimeout(400);
+    await waitApproveEnabled(60_000);
+    const shipDateCls2 = await pillClass(shell, "Ship date");
+    const shipToCls2 = await pillClass(shell, "Ship-to");
+    await record(
+      "F",
+      "F-review-queue-resolved",
+      "Inline fixes turn Ship date and Ship-to green; Approve enabled",
+      shipDateCls2.includes("color-success") &&
+        shipToCls2.includes("color-success"),
+      { shipDateCls2, shipToCls2 },
+    );
+    await goHome();
+    await ensurePresenterOn();
+  }
 
-  await runLauncherScenario("bad-file", "Unreadable file", async () =>
-    page.getByText(/could not read this file/i).isVisible(),
+  await runLauncherScenario(
+    "bad-file",
+    "Unreadable file",
+    async () => {
+      const alert = page.getByRole("alert");
+      const visible = await alert.isVisible();
+      const text = visible ? await alert.innerText() : "";
+      const pass =
+        visible &&
+        /could not read this file/i.test(text) &&
+        /Held: no order created/i.test(text);
+      return { pass, actual: text.slice(0, 200) };
+    },
+    "Unreadable upload shows held alert with could-not-read copy; no review modal",
   );
 
   if (QA_MODE !== "smoke-f") {

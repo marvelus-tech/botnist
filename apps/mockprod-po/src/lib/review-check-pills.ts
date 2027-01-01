@@ -65,7 +65,7 @@ export function chipsForErrorScenario(
     { name: "Midwest Fabrication LLC" },
     { name: "Test Company B" },
     { name: "Northgrid Supply" },
-    { name: "Nova Distributors" },
+    { name: "Harbor Logistics Inc" },
   ];
   const raw = validatePurchaseOrder(extracted, SEEDED_PARTS, customers, {
     duplicateMatches:

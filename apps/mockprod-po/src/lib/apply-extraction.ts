@@ -7,6 +7,7 @@ import {
   isolateDemoValidationChips,
   shouldRunDuplicateCheck,
 } from "@/lib/demo-validation";
+import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { defaultEmailDraft, validatePurchaseOrder } from "@/lib/validation";
 
 export async function applyExtractionToOrder(
@@ -26,14 +27,18 @@ export async function applyExtractionToOrder(
     shouldRunDuplicateCheck(scenario)
       ? admin
           .from("purchase_orders")
-          .select("id, status")
+          .select("id, status, po_number, extracted_json, approved_json")
           .eq("org_id", DEMO_ORG_ID)
           .eq("po_number", extracted.po_number)
           .neq("id", orderId)
       : Promise.resolve({ data: [] as { id: string; status: string }[] }),
   ]);
 
-  const dupes = dupesResult.data ?? [];
+  const dupes = filterDuplicatePoMatches(
+    dupesResult.data ?? [],
+    extracted.po_number,
+    extracted.customer_name,
+  );
 
   const chips = isolateDemoValidationChips(
     validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {

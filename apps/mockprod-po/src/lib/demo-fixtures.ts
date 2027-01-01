@@ -153,16 +153,59 @@ export function fixtureForScenario(
       };
     }
     case "review-queue": {
-      const bad = baseMidwestPo({
+      const cartUnit = 450 + 4 * 12.5;
+      const cart5 = 450 + 5 * 12.5;
+      const shelfUnit = 280 + 56 * 8;
+      const ship_to = "1200 Warehouse Blvd, Portland, OR";
+      const taxMeta = taxMetaFromShipTo(`${ship_to} 97201`);
+      const extracted = recalculatePoTotals({
         po_number: "7721-RQ",
-        customer_name: "Nova Distributors",
-        ship_to: "",
+        po_date: "2026-11-22",
+        customer_name: "Cascade Retail Group",
+        buyer_name: "Jordan Lee",
+        buyer_email: "jordan.lee@cascaderetail.example",
+        bill_to: "1200 Warehouse Blvd, Portland, OR 97201",
+        ship_to,
         requested_ship_date: "",
-        _demo: { scenario: "review-queue", ...midwestSourceDemo },
+        payment_terms: "Net 30",
+        freight: 95,
+        lines: [
+          {
+            part_number: "OC-CART-04",
+            description: "Heavy-duty steel cart model 4",
+            quantity: 2,
+            unit: "EA",
+            unit_price: cartUnit,
+            line_total: cartUnit * 2,
+          },
+          {
+            part_number: "OC-CART-05",
+            description: "Heavy-duty steel cart model 5",
+            quantity: 3,
+            unit: "EA",
+            unit_price: cart5,
+            line_total: cart5 * 3,
+          },
+          {
+            part_number: "OC-SHELF-56",
+            description: 'Boltless shelving unit 56"',
+            quantity: 2,
+            unit: "EA",
+            unit_price: shelfUnit,
+            line_total: shelfUnit * 2,
+          },
+        ],
+        subtotal: 0,
+        tax: 0,
+        total: 0,
+        ...taxMeta,
+        _demo: {
+          scenario: "review-queue",
+          sourceFormat: "clean-pdf",
+        },
       });
-      bad.lines[0].line_total = 2999;
       return {
-        extracted: bad,
+        extracted,
         demoMeta: { scenario: "review-queue" },
       };
     }
@@ -178,28 +221,10 @@ export function fixtureForScenario(
 export const DUPLICATE_SEED_PO_NUMBER = "3310";
 
 export function duplicateSeedExtracted(): ExtractedPo {
-  return {
+  return baseMidwestPo({
     po_number: DUPLICATE_SEED_PO_NUMBER,
     po_date: "2026-10-02",
-    customer_name: "Harbor Logistics Inc",
-    buyer_name: "Sam Ortiz",
-    buyer_email: "sam.ortiz@harborlog.example",
-    bill_to: "88 Dock St, Baltimore, MD 21202",
-    ship_to: "88 Dock St, Warehouse 3, Baltimore, MD 21202",
     requested_ship_date: "2026-11-01",
-    lines: [
-      {
-        part_number: "OC-BENCH-02",
-        description: "Industrial workbench 2",
-        quantity: 2,
-        unit: "EA",
-        unit_price: 650,
-        line_total: 1300,
-      },
-    ],
-    subtotal: 1300,
-    tax: 91,
-    freight: 120,
-    total: 1511,
-  };
+    _demo: { scenario: "duplicate-po", sampleId: "midwest-clean", sourceFormat: "clean-pdf" },
+  });
 }

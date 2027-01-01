@@ -1,3 +1,4 @@
+import { parseShipTo } from "@/lib/ship-to";
 import type { ExtractedPo, ValidationChip } from "@/lib/types";
 
 export interface PartRow {
@@ -28,8 +29,9 @@ export function validatePurchaseOrder(
 
   const chips: ValidationChip[] = [];
 
-  let mathOk = true;
+  let mathOk = data.lines.length > 0;
   for (const line of data.lines) {
+    if (!line.quantity) mathOk = false;
     const expected = line.quantity * line.unit_price;
     if (Math.abs(expected - line.line_total) > 0.02) mathOk = false;
   }
@@ -40,9 +42,11 @@ export function validatePurchaseOrder(
     id: "MATH",
     label: "Totals add up",
     status: mathOk ? "pass" : "fail",
-    detail: mathOk
-      ? "Line math and order total are consistent."
-      : "Line totals or rollup do not match the PO total.",
+    detail: !data.lines.length
+      ? "Add at least one line item before approval."
+      : mathOk
+        ? "Line math and order total are consistent."
+        : "Line totals or rollup do not match the PO total.",
   });
 
   let partsOk = true;
@@ -99,14 +103,18 @@ export function validatePurchaseOrder(
       : "Add a valid requested ship date before filing.",
   });
 
-  const shipToOk = Boolean(data.ship_to?.trim());
+  const shipToText = data.ship_to?.trim() ?? "";
+  const shipParsed = parseShipTo(shipToText);
+  const shipToOk = Boolean(shipToText) && Boolean(shipParsed.zip);
   chips.push({
     id: "SHIP_TO",
     label: "Ship-to address",
     status: shipToOk ? "pass" : "fail",
-    detail: shipToOk
-      ? data.ship_to.trim()
-      : "Ship-to address is missing. Add one or pick a saved customer address before approval.",
+    detail: !shipToText
+      ? "Ship-to address is missing. Add one or pick a saved customer address before approval."
+      : shipToOk
+        ? data.ship_to.trim()
+        : "Ship-to needs a ZIP code (e.g. Portland, OR 97201).",
   });
 
   const dupes = options.duplicateMatches ?? [];

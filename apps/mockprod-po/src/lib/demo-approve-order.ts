@@ -5,6 +5,7 @@ import type { ExtractedPo, ValidationChip } from "@/lib/types";
 import { DEMO_ORG_ID } from "@/lib/types";
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
 import { isolateDemoValidationChips, shouldRunDuplicateCheck } from "@/lib/demo-validation";
+import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { approvalBlocked, validatePurchaseOrder } from "@/lib/validation";
 
 export type ApprovePurchaseOrderInput = {
@@ -54,16 +55,22 @@ export async function approvePurchaseOrder(
     shouldRunDuplicateCheck(scenario)
       ? admin
           .from("purchase_orders")
-          .select("id, status")
+          .select("id, status, po_number, extracted_json, approved_json")
           .eq("org_id", DEMO_ORG_ID)
           .eq("po_number", approved.po_number)
           .neq("id", id)
       : Promise.resolve({ data: [] as { id: string; status: string }[] }),
   ]);
 
+  const duplicateMatches = filterDuplicatePoMatches(
+    dupesResult.data ?? [],
+    approved.po_number,
+    approved.customer_name,
+  );
+
   let chips = isolateDemoValidationChips(
     validatePurchaseOrder(approved, parts ?? [], customers ?? [], {
-      duplicateMatches: dupesResult.data ?? [],
+      duplicateMatches,
     }),
     scenario,
   );

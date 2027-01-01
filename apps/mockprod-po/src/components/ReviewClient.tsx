@@ -48,6 +48,7 @@ import {
   DuplicateBanner,
   type DuplicateContext,
 } from "@/components/review/DuplicateBanner";
+import { ReviewQueueBanner } from "@/components/review/ReviewQueueBanner";
 import {
   ReviewStickyFooter,
   footerTotalDisplay,
@@ -287,6 +288,7 @@ export function ReviewClient({
         />
       ) : null}
       {duplicateChip?.status === "fail" &&
+      !duplicateOverrideReason &&
       (duplicateContext ??
         (duplicateOfId
           ? {
@@ -315,6 +317,16 @@ export function ReviewClient({
               _demo: { ...f._demo, duplicateOverrideReason: reason },
             }))
           }
+        />
+      ) : null}
+      {scenario === "review-queue" && heldForReview ? (
+        <ReviewQueueBanner
+          chips={chips}
+          customerName={form.customer_name}
+          shipZip={shipParts.zip}
+          requestedShipDate={form.requested_ship_date ?? ""}
+          onShipDate={(iso) => patchForm({ requested_ship_date: iso })}
+          onShipZip={(zip) => updateShipPart({ zip })}
         />
       ) : null}
       {confidenceChip?.status !== "pass" && uncertainLineIdx >= 0 ? (
