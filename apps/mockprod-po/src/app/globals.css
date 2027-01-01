@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+.shipping-highlight {
+  background-color: rgb(225 182 80 / 0.25);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.shipping-highlight-missing {
+  background-color: rgb(220 80 80 / 0.2);
+  border-radius: 2px;
+  padding: 0 2px;
+  color: var(--color-error);
+  font-style: italic;
+}
+
 .vendor-highlight {
   background: rgba(225, 182, 80, 0.25);
   color: var(--color-ink);

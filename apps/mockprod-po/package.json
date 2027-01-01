@@ -9,9 +9,10 @@
     "start": "next start",
     "lint": "eslint",
     "generate:sample-pos": "node scripts/generate-sample-pos.mjs",
-    "test": "node --import tsx --test src/lib/integration-preview.test.ts src/lib/ship-to.test.ts src/lib/demo-inbox.test.ts src/lib/demo-samples-validation.test.ts src/lib/review-blocking-audit.test.ts src/lib/po-totals-tax.test.ts src/lib/sample-pos-assets.test.ts src/lib/validation-empty-lines.test.ts src/lib/po-letterhead.test.ts src/lib/source-po-snapshot.test.ts src/lib/vendor-demo/vendor-demo.test.ts",
+    "test": "node --import tsx --test src/lib/integration-preview.test.ts src/lib/ship-to.test.ts src/lib/demo-inbox.test.ts src/lib/demo-samples-validation.test.ts src/lib/review-blocking-audit.test.ts src/lib/po-totals-tax.test.ts src/lib/sample-pos-assets.test.ts src/lib/validation-empty-lines.test.ts src/lib/po-letterhead.test.ts src/lib/source-po-snapshot.test.ts src/lib/vendor-demo/vendor-demo.test.ts src/lib/shipping-demo/shipping-demo.test.ts",
     "qa:presenter": "node scripts/qa-presenter-walkthrough.mjs",
     "qa:vendor": "node scripts/qa-vendor-presenter-walkthrough.mjs",
+    "qa:shipping": "node scripts/qa-shipping-presenter-walkthrough.mjs",
     "capture:reference": "node scripts/capture-reference-layout.mjs"
   },
   "dependencies": {
