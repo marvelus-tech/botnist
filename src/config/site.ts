@@ -517,7 +517,7 @@ export const dataHandlingBlock = {
   bullets: [
     'Redacted sample documents are enough for the Business Assessment and design phase; we do not need production volumes to map the workflow.',
     'Production workflows run in environments your IT team approves, using least-privilege credentials for each integration.',
-    'Every automated write can require human approval in a review queue, with a log of who approved each entry.',
+    'Nothing writes to your ERP or goes outbound without a named person approving it in a review queue, with a log of who approved each entry.',
     'We do not keep customer purchase orders longer than needed for delivery and support, and we do not train public models on your business data.',
   ],
 } as const
@@ -525,9 +525,9 @@ export const dataHandlingBlock = {
 export const whoYouWorkWith = {
   headline: 'Who you will work with',
   briefOnHome:
-    'Founder-led engineering and operations automation for industrial teams across the US and Australia. You talk to the people who scope, build, and support your workflows.',
+    'Engineering and operations automation for industrial teams across the US and Australia. You talk to the people who scope, build, and support your workflows.',
   intro:
-    'Founder-led engineering and operations automation team working with industrial teams across the US and Australia.',
+    'An engineering and operations automation team working with industrial teams across the US and Australia.',
   directDelivery:
     'You work directly with the people scoping, building, and supporting your workflows, not a sales layer handing off to junior staff.',
   honestScope: {

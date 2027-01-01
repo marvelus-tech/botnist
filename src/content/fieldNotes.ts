@@ -25,28 +25,28 @@ export const fieldNotesHub = {
   subline:
     'Practical write-ups on order desks, ERP workflows, and automation adoption. Free to read. No pitch deck required.',
   bodyIntro:
-    'We publish Field Notes for ops leaders who need plain language, not hype. Articles link to the order entry hub, the interactive sample workflow, and the Business Assessment when you want evidence on your ERP stack. Start with trust and adoption, or agent eval discipline, then follow the guides that match your intake pain.',
+    'We publish Field Notes for ops leaders who need plain language, not hype. Articles link to the order entry hub, the interactive sample workflow, and the Business Assessment when you want evidence on your ERP stack. Start with trust and adoption, or workflow check discipline, then follow the guides that match your intake pain.',
 } as const
 
-const agentEvalsArticleBody: ArticleBlock[] = [
+const workflowEvalsArticleBody: ArticleBlock[] = [
   {
     type: 'paragraph',
-    text: 'You know the moment. The demo lands. People laugh at the right beat. Someone says "ship it." Then a quieter voice (sometimes your own) asks: cool, but does it actually work when real humans show up tired, cranky, and halfway through a Tuesday?',
+    text: 'You know the moment. The demo lands on a clean customer PO PDF. Lines map. Someone says "ship it." Then a quieter voice (sometimes your own) asks: cool, but does the workflow still work when Friday afternoon brings messy scans, a ship-to override, and a buyer who never uses the same template?',
   },
   {
     type: 'paragraph',
-    text: 'That question is not cynicism. It is the gap between a demo and a product. The bridge is an eval program: a boringly clear way to check whether your agent does what you claim, release after release.',
+    text: 'That question is not cynicism. It is the gap between a demo and production. The bridge is a check program: a boringly clear way to prove whether automation does what you claim, release after release, before anything writes to your ERP.',
   },
-  { type: 'heading', level: 2, text: 'What an eval is (no lab coat required)' },
+  { type: 'heading', level: 2, text: 'What a workflow check is (no lab coat required)' },
   {
     type: 'paragraph',
-    text: 'An eval is a measurable test of whether something works as intended. You give the agent a scenario, let it run like production, compare the result to what you expected, and score it so the number (or pass/fail) can live in a spreadsheet instead of a Slack vibe check.',
+    text: 'A workflow check is a measurable test of whether the automation works as intended. You feed a document or data packet the way production does, let the workflow run through read, flag, and approve steps, compare the result to what you expected, and score it so the number or pass/fail can live in a spreadsheet instead of a Slack vibe check.',
   },
   {
     type: 'list',
     items: [
-      'Scenario: a situation the agent will face.',
-      'Run: the agent responds the way it would for a real user.',
+      'Scenario: a document or intake case the workflow will face.',
+      'Run: the workflow processes it the way order desk staff would in pilot.',
       'Compare: you check against plain-language expected behavior.',
       'Score: you get a result you can track over time.',
     ],
@@ -54,19 +54,19 @@ const agentEvalsArticleBody: ArticleBlock[] = [
   { type: 'heading', level: 2, text: 'Why one score lies to you' },
   {
     type: 'paragraph',
-    text: 'Healthy evals look at three layers. An agent can nail one and still fail the others.',
+    text: 'Healthy checks look at three layers. The workflow can nail one and still fail the others.',
   },
   {
     type: 'list',
     items: [
-      'Functional: did it finish the task?',
-      'Behavioral: did it stay inside its boundaries without making things up?',
-      'Experiential: did the person feel helped?',
+      'Functional: did it finish the task (fields mapped, queue ready, nothing posted without approver)?',
+      'Behavioral: did it stay inside its boundaries without inventing SKUs, prices, or ship-to lines?',
+      'Experiential: would the approver trust the screen on a busy afternoon?',
     ],
   },
   {
     type: 'callout',
-    text: 'You can book the appointment and still leave the caller furious. Measure all three layers every time.',
+    text: 'You can post the sales order and still leave the CSR fixing mis-ships all weekend. Measure all three layers every time.',
   },
   { type: 'heading', level: 2, text: 'Define success before you prototype' },
   {
@@ -75,34 +75,34 @@ const agentEvalsArticleBody: ArticleBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'Pick one core journey first. Not the whole company. One path a user actually walks. Then write 10 to 20 test cases. Spread them across more than the happy path:',
+    text: 'Pick one core journey first. Not every document type in the company. One path staff actually walk. Then write 10 to 20 test cases. Spread them across more than the happy path:',
   },
   {
     type: 'list',
     items: [
-      'Happy path: the journey goes as planned.',
-      'Hostile caller: frustrated, rude, or pushing back.',
-      'Accent and phrasing: different ways of speaking.',
-      'Out of scope: asks for something the agent should refuse.',
-      'Mid-call correction: changes details partway through.',
+      'Happy path: standard customer PO PDF maps cleanly to your sales order shape.',
+      'Messy layout: multi-page scan, skew, or handwritten margin notes.',
+      'Alias trap: part numbers and descriptions that almost match your catalog.',
+      'Out of scope: document type the workflow should refuse or route to a human.',
+      'Mid-flight correction: buyer revises quantity or ship-to after first read.',
     ],
   },
   { type: 'heading', level: 2, text: 'Write pass/fail so a teammate can judge' },
   {
     type: 'paragraph',
-    text: 'For each case, write expected behavior in plain language. Could a non-technical teammate read it and say pass or fail without opening the codebase?',
+    text: 'For each case, write expected behavior in plain language. Could a CSR or ops lead read it and say pass or fail without opening the integration code?',
   },
   {
     type: 'paragraph',
-    text: 'Example shape: caller wants Tuesday morning; agent offers Tuesday morning slots, confirms the choice, reads back details. Out of scope: agent says it cannot help, does not guess, offers a human. Mid-correction: agent switches to the new date and confirms clearly.',
+    text: 'Example shape: customer PO PDF for a repeat buyer; workflow reads lines, flags price mismatch against the contract table, holds post until a named approver confirms. Quote versus invoice check: workflow surfaces delta on part number and quantity, does not guess, routes to AP. QC photo bundle: workflow attaches images to the order record, does not create phantom lines. Order acknowledgement: workflow drafts the outbound ack, nothing sends until approver releases it.',
   },
   { type: 'heading', level: 2, text: 'Score every run on three things' },
   {
     type: 'list',
     items: [
       'Completion (functional): did it finish the task?',
-      'Rule-breaking (behavioral): did it wander or hallucinate?',
-      'Human judgment (experiential): would this feel helpful?',
+      'Rule-breaking (behavioral): did it invent data or bypass the approval gate?',
+      'Human judgment (experiential): would this screen earn a click from the person who owns the outcome?',
     ],
   },
   {
@@ -112,11 +112,11 @@ const agentEvalsArticleBody: ArticleBlock[] = [
   { type: 'heading', level: 2, text: 'Golden sets, judges, and live transcripts' },
   {
     type: 'paragraph',
-    text: 'A golden test set is the fixed benchmark: the same scenarios every version, so a score change means the agent changed, not the test. When you need scale, a separate model can rate runs against your rubric (LLM-as-judge). You still audit the judge. A biased rubric automates your blind spot.',
+    text: 'A golden test set is the fixed benchmark: the same redacted documents every version, so a score change means the workflow changed, not the test. When you need scale, a separate rubric model can rate runs against your criteria. You still audit the judge. A biased rubric automates your blind spot.',
   },
   {
     type: 'paragraph',
-    text: 'For live agents, instrument from day one: each turn, tool calls, latency, thumbs up or down. Compare live data with the golden set. You cannot add logging to calls already made.',
+    text: 'For live pilot traffic, instrument from day one: each document, flags raised, approver identity, latency, and thumbs up or down on the queue. Compare live data with the golden set. You cannot add logging to orders already posted.',
   },
   { type: 'heading', level: 2, text: 'Make scores do real work' },
   {
@@ -124,16 +124,16 @@ const agentEvalsArticleBody: ArticleBlock[] = [
     items: [
       'Trend: track scores version to version.',
       'Gate: releases ship only when scores hold.',
-      'Sample: review real conversations, not only scripted tests.',
-      'Tag: label failures (retrieval, tone, flow design) so ownership is obvious.',
+      'Sample: review real intake packets, not only scripted tests.',
+      'Tag: label failures (matcher, exception copy, approval routing) so ownership is obvious.',
     ],
   },
-  { type: 'heading', level: 2, text: 'Three ways eval programs fool themselves' },
+  { type: 'heading', level: 2, text: 'Three ways check programs fool themselves' },
   {
     type: 'list',
     items: [
-      'Stale golden set: product moved, tests did not. Refresh monthly or when the product shifts.',
-      'Optimizing for the score, not the user: prompts chase the rubric while humans suffer. Re-check the rubric against real people.',
+      'Stale golden set: customers changed PDF layouts, tests did not. Refresh monthly or when intake patterns shift.',
+      'Optimizing for the score, not the floor: prompts chase the rubric while approvers suffer. Re-check the rubric against real CSRs.',
       'No baseline: without a v1 score you cannot prove v2 is better. Capture a starting score before you change anything.',
     ],
   },
@@ -150,15 +150,15 @@ const agentEvalsArticleBody: ArticleBlock[] = [
   },
   {
     type: 'pullquote',
-    text: 'The shift is from "we built an AI agent" to "here is how we know it works, and here is how each release gets better." That is the difference between a demo and a product.',
+    text: 'The shift is from "we bought automation" to "here is how we know it works, and here is how each release gets better." That is the difference between a demo and a product.',
   },
   {
     type: 'paragraph',
-    text: 'At BOTNIST we run this discipline on custom builds after assessment: define what working means for the people on the ground, make it visible, and iterate without theatrics. If you are comparing vendors, ask them how they score releases, not just what model they use.',
+    text: 'At BOTNIST we run this discipline on custom builds after assessment: define what working means for the people on the order desk, make it visible, and iterate without theatrics. If you are comparing vendors, ask them how they score releases on your paperwork, not just what model they use.',
   },
   {
     type: 'paragraph',
-    text: 'Want a deeper read on paperwork and automation first? Start with our Business Assessment. Ready to talk build? Book a chat on the hire page.',
+    text: 'Want a deeper read on paperwork and trust first? See trust before tools for the adoption side. Ready for evidence? Book the Business Assessment. Scoping build? Use the hire form.',
   },
 ]
 
@@ -276,7 +276,7 @@ const opsTrustAutomationArticleBody: ArticleBlock[] = [
   },
   {
     type: 'paragraph',
-    text: 'BOTNIST Field Notes also covers technical eval discipline for agent builds. This piece is the people half: trust, confidentiality, and adoption when you automate repeat work. Both halves matter before anything touches your live ERP.',
+    text: 'BOTNIST Field Notes also covers technical check discipline for automation builds. See how to know the workflow works for the measurement half. This piece is the people half: trust, confidentiality, and adoption when you automate repeat work. Both halves matter before anything touches your live ERP.',
   },
 ]
 
@@ -298,17 +298,18 @@ export const fieldNoteArticles: FieldNoteArticle[] = [
   },
   {
     slug: 'how-to-know-your-agent-works',
-    title: "How to know your AI agent works (and isn't just a good demo)",
-    dek: 'A plain-language tour of agent evals: three layers of truth, messy test cases, golden sets, and why demos are not products.',
+    title: 'How to know your automation works (and is not just a good demo)',
+    dek: 'A plain-language tour of workflow checks: three layers of truth, messy PO and paperwork test cases, golden sets, and why demos are not production.',
     publishedAt: '2026-12-06',
+    dateModified: '2027-01-01',
     readingTimeMinutes: 8,
     seo: {
-      title: 'How to know your AI agent works | Field Notes | BOTNIST',
+      title: 'How to know your automation works | Field Notes | BOTNIST',
       description:
-        'Agent evals in plain language: functional, behavioral, and experiential scores, golden test sets, release gates, and how to turn a demo into a product.',
+        'Workflow checks for order desks: three score layers, golden document sets, release gates, and proof before anything writes to your ERP.',
       path: '/field-notes/how-to-know-your-agent-works',
     },
-    body: agentEvalsArticleBody,
+    body: workflowEvalsArticleBody,
   },
 ]
 
