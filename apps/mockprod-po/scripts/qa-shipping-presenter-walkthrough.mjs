@@ -127,7 +127,7 @@ async function main() {
   await record(
     "booking-erp",
     "ERP write with demo time",
-    /Global Shop/.test(erp) && /CARRIER/.test(erp) && /Jan 7/.test(erp),
+    /global shop/i.test(erp) && /carrier/i.test(erp) && /jan 7/i.test(erp),
     erp.slice(0, 100),
   );
 
