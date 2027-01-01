@@ -271,6 +271,8 @@ async function main() {
   const erpOk = await page.getByTestId("qc-erp-result").innerText();
   await record(page, "erp-success", "ERP at 2:48 PM", /2:48 PM/i.test(erpOk), erpOk.slice(0, 40));
 
+  await closeGalleryIfOpen(page);
+
   const card127 = page.getByTestId("qc-job-card-24-127");
   const count127 = await card127.innerText();
   await record(page, "card-24-127-count", "Folder shows 8 photos", /8 photos/.test(count127), count127.slice(0, 40));
