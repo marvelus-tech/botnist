@@ -16,7 +16,7 @@ export async function fetchPipelineLogs(purchaseOrderId: string) {
   const admin = createAdminClient();
   const { data } = await admin
     .from("pipeline_runs")
-    .select("step, message, started_at")
+    .select("step, message, started_at, status")
     .eq("purchase_order_id", purchaseOrderId)
     .order("started_at", { ascending: true });
   return data ?? [];

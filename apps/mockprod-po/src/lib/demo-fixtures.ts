@@ -1,4 +1,5 @@
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
+import { defaultTaxMeta, recalculatePoTotals } from "@/lib/po-totals";
 import type { ExtractedPo, PoDemoMeta } from "@/lib/types";
 
 /** List prices match supabase/seed.sql formulas (cart + shelf series). */
@@ -23,12 +24,10 @@ function baseMidwestPo(overrides: Partial<ExtractedPo> = {}): ExtractedPo {
       line_total: shelfUnit * 4,
     },
   ];
-  const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
-  const tax = Math.round(subtotal * 0.07 * 100) / 100;
   const freight = 185;
-  const total = subtotal + tax + freight;
+  const taxMeta = defaultTaxMeta("midwest-clean");
 
-  return {
+  return recalculatePoTotals({
     po_number: "MWF-7721",
     po_date: "2026-11-18",
     customer_name: "Midwest Fabrication LLC",
@@ -38,13 +37,20 @@ function baseMidwestPo(overrides: Partial<ExtractedPo> = {}): ExtractedPo {
     ship_to: "2200 Steel Rd, Receiving Dock B, Gary, IN 46402",
     requested_ship_date: "2026-12-15",
     lines,
-    subtotal,
-    tax,
+    subtotal: 0,
+    tax: 0,
     freight,
-    total,
+    total: 0,
+    ...taxMeta,
+    payment_terms: "Net 30",
     ...overrides,
-  };
+  });
 }
+
+const midwestSourceDemo = {
+  sampleId: "midwest-clean",
+  sourceFormat: "clean-pdf" as const,
+};
 
 export function fixtureForScenario(
   scenario: DemoScenarioId,
@@ -52,7 +58,9 @@ export function fixtureForScenario(
   switch (scenario) {
     case "happy":
       return {
-        extracted: baseMidwestPo({ _demo: { scenario: "happy" } }),
+        extracted: baseMidwestPo({
+          _demo: { scenario: "happy", ...midwestSourceDemo },
+        }),
         demoMeta: { scenario: "happy" },
       };
     case "missing-ship-to":
@@ -60,7 +68,7 @@ export function fixtureForScenario(
         extracted: baseMidwestPo({
           ship_to: "",
           po_number: "7721-MST",
-          _demo: { scenario: "missing-ship-to" },
+          _demo: { scenario: "missing-ship-to", ...midwestSourceDemo },
         }),
         demoMeta: { scenario: "missing-ship-to" },
       };
@@ -70,14 +78,18 @@ export function fixtureForScenario(
           ...baseMidwestPo({
             po_number: "7721-ERP",
           }),
-          _demo: { scenario: "erp-failure", simulateErpFail: true },
+          _demo: {
+            scenario: "erp-failure",
+            simulateErpFail: true,
+            ...midwestSourceDemo,
+          },
         },
         demoMeta: { scenario: "erp-failure", simulateErpFail: true },
       };
     case "low-confidence": {
       const po = baseMidwestPo({
         po_number: "7721-LC",
-        _demo: { scenario: "low-confidence" },
+        _demo: { scenario: "low-confidence", ...midwestSourceDemo },
       });
       const cart05Unit = 450 + 5 * 12.5;
       po.lines[0] = {
@@ -101,7 +113,7 @@ export function fixtureForScenario(
       return {
         extracted: baseMidwestPo({
           po_number: DUPLICATE_SEED_PO_NUMBER,
-          _demo: { scenario: "duplicate-po" },
+          _demo: { scenario: "duplicate-po", ...midwestSourceDemo },
         }),
         demoMeta: { scenario: "duplicate-po" },
       };
@@ -111,7 +123,7 @@ export function fixtureForScenario(
         customer_name: "Nova Distributors",
         ship_to: "",
         requested_ship_date: "",
-        _demo: { scenario: "review-queue" },
+        _demo: { scenario: "review-queue", ...midwestSourceDemo },
       });
       bad.lines[0].line_total = 2999;
       return {

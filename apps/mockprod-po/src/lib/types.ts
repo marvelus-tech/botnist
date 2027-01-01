@@ -46,6 +46,9 @@ export interface ExtractedPo {
   freight: number;
   total: number;
   requested_ship_date: string;
+  tax_rate?: number;
+  tax_label?: string;
+  payment_terms?: string;
   _demo?: PoDemoMeta;
 }
 

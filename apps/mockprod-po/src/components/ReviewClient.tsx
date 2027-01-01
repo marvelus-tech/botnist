@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import type { ExtractedPo, PoLine, PurchaseOrderRow, ValidationChip } from "@/lib/types";
 import { ValidationChips } from "@/components/ValidationChips";
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
@@ -28,6 +28,14 @@ import {
   type IntegrationWriteState,
 } from "@/lib/integration-preview";
 import { getSampleById } from "@/lib/demo-samples";
+import { money, recalculatePoTotals } from "@/lib/po-totals";
+import {
+  PoSourceDocument,
+  chipToSourceFields,
+  type SourceFieldKey,
+} from "@/components/PoSourceDocument";
+import { WriteDestinationsPanel } from "@/components/WriteDestinationsPanel";
+import { buildWriteDestinations } from "@/lib/write-destinations";
 
 export function ReviewClient({
   order,
@@ -46,11 +54,23 @@ export function ReviewClient({
   const initial =
     order.approved_json ?? order.extracted_json ?? emptyPo();
 
-  const [form, setForm] = useState<ExtractedPo>(initial);
+  const [form, setForm] = useState<ExtractedPo>(() => recalculatePoTotals(initial));
   const [emailDraft, setEmailDraft] = useState(order.email_draft ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [erpHeld, setErpHeld] = useState(order.status === "failed");
+  const [focusField, setFocusField] = useState<SourceFieldKey | null>(null);
+  const [hoverField, setHoverField] = useState<SourceFieldKey | null>(null);
+  const [erpDestinations, setErpDestinations] = useState<
+    ReturnType<typeof buildWriteDestinations> | null
+  >(null);
+
+  const patchForm = useCallback((patch: Partial<ExtractedPo> | ((f: ExtractedPo) => ExtractedPo)) => {
+    setForm((f) => {
+      const next = typeof patch === "function" ? patch(f) : { ...f, ...patch };
+      return recalculatePoTotals(next);
+    });
+  }, []);
 
   const scenario = form._demo?.scenario as DemoScenarioId | undefined;
 
@@ -69,6 +89,25 @@ export function ReviewClient({
 
   const blocked = approvalBlocked(chips);
   const heldForReview = humanReviewRequired(chips) || erpHeld;
+
+  const highlightField = hoverField ?? focusField;
+  const errorFields = useMemo(() => {
+    const set = new Set<SourceFieldKey>();
+    for (const c of chips) {
+      if (c.status === "fail" || c.status === "warn") {
+        for (const f of chipToSourceFields(c.id)) set.add(f);
+      }
+    }
+    return set;
+  }, [chips]);
+
+  const useHtmlSource = demoMode || Boolean(form._demo);
+  const link = (key: SourceFieldKey) => ({
+    onFocus: () => setFocusField(key),
+    onBlur: () => setFocusField(null),
+    onMouseEnter: () => setHoverField(key),
+    onMouseLeave: () => setHoverField(null),
+  });
 
   const integrationState: IntegrationWriteState = erpHeld
     ? "erp-failed"
@@ -108,6 +147,22 @@ export function ReviewClient({
       };
       if (res.status === 503 && json.error === "erp_timeout") {
         setErpHeld(true);
+        setErpDestinations(
+          buildWriteDestinations(
+            [
+              { step: "write_crm", status: "complete", message: "CRM updated" },
+              {
+                step: "write_erp",
+                status: "failed",
+                message: "ERP connection timed out (simulated)",
+              },
+              { step: "write_folder", status: "running", message: "Not started" },
+              { step: "write_log", status: "running", message: "Not started" },
+              { step: "write_email", status: "running", message: "Not started" },
+            ],
+            "failed",
+          ),
+        );
         setError(
           json.message ??
             "Not saved to the ERP. Your approved order is held here until you retry.",
@@ -131,7 +186,7 @@ export function ReviewClient({
         : name === "Harbor Logistics Inc"
           ? "88 Dock St, Warehouse 3, Baltimore, MD 21202"
           : "";
-    if (saved) setForm((f) => ({ ...f, ship_to: saved }));
+    if (saved) patchForm({ ship_to: saved });
   }
 
   const content = (
@@ -144,11 +199,21 @@ export function ReviewClient({
             Source: {sourceFormat}
           </p>
         ) : null}
-        <iframe
-          title="Purchase order PDF"
-          src={`/api/orders/${order.id}/pdf`}
-          className="h-[70vh] w-full rounded-xl bg-white"
-        />
+        {useHtmlSource ? (
+          <div className="max-h-[78vh] overflow-y-auto rounded-xl bg-[#e8e6e0] p-3">
+            <PoSourceDocument
+              po={form}
+              highlightField={highlightField}
+              errorFields={errorFields}
+            />
+          </div>
+        ) : (
+          <iframe
+            title="Purchase order PDF"
+            src={`/api/orders/${order.id}/pdf`}
+            className="h-[70vh] w-full rounded-xl bg-white"
+          />
+        )}
       </div>
       <div className="space-y-6">
         <div>
@@ -195,23 +260,24 @@ export function ReviewClient({
             <input
               className="field-input"
               value={form.po_number}
-              onChange={(e) => setForm({ ...form, po_number: e.target.value })}
+              onChange={(e) => patchForm({ po_number: e.target.value })}
+              {...link("po_number")}
             />
           </Field>
           <Field label="Customer">
             <input
               className="field-input"
               value={form.customer_name}
-              onChange={(e) =>
-                setForm({ ...form, customer_name: e.target.value })
-              }
+              onChange={(e) => patchForm({ customer_name: e.target.value })}
+              {...link("customer_name")}
             />
           </Field>
           <Field label="Ship-to address" highlight={!form.ship_to?.trim()}>
             <textarea
               className="field-input min-h-[72px]"
               value={form.ship_to}
-              onChange={(e) => setForm({ ...form, ship_to: e.target.value })}
+              onChange={(e) => patchForm({ ship_to: e.target.value })}
+              {...link("ship_to")}
             />
             {!form.ship_to?.trim() ? (
               <button
@@ -227,16 +293,16 @@ export function ReviewClient({
             <input
               className="field-input"
               value={form.buyer_name}
-              onChange={(e) => setForm({ ...form, buyer_name: e.target.value })}
+              onChange={(e) => patchForm({ buyer_name: e.target.value })}
+              {...link("buyer_name")}
             />
           </Field>
           <Field label="Buyer email">
             <input
               className="field-input"
               value={form.buyer_email}
-              onChange={(e) =>
-                setForm({ ...form, buyer_email: e.target.value })
-              }
+              onChange={(e) => patchForm({ buyer_email: e.target.value })}
+              {...link("buyer_email")}
             />
           </Field>
           <Field label="Requested ship date">
@@ -245,8 +311,9 @@ export function ReviewClient({
               className="field-input"
               value={form.requested_ship_date?.slice(0, 10) ?? ""}
               onChange={(e) =>
-                setForm({ ...form, requested_ship_date: e.target.value })
+                patchForm({ requested_ship_date: e.target.value })
               }
+              {...link("requested_ship_date")}
             />
           </Field>
         </FieldGroup>
@@ -256,15 +323,45 @@ export function ReviewClient({
             <LineEditor
               key={idx}
               line={line}
+              lineIndex={idx}
               parts={parts}
+              link={link}
               onChange={(next) => {
-                const lines = [...form.lines];
-                lines[idx] = next;
-                setForm({ ...form, lines });
+                patchForm((f) => {
+                  const lines = [...f.lines];
+                  lines[idx] = next;
+                  return { ...f, lines };
+                });
               }}
             />
           ))}
         </FieldGroup>
+
+        <section className="rounded-xl border border-[var(--color-line)] bg-white p-4">
+          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Order totals
+          </h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-[var(--color-muted)]">Subtotal</dt>
+              <dd className="font-mono-ui">{money(form.subtotal)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[var(--color-muted)]">
+                {form.tax_label ?? "Tax"}
+              </dt>
+              <dd className="font-mono-ui">{money(form.tax)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-[var(--color-muted)]">Freight</dt>
+              <dd className="font-mono-ui">{money(form.freight)}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-[var(--color-line)] pt-2 font-medium">
+              <dt>Total</dt>
+              <dd className="font-mono-ui">{money(form.total)}</dd>
+            </div>
+          </dl>
+        </section>
 
         <IntegrationWritePreview
           erp={buildErpPreview(form, integrationState)}
@@ -288,6 +385,14 @@ export function ReviewClient({
               the confirmation email above.
             </p>
           </FieldGroup>
+        ) : null}
+
+        {erpDestinations ? (
+          <WriteDestinationsPanel
+            rows={erpDestinations}
+            orderId={order.id}
+            demoMode={demoMode}
+          />
         ) : null}
 
         {erpHeld ? (
@@ -331,20 +436,32 @@ export function ReviewClient({
   );
 
   if (demoMode) {
-    return <DemoStage>{content}</DemoStage>;
+    return <DemoStage backdrop={false}>{content}</DemoStage>;
   }
   return content;
 }
 
 function LineEditor({
   line,
+  lineIndex,
   parts,
+  link,
   onChange,
 }: {
   line: PoLine;
+  lineIndex: number;
   parts: { part_number: string; list_price: number }[];
+  link: (key: SourceFieldKey) => {
+    onFocus: () => void;
+    onBlur: () => void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+  };
   onChange: (line: PoLine) => void;
 }) {
+  const partKey = `line-${lineIndex}-part` as SourceFieldKey;
+  const qtyKey = `line-${lineIndex}-qty` as SourceFieldKey;
+  const totalKey = `line-${lineIndex}-total` as SourceFieldKey;
   const uncertain =
     line.read_confidence != null &&
     line.read_confidence < 0.75 &&
@@ -401,39 +518,65 @@ function LineEditor({
           })}
         </div>
       ) : null}
-      <input
-        className="font-mono-ui text-sm"
-        value={line.part_number}
-        onChange={(e) => onChange({ ...line, part_number: e.target.value })}
-      />
-      <input
-        value={line.description ?? ""}
-        onChange={(e) => onChange({ ...line, description: e.target.value })}
-      />
+      <label className="block text-xs text-[var(--color-muted)]">
+        Part number
+        <input
+          className="field-input mt-1 font-mono-ui text-sm"
+          value={line.part_number}
+          onChange={(e) => onChange({ ...line, part_number: e.target.value })}
+          {...link(partKey)}
+        />
+      </label>
+      <label className="block text-xs text-[var(--color-muted)]">
+        Description
+        <input
+          className="field-input mt-1"
+          value={line.description ?? ""}
+          onChange={(e) => onChange({ ...line, description: e.target.value })}
+        />
+      </label>
       <div className="grid grid-cols-3 gap-2">
-        <input
-          type="number"
-          value={line.quantity}
-          onChange={(e) =>
-            onChange({ ...line, quantity: Number(e.target.value) })
-          }
-        />
-        <input
-          type="number"
-          step="0.01"
-          value={line.unit_price}
-          onChange={(e) =>
-            onChange({ ...line, unit_price: Number(e.target.value) })
-          }
-        />
-        <input
-          type="number"
-          step="0.01"
-          value={line.line_total}
-          onChange={(e) =>
-            onChange({ ...line, line_total: Number(e.target.value) })
-          }
-        />
+        <label className="text-xs text-[var(--color-muted)]">
+          Qty
+          <input
+            type="number"
+            className="field-input mt-1 w-full"
+            value={line.quantity}
+            onChange={(e) =>
+              onChange({
+                ...line,
+                quantity: Number(e.target.value),
+              })
+            }
+            {...link(qtyKey)}
+          />
+        </label>
+        <label className="text-xs text-[var(--color-muted)]">
+          Unit price ($)
+          <input
+            type="number"
+            step="0.01"
+            className="field-input mt-1 w-full"
+            value={line.unit_price}
+            onChange={(e) =>
+              onChange({
+                ...line,
+                unit_price: Number(e.target.value),
+              })
+            }
+          />
+        </label>
+        <label className="text-xs text-[var(--color-muted)]">
+          Line total ($)
+          <input
+            type="number"
+            step="0.01"
+            className="field-input mt-1 w-full font-mono-ui"
+            value={line.line_total}
+            readOnly
+            {...link(totalKey)}
+          />
+        </label>
       </div>
     </div>
   );

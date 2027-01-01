@@ -10,6 +10,8 @@ import {
   buildErpPreview,
   type IntegrationWriteState,
 } from "@/lib/integration-preview";
+import { WriteDestinationsPanel } from "@/components/WriteDestinationsPanel";
+import { buildWriteDestinations } from "@/lib/write-destinations";
 const WRITE_LABELS = [
   { id: "erp", label: "ERP" },
   { id: "crm", label: "CRM" },
@@ -25,7 +27,12 @@ export function OrderPipeline({
   demoMode = false,
 }: {
   order: PurchaseOrderRow;
-  logs: { step: string; message: string | null; started_at: string }[];
+  logs: {
+    step: string;
+    message: string | null;
+    started_at: string;
+    status?: string | null;
+  }[];
   costUsd?: number | null;
   demoMode?: boolean;
 }) {
@@ -42,6 +49,11 @@ export function OrderPipeline({
         : status === "writing"
           ? "posting"
           : "preview";
+
+  const destinations =
+    demoMode && ["writing", "done", "failed"].includes(status)
+      ? buildWriteDestinations(logs, status)
+      : null;
 
   const uploadToApprove =
     order.uploaded_at && order.approved_at
@@ -113,34 +125,42 @@ export function OrderPipeline({
           />
         ) : null}
 
-        <Step
-          n={4}
-          title="Five writes"
-          active={status === "writing"}
-          done={status === "done"}
-        >
-          <div className="flex flex-wrap gap-2">
-            {WRITE_LABELS.map((w) => {
-              const spinning = status === "writing";
-              const complete = status === "done";
-              return (
-                <div
-                  key={w.id}
-                  className={`rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm ${
-                    complete
-                      ? "bg-[var(--color-success-soft)]"
-                      : "bg-white"
-                  }`}
-                >
-                  <span className="font-mono-ui text-xs">{w.label}</span>
-                  <span className="ml-2">
-                    {complete ? "✓" : spinning ? "…" : "—"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </Step>
+        {destinations ? (
+          <WriteDestinationsPanel
+            rows={destinations}
+            orderId={order.id}
+            demoMode={demoMode}
+          />
+        ) : (
+          <Step
+            n={4}
+            title="Five writes"
+            active={status === "writing"}
+            done={status === "done"}
+          >
+            <div className="flex flex-wrap gap-2">
+              {WRITE_LABELS.map((w) => {
+                const spinning = status === "writing";
+                const complete = status === "done";
+                return (
+                  <div
+                    key={w.id}
+                    className={`rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm ${
+                      complete
+                        ? "bg-[var(--color-success-soft)]"
+                        : "bg-white"
+                    }`}
+                  >
+                    <span className="font-mono-ui text-xs">{w.label}</span>
+                    <span className="ml-2">
+                      {complete ? "✓" : spinning ? "…" : "—"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </Step>
+        )}
 
         {status === "done" ? (
           <div className="rounded-2xl bg-black/[0.035] p-5 font-mono-ui text-sm">

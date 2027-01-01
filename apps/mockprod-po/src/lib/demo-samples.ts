@@ -1,4 +1,5 @@
 import { listPrice, rollupTotals } from "@/lib/catalog-prices";
+import { defaultTaxMeta, recalculatePoTotals } from "@/lib/po-totals";
 import type { ExtractedPo, PoLine } from "@/lib/types";
 
 export type DemoSampleFormat = "clean-pdf" | "scan-pdf" | "email-body";
@@ -74,8 +75,10 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         line("OC-CART-04", "Heavy-duty steel cart, model 4", 6),
         line("OC-SHELF-56", 'Boltless shelving unit, 56" wide', 4),
       ];
-      const { subtotal, tax, freight, total } = rollupTotals(lines, 185);
-      return {
+      const freight = 185;
+      const taxMeta = defaultTaxMeta("midwest-clean");
+      const { subtotal, tax, total } = rollupTotals(lines, freight, taxMeta.tax_rate);
+      return recalculatePoTotals({
         po_number: "MWF-7721",
         po_date: "2026-11-18",
         customer_name: "Midwest Fabrication LLC",
@@ -89,16 +92,20 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         tax,
         freight,
         total,
+        ...taxMeta,
+        payment_terms: "Net 30",
         _demo: { scenario: "happy", sampleId, sourceFormat: "clean-pdf" },
-      };
+      });
     }
     case "harbor-scan": {
       const lines = [
         line("OC-SHELF-72", 'Boltless shelving 72"', 3),
         line("OC-CART-20", "Steel cart model 20", 2),
       ];
-      const { subtotal, tax, freight, total } = rollupTotals(lines, 210);
-      return {
+      const freight = 210;
+      const taxMeta = defaultTaxMeta("harbor-scan");
+      const { subtotal, tax, total } = rollupTotals(lines, freight, taxMeta.tax_rate);
+      return recalculatePoTotals({
         po_number: "HLI-4418",
         po_date: "2026-10-28",
         customer_name: "Harbor Logistics Inc",
@@ -112,16 +119,20 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         tax,
         freight,
         total,
+        ...taxMeta,
+        payment_terms: "Net 45",
         _demo: { scenario: "happy", sampleId, sourceFormat: "scan-pdf" },
-      };
+      });
     }
     case "tcb-email": {
       const lines = [
         line("OC-CART-48", "Heavy-duty cart model 48", 2),
         line("OC-SHELF-60", 'Shelving unit 60"', 4),
       ];
-      const { subtotal, tax, freight, total } = rollupTotals(lines, 142);
-      return {
+      const freight = 142;
+      const taxMeta = defaultTaxMeta("tcb-email");
+      const { subtotal, tax, total } = rollupTotals(lines, freight, taxMeta.tax_rate);
+      return recalculatePoTotals({
         po_number: "TCB-10482",
         po_date: "2026-11-05",
         customer_name: "Test Company B",
@@ -135,8 +146,10 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         tax,
         freight,
         total,
+        ...taxMeta,
+        payment_terms: "Net 30",
         _demo: { scenario: "happy", sampleId, sourceFormat: "email-body" },
-      };
+      });
     }
     default:
       return null;
