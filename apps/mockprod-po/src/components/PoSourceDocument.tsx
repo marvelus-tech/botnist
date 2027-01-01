@@ -21,6 +21,12 @@ export type SourceFieldKey =
   | "freight"
   | "total";
 
+function letterheadFromBillTo(billTo: string): string {
+  const t = billTo.trim();
+  if (!t) return "";
+  return t.replace(/,\s*/g, " · ");
+}
+
 export function chipToSourceFields(chip: string): SourceFieldKey[] {
   const m: Record<string, SourceFieldKey[]> = {
     PO_NUMBER: ["po_number"],
@@ -356,7 +362,9 @@ function CleanPdfSource({
 
       <div className="mt-10 border-t border-[#1a2a1a]/15 pt-6 text-xs">
         <p className="text-[#5a6b5a]">
-          Please acknowledge receipt. Send invoices to AP@midwestfab.example. FOB destination.
+          Please acknowledge receipt. Send invoices to{" "}
+          {po.buyer_email?.replace(/^[^@]+@/, "AP@") ?? "accounts payable"}. FOB
+          destination.
         </p>
         <div className="mt-8 flex justify-between">
           <div className="w-48 border-b border-[#1a2a1a] pb-1">
@@ -398,7 +406,9 @@ function SerifBwSource({
         ) : null}
         <header className="border-b border-[#111] pb-3">
           <p className="text-lg font-bold">{po.customer_name}</p>
-          <p className="font-mono-ui text-xs">88 Dock St · Baltimore, MD 21202</p>
+          <p className="font-mono-ui text-xs">
+            {letterheadFromBillTo(po.bill_to)}
+          </p>
           <p className="mt-2 font-mono-ui text-sm font-bold">
             PO{" "}
             <Src fieldId="po_number" highlight={h("po_number")} error={err("po_number")}>

@@ -3,7 +3,10 @@ import { DemoStage } from "@/components/DemoStage";
 
 export default function SampleOrderEntryPage() {
   return (
-    <DemoStage className="mx-auto w-full max-w-[var(--max-demo)]">
+    <DemoStage
+      backdrop={false}
+      className="mx-auto w-full max-w-[var(--max-demo)]"
+    >
       <DemoOrderEntryExperience />
     </DemoStage>
   );

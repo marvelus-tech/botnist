@@ -57,7 +57,7 @@ export const DEMO_SAMPLE_POS: DemoSampleDefinition[] = [
     formatLabel: "Legacy plain-text printout",
     description:
       "Monospaced dot-matrix style PO with buyer item numbers and ship-via block.",
-    storageFile: "mockprod-midwest-fabrication-po-7721.pdf",
+    storageFile: "ridge-po-9033.txt.pdf",
     paymentTerms: "2% 10 Net 30",
   },
 ];

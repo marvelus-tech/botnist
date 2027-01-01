@@ -124,11 +124,13 @@ export function fixtureForScenario(
           customer_name: "Northgrid Supply",
           buyer_name: "Alex Kim",
           buyer_email: "ap@northgrid.example",
+          bill_to: "4100 Gridiron Pkwy, Chicago, IL 60609",
+          ship_to: "4100 Gridiron Pkwy, Receiving Dock 7, Chicago, IL 60609",
+          payment_terms: "Net 30",
           _demo: {
             scenario: "total-discrepancy",
             declaredTotalMismatch: true,
             sourceFormat: "serif-pdf",
-            sampleId: "midwest-clean",
           },
         }),
       );
