@@ -75,8 +75,8 @@ Custom build after assessment and monthly build and support are separate engagem
 - Hub: https://botnist.com/field-notes
 - Ops adoption: https://botnist.com/field-notes/trust-before-you-automate-repeat-work
 - Summary: Staff trust, confidential interviews, and human-reviewed automation adoption before ERP projects stall.
-- Agent evals article: https://botnist.com/field-notes/how-to-know-your-agent-works
-- Summary: How to run agent evals with functional, behavioral, and experiential scores, golden test sets, release gates, and the difference between a demo and a product.
+- Workflow checks article: https://botnist.com/field-notes/how-to-know-your-agent-works
+- Summary: How to run workflow checks on order desk automation with functional, behavioral, and experiential scores, golden document sets, release gates, and proof before ERP post.
 - Hire link for build or assessment questions: https://botnist.com/hire
 
 ## Free tools

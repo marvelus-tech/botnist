@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { ArticleBlock } from '../../content/fieldNotes'
 import { Link } from 'react-router-dom'
 
@@ -65,7 +66,11 @@ export function ArticleBody({ blocks }: ArticleBodyProps) {
 }
 
 const INTERNAL_PHRASES: { phrase: string; to: string }[] = [
-  { phrase: 'Business Assessment', to: '/assessment' },
+  {
+    phrase: 'how to know the workflow works',
+    to: '/field-notes/how-to-know-your-agent-works',
+  },
+  { phrase: 'trust before tools', to: '/field-notes/trust-before-you-automate-repeat-work' },
   { phrase: 'Business Assessment', to: '/assessment' },
   { phrase: 'hire form', to: '/hire' },
   { phrase: 'distribution guide', to: '/distribution' },
@@ -73,22 +78,39 @@ const INTERNAL_PHRASES: { phrase: string; to: string }[] = [
 ]
 
 function linkifyInternal(text: string) {
-  const lower = text.toLowerCase()
-  for (const { phrase, to } of INTERNAL_PHRASES) {
-    const idx = lower.indexOf(phrase)
-    if (idx === -1) continue
-    const before = text.slice(0, idx)
-    const match = text.slice(idx, idx + phrase.length)
-    const after = text.slice(idx + phrase.length)
-    return (
-      <>
-        {before}
-        <Link to={to} className="underline decoration-1 underline-offset-4 hover:text-ink">
-          {match}
-        </Link>
-        {after}
-      </>
+  const nodes: ReactNode[] = []
+  let remaining = text
+  let linkKey = 0
+  while (remaining.length > 0) {
+    let earliest = -1
+    let matched: (typeof INTERNAL_PHRASES)[number] | undefined
+    const lower = remaining.toLowerCase()
+    for (const entry of INTERNAL_PHRASES) {
+      const idx = lower.indexOf(entry.phrase.toLowerCase())
+      if (idx === -1) continue
+      if (earliest === -1 || idx < earliest) {
+        earliest = idx
+        matched = entry
+      } else if (idx === earliest && matched && entry.phrase.length > matched.phrase.length) {
+        matched = entry
+      }
+    }
+    if (!matched || earliest === -1) {
+      nodes.push(remaining)
+      break
+    }
+    nodes.push(remaining.slice(0, earliest))
+    const matchText = remaining.slice(earliest, earliest + matched.phrase.length)
+    nodes.push(
+      <Link
+        key={`link-${linkKey++}`}
+        to={matched.to}
+        className="underline decoration-1 underline-offset-4 hover:text-ink"
+      >
+        {matchText}
+      </Link>,
     )
+    remaining = remaining.slice(earliest + matched.phrase.length)
   }
-  return text
+  return nodes.length === 1 && typeof nodes[0] === 'string' ? nodes[0] : <>{nodes}</>
 }

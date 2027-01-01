@@ -130,7 +130,7 @@ export const guideImageryByPath: Record<string, GuideImageryEntry> = {
     hero: {
       src: '/guides/erp-spoke-hero.webp',
       alt: ALT.erpSpokeHero,
-      caption: 'Eval discipline before full rollout',
+      caption: 'Workflow checks before full rollout',
       priority: true,
     },
     inline: {

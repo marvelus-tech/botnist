@@ -78,8 +78,8 @@ export function PrivacyPage() {
               </h2>
               <p className="mt-3">
                 For Business Assessments and design work, redacted sample documents are enough to map workflows. We use
-                production data only in environments your IT team approves, with least-privilege credentials and optional
-                human approval before anything writes to your ERP.
+                production data only in environments your IT team approves, with least-privilege credentials. Nothing writes
+                to your ERP or goes outbound without a named person approving it in a review queue.
               </p>
               <p className="mt-3">
                 We do not keep customer purchase orders or similar paperwork longer than needed for delivery and
