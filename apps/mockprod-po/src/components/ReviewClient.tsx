@@ -526,7 +526,7 @@ export function ReviewClient({
                 onChange={(e) => patchForm({ buyer_email: e.target.value })}
                 {...link("buyer_email")}
               />
-              <FieldDestTags targets={["CRM", "EMAIL"]} />
+              <FieldDestTags targets={["CRM"]} />
             </Field>
           </div>
           {erpHeld && erpDestinations ? (
