@@ -4,12 +4,15 @@ import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCar
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
 import { JsonLd } from '../components/seo/JsonLd'
 import { orderEntryFaqs, orderEntryPage, seo } from '../config/site'
+import { GuidePhoto } from '../components/guides/GuidePhoto'
+import { getGuideImagery } from '../content/guideImagery'
 import { orderEntrySpokes } from '../content/orderEntrySpokes'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { orderEntryFaqJsonLd, orderEntryHubCollectionJsonLd, webPageJsonLd } from '../lib/structuredData'
 
 export function OrderEntryPage() {
   usePageMeta(seo.orderEntry)
+  const imagery = getGuideImagery(seo.orderEntry.path)
 
   return (
     <ContentPageLayout
@@ -17,6 +20,7 @@ export function OrderEntryPage() {
       eyebrow={orderEntryPage.eyebrow}
       title={orderEntryPage.title}
       intro={orderEntryPage.intro}
+      heroImage={imagery?.hero}
     >
       <JsonLd
         data={webPageJsonLd(seo.orderEntry.path, seo.orderEntry.title, seo.orderEntry.description)}
@@ -44,6 +48,12 @@ export function OrderEntryPage() {
           Hours calculator
         </Link>
       </div>
+
+      {imagery?.inline ? (
+        <div className="mt-10 w-full">
+          <GuidePhoto {...imagery.inline} />
+        </div>
+      ) : null}
 
       <section className="border-t border-line py-12 md:py-16" aria-labelledby="order-entry-industry-heading">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Industries</p>

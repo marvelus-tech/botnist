@@ -14,6 +14,12 @@ Industry, order-entry, ERP, and field-notes guides: photo heroes (in column), 1â
 
 Inspo: `design/guide-inspo` â†’ `docs/design/guide-imagery-inspo/` (reference JPGs).
 
+## Implementation notes
+
+- `GuidePhoto` + `src/content/guideImagery.ts` map heroes and inline slots per path.
+- WebPs live in `public/guides/` (max width 1280). Initial set is cropped from `docs/design/guide-imagery-inspo/` reference JPGs; swap files in place without renaming to replace art.
+- Slot manifest: every path in `guideImageryByPath` plus `erp-*-inline.webp` files listed in `scripts/check-guide-assets.mjs`.
+
 ## QA screenshots when Part B ships
 
 Before/after at 1440 and 390: `/manufacturing`, one distribution page, one order-entry page.

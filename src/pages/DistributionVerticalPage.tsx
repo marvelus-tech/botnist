@@ -7,6 +7,8 @@ import { primaryCta, seo, staffAssessmentBookHref } from '../config/site'
 import { getDistributionVertical, type DistributionVerticalId } from '../content/distributionVerticals'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { faqPageJsonLd, webPageJsonLd } from '../lib/structuredData'
+import { GuidePhoto } from '../components/guides/GuidePhoto'
+import { getGuideImagery } from '../content/guideImagery'
 import { parseSpokeMarkdown } from '../lib/parseSpokeMarkdown'
 
 const VERTICAL_BY_PATH: Record<string, DistributionVerticalId> = {
@@ -29,6 +31,7 @@ export function DistributionVerticalPage() {
     question: item.question,
     answer: item.answer,
   }))
+  const imagery = getGuideImagery(vertical.seo.path)
 
   return (
     <ContentPageLayout
@@ -40,6 +43,7 @@ export function DistributionVerticalPage() {
       eyebrow={vertical.eyebrow}
       title={vertical.title}
       intro={vertical.intro}
+      heroImage={imagery?.hero}
     >
       <JsonLd data={webPageJsonLd(vertical.seo.path, vertical.seo.title, vertical.seo.description)} />
       <JsonLd data={faqPageJsonLd(faqSchema)} />
@@ -64,6 +68,12 @@ export function DistributionVerticalPage() {
           Distribution hub
         </Link>
       </div>
+
+      {imagery?.inline ? (
+        <div className="mt-10 w-full">
+          <GuidePhoto {...imagery.inline} />
+        </div>
+      ) : null}
 
       <div className="mt-10 max-w-3xl">
         <SpokeArticleBody blocks={blocks} />

@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { FaqAccordion } from '../components/faq/FaqAccordion'
+import { GuidePhoto } from '../components/guides/GuidePhoto'
 import { OrderEntrySpokeCard } from '../components/orderEntry/OrderEntrySpokeCard'
 import { SpokeArticleBody } from '../components/orderEntry/SpokeArticleBody'
 import { ContentPageLayout } from '../components/layout/ContentPageLayout'
@@ -13,6 +14,7 @@ import {
 import { orderEntrySpokes } from '../content/orderEntrySpokes'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { faqPageJsonLd, webPageJsonLd } from '../lib/structuredData'
+import { getGuideImagery } from '../content/guideImagery'
 import { parseSpokeMarkdown } from '../lib/parseSpokeMarkdown'
 
 const LANDING_BY_PATH: Record<string, IndustryLandingId> = {
@@ -34,6 +36,7 @@ export function IndustryLandingPage() {
   const spokes = landing.erpSpokeSlugs
     .map((slug) => orderEntrySpokes.find((item) => item.slug === slug))
     .filter((item): item is NonNullable<typeof item> => item != null)
+  const imagery = getGuideImagery(landing.seo.path)
 
   return (
     <ContentPageLayout
@@ -45,6 +48,7 @@ export function IndustryLandingPage() {
       eyebrow={landing.eyebrow}
       title={landing.title}
       intro={landing.intro}
+      heroImage={imagery?.hero}
     >
       <JsonLd data={webPageJsonLd(landing.seo.path, landing.seo.title, landing.seo.description)} />
       <JsonLd data={faqPageJsonLd(industryFaqForSchema(landing))} />
@@ -69,6 +73,12 @@ export function IndustryLandingPage() {
           Hours calculator
         </Link>
       </div>
+
+      {imagery?.inline ? (
+        <div className="mt-10 w-full">
+          <GuidePhoto {...imagery.inline} />
+        </div>
+      ) : null}
 
       <div className="mt-10 max-w-3xl">
         <SpokeArticleBody blocks={blocks} />

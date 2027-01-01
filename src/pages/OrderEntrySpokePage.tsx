@@ -12,6 +12,8 @@ import {
 import { primaryCta, seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { orderEntrySpokeFaqJsonLd, orderEntrySpokeArticleJsonLd } from '../lib/structuredData'
+import { GuidePhoto } from '../components/guides/GuidePhoto'
+import { getGuideImagery } from '../content/guideImagery'
 import { parseSpokeMarkdown } from '../lib/parseSpokeMarkdown'
 
 export function OrderEntrySpokePage() {
@@ -25,6 +27,7 @@ export function OrderEntrySpokePage() {
 
   const blocks = parseSpokeMarkdown(spoke.bodyMarkdown)
   const others = orderEntrySpokes.filter((item) => item.slug !== spoke.slug)
+  const imagery = getGuideImagery(spoke.path)
 
   return (
     <ContentPageLayout
@@ -37,6 +40,7 @@ export function OrderEntrySpokePage() {
       title={spoke.title}
       intro={spoke.dek}
       articleDates={{ published: spoke.publishedAt, modified: spoke.dateModified }}
+      heroImage={imagery?.hero}
     >
       <JsonLd data={orderEntrySpokeArticleJsonLd(spoke)} />
       {spoke.faqForSchema.length > 0 ? <JsonLd data={orderEntrySpokeFaqJsonLd(spoke)} /> : null}
@@ -48,6 +52,12 @@ export function OrderEntrySpokePage() {
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">What operators ask</p>
           <p className="mt-2 text-base leading-relaxed text-muted">{spoke.operatorsAsk}</p>
         </aside>
+      ) : null}
+
+      {imagery?.inline ? (
+        <div className="mt-10 w-full">
+          <GuidePhoto {...imagery.inline} />
+        </div>
       ) : null}
 
       <div className="mt-10 max-w-3xl">
