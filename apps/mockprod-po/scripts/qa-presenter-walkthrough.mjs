@@ -350,7 +350,9 @@ async function main() {
   const receipt = await page.getByText("Order receipt").locator("..").innerText();
   const erpCard = await page.locator("article").filter({ hasText: "STEP 06" }).innerText();
   const totalNorm = totalAfter.replace(/,/g, "");
-  const destOk = erpCard.includes(totalNorm);
+  const destOk =
+    erpCard.includes(totalAfter) ||
+    erpCard.replace(/,/g, "").includes(totalNorm);
   await record(
     "D",
     "D-erp-card",
