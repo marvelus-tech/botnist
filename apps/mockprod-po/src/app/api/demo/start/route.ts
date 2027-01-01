@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { applyExtractionToOrder } from "@/lib/apply-extraction";
 import { fixtureForScenario } from "@/lib/demo-fixtures";
+import { extractedForSample, getSampleById } from "@/lib/demo-samples";
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
 import { SAMPLE_PDF_FILENAME } from "@/lib/demo-scenarios";
 import { ensureDuplicateSeedOrder } from "@/lib/demo-seed-duplicate";
@@ -29,21 +30,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json()) as { scenario?: string };
-  const scenario = body.scenario as DemoScenarioId;
+  const body = (await request.json()) as { scenario?: string; sampleId?: string };
+  const scenario = (body.scenario ?? "happy") as DemoScenarioId;
   if (!SCENARIOS.includes(scenario)) {
     return NextResponse.json({ error: "Unknown scenario" }, { status: 400 });
+  }
+  const sample = body.sampleId ? getSampleById(body.sampleId) : null;
+  if (body.sampleId && !sample) {
+    return NextResponse.json({ error: "Unknown sample" }, { status: 400 });
   }
 
   if (scenario === "duplicate-po") {
     await ensureDuplicateSeedOrder(user.id);
   }
 
-  const pdfPath = path.join(
-    process.cwd(),
-    "seed-assets/sample-pos",
-    SAMPLE_PDF_FILENAME,
-  );
+  const pdfFile = sample?.storageFile ?? SAMPLE_PDF_FILENAME;
+  const pdfPath = path.join(process.cwd(), "seed-assets/sample-pos", pdfFile);
   let buffer: Buffer;
   try {
     buffer = await readFile(pdfPath);
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   const poId = crypto.randomUUID();
-  const storagePath = `${DEMO_ORG_ID}/${poId}/${SAMPLE_PDF_FILENAME}`;
+  const storagePath = `${DEMO_ORG_ID}/${poId}/${pdfFile.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
 
   const { error: uploadError } = await admin.storage
     .from("po-pdfs")
@@ -86,8 +88,16 @@ export async function POST(request: Request) {
   });
   await logPipeline(poId, "intake", "complete", `Demo scenario: ${scenario}`);
 
-  const { extracted } = fixtureForScenario(scenario);
-  extracted._demo = extracted._demo ?? { scenario };
+  let extracted =
+    sample && scenario === "happy"
+      ? extractedForSample(sample.id)!
+      : fixtureForScenario(scenario).extracted;
+  extracted._demo = {
+    ...extracted._demo,
+    scenario,
+    sampleId: sample?.id ?? extracted._demo?.sampleId,
+    sourceFormat: sample?.format ?? extracted._demo?.sourceFormat,
+  };
 
   await applyExtractionToOrder(poId, extracted, {
     aiReadMs: scenario === "happy" ? 1800 : 2100,

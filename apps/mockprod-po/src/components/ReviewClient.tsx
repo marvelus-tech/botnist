@@ -16,6 +16,18 @@ import {
   validatePurchaseOrder,
 } from "@/lib/validation";
 import { DemoStage } from "@/components/DemoStage";
+import { EmailDraftPreview } from "@/components/EmailDraftPreview";
+import { IntegrationWritePreview } from "@/components/IntegrationWritePreview";
+import {
+  clarificationMissingShipDraft,
+  confirmationEmailDraft,
+} from "@/lib/email-drafts";
+import {
+  buildCrmPreview,
+  buildErpPreview,
+  type IntegrationWriteState,
+} from "@/lib/integration-preview";
+import { getSampleById } from "@/lib/demo-samples";
 
 export function ReviewClient({
   order,
@@ -57,6 +69,22 @@ export function ReviewClient({
 
   const blocked = approvalBlocked(chips);
   const heldForReview = humanReviewRequired(chips) || erpHeld;
+
+  const integrationState: IntegrationWriteState = erpHeld
+    ? "erp-failed"
+    : blocked
+      ? "blocked"
+      : "preview";
+
+  const confirmation = confirmationEmailDraft(form);
+  const clarification =
+    scenario === "missing-ship-to" ? clarificationMissingShipDraft(form) : null;
+
+  const sourceFormat =
+    form._demo?.sourceFormat ??
+    (form._demo?.sampleId
+      ? getSampleById(form._demo.sampleId)?.formatLabel
+      : null);
 
   async function approve(retryErp = false) {
     setBusy(true);
@@ -109,10 +137,13 @@ export function ReviewClient({
   const content = (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,44%)_minmax(0,56%)]">
       <div
-        className={`demo-source-panel min-h-[60vh] rounded-2xl border bg-[var(--color-surface)] p-2 ${
-          demoMode ? "border-[var(--color-line)]" : "border-[var(--color-line)]"
-        }`}
+        className={`demo-source-panel min-h-[60vh] rounded-2xl border bg-[var(--color-surface)] p-2 border-[var(--color-line)]`}
       >
+        {sourceFormat ? (
+          <p className="mb-2 px-2 font-mono-ui text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
+            Source: {sourceFormat}
+          </p>
+        ) : null}
         <iframe
           title="Purchase order PDF"
           src={`/api/orders/${order.id}/pdf`}
@@ -235,13 +266,29 @@ export function ReviewClient({
           ))}
         </FieldGroup>
 
-        <FieldGroup title="Email draft (sends only after approval)">
-          <textarea
-            className="field-input min-h-[140px] font-mono-ui text-sm"
-            value={emailDraft}
-            onChange={(e) => setEmailDraft(e.target.value)}
+        <IntegrationWritePreview
+          erp={buildErpPreview(form, integrationState)}
+          crm={buildCrmPreview(form, integrationState)}
+          state={integrationState}
+        />
+
+        <FieldGroup title="Customer confirmation email">
+          <EmailDraftPreview
+            draft={confirmation}
+            editableBody={emailDraft}
+            onBodyChange={setEmailDraft}
           />
         </FieldGroup>
+
+        {clarification ? (
+          <FieldGroup title="Clarification request (if ship-to stays missing)">
+            <EmailDraftPreview draft={clarification} sendsAfterApproval={false} />
+            <p className="text-xs text-[var(--color-muted)]">
+              Shown for this error demo. Fix ship-to or use the saved address, then approve to send
+              the confirmation email above.
+            </p>
+          </FieldGroup>
+        ) : null}
 
         {erpHeld ? (
           <button

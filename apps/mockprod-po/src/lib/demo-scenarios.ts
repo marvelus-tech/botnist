@@ -62,3 +62,7 @@ export const DEMO_SCENARIOS: DemoScenarioMeta[] = [
 
 export const SAMPLE_PDF_FILENAME =
   "mockprod-midwest-fabrication-po-7721.pdf";
+
+export type DemoStartPayload =
+  | { sampleId: string; scenario?: "happy" }
+  | { scenario: DemoScenarioId };

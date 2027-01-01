@@ -26,6 +26,8 @@ export interface PoLine {
 
 export interface PoDemoMeta {
   scenario?: string;
+  sampleId?: string;
+  sourceFormat?: "clean-pdf" | "scan-pdf" | "email-body";
   simulateErpFail?: boolean;
   erpFailConsumed?: boolean;
 }

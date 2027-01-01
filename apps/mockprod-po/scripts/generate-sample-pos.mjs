@@ -7,93 +7,175 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outDir = join(__dirname, "../seed-assets/sample-pos");
 
-const samples = [
-  {
-    file: "mockprod-test-company-b-po-10482.pdf",
-    po_number: "TCB-10482",
-    customer: "Test Company B",
-    buyer: "Dana Reeves",
-    email: "dana@testcompanyb.example",
-    lines: [
-      ["OC-CART-48", "Heavy-duty steel cart 48", 4, 1050.0],
-      ["OC-SHELF-60", 'Boltless shelving 60"', 8, 760.0],
-    ],
-    ship: "2026-02-15",
-  },
-  {
-    file: "mockprod-midwest-fabrication-po-7721.pdf",
-    po_number: "MWF-7721",
-    customer: "Midwest Fabrication LLC",
-    buyer: "Sam Ortiz",
-    email: "sam@mwfab.example",
-    lines: [
-      ["OC-BENCH-05", "Industrial workbench 5", 2, 695.0],
-      ["OC-CART-12", "Heavy-duty steel cart 12", 6, 600.0],
-    ],
-    ship: "2026-01-28",
-  },
-  {
-    file: "mockprod-harbor-logistics-po-3310.pdf",
-    po_number: "HLI-3310",
-    customer: "Harbor Logistics Inc",
-    buyer: "Jordan Lee",
-    email: "jlee@harborlog.example",
-    lines: [
-      ["OC-SHELF-72", 'Boltless shelving 72"', 12, 856.0],
-      ["OC-CART-20", "Heavy-duty steel cart 20", 3, 700.0],
-    ],
-    ship: "2026-03-01",
-  },
-];
+function price(part) {
+  const cart = part.match(/^OC-CART-(\d+)$/);
+  if (cart) return 450 + Number(cart[1]) * 12.5;
+  const shelf = part.match(/^OC-SHELF-(\d+)$/);
+  if (shelf) return 280 + Number(shelf[1]) * 8;
+  const bench = part.match(/^OC-BENCH-(\d+)$/);
+  if (bench) return 620 + Number(bench[1]) * 15;
+  return 0;
+}
 
-async function writePdf(sample) {
-  const subtotal = sample.lines.reduce((s, l) => s + l[2] * l[3], 0);
+function totals(lines, freight) {
+  const subtotal = lines.reduce((s, l) => s + l.qty * l.unit, 0);
   const tax = Math.round(subtotal * 0.07 * 100) / 100;
-  const freight = 125;
-  const total = subtotal + tax + freight;
-  const path = join(outDir, sample.file);
+  return { subtotal, tax, freight, total: subtotal + tax + freight };
+}
 
+async function writePdf(path, build) {
   await mkdir(outDir, { recursive: true });
-
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ margin: 50 });
+    const doc = new PDFDocument({ margin: 50, size: "LETTER" });
     const stream = createWriteStream(path);
     doc.pipe(stream);
-
-    doc.fontSize(20).text("PURCHASE ORDER", { align: "right" });
-    doc.moveDown();
-    doc.fontSize(11).text(`PO Number: ${sample.po_number}`);
-    doc.text(`Date: 2026-01-10`);
-    doc.text(`Ship date requested: ${sample.ship}`);
-    doc.moveDown();
-    doc.text(`Vendor: MockProd`);
-    doc.text(`Customer: ${sample.customer}`);
-    doc.text(`Buyer: ${sample.buyer}`);
-    doc.text(`Email: ${sample.email}`);
-    doc.moveDown();
-    doc.text("Ship to:");
-    doc.text("2200 Steel Rd, Gary, IN 46402");
-    doc.moveDown();
-    doc.text("Line items:");
-    sample.lines.forEach(([sku, desc, qty, unit]) => {
-      const lt = qty * unit;
-      doc.text(
-        `${sku} — ${desc} | Qty ${qty} @ $${unit.toFixed(2)} = $${lt.toFixed(2)}`,
-      );
-    });
-    doc.moveDown();
-    doc.text(`Subtotal: $${subtotal.toFixed(2)}`);
-    doc.text(`Tax: $${tax.toFixed(2)}`);
-    doc.text(`Freight: $${freight.toFixed(2)}`);
-    doc.text(`Total: $${total.toFixed(2)}`);
-
+    build(doc);
     doc.end();
     stream.on("finish", () => resolve(path));
     stream.on("error", reject);
   });
 }
 
-for (const s of samples) {
-  const p = await writePdf(s);
-  console.log("Wrote", p);
+/** Midwest — clean corporate PDF */
+async function midwestClean() {
+  const lines = [
+    { sku: "OC-CART-04", desc: "Heavy-duty steel cart, model 4", qty: 6 },
+    { sku: "OC-SHELF-56", desc: 'Boltless shelving unit, 56" wide', qty: 4 },
+  ].map((l) => ({ ...l, unit: price(l.sku) }));
+  const { subtotal, tax, freight, total } = totals(lines, 185);
+  const path = join(outDir, "mockprod-midwest-fabrication-po-7721.pdf");
+  await writePdf(path, (doc) => {
+    doc.rect(50, 40, 512, 60).fill("#f0ede6");
+    doc.fillColor("#0a0a0a");
+    doc.fontSize(22).text("Midwest Fabrication LLC", 60, 55);
+    doc.fontSize(10).text("2200 Steel Rd · Gary, IN 46402", 60, 82);
+    doc.fontSize(18).text("PURCHASE ORDER", 400, 55, { align: "right", width: 150 });
+    doc.moveDown(2);
+    doc.fontSize(10);
+    doc.text("Vendor: MockProd / Oakmere Carts", 50, 130);
+    doc.text("PO number: MWF-7721", 350, 130);
+    doc.text("Date: November 18, 2026", 350, 145);
+    doc.text("Terms: Net 30", 350, 160);
+    doc.text("Buyer: Chris Nolan · chris.nolan@midwestfab.example", 50, 160);
+    doc.moveDown();
+    doc.text("Bill to: Midwest Fabrication LLC, 2200 Steel Rd, Gary, IN 46402");
+    doc.text("Ship to: 2200 Steel Rd, Receiving Dock B, Gary, IN 46402");
+    doc.text("Requested ship date: December 15, 2026");
+    doc.moveDown();
+    const y0 = doc.y;
+    doc.font("Helvetica-Bold").text("Part", 50, y0);
+    doc.text("Description", 120, y0);
+    doc.text("Qty", 340, y0);
+    doc.text("Unit", 380, y0);
+    doc.text("Extended", 460, y0);
+    doc.font("Helvetica");
+    let y = y0 + 18;
+    for (const l of lines) {
+      const ext = l.qty * l.unit;
+      doc.text(l.sku, 50, y);
+      doc.text(l.desc, 120, y, { width: 200 });
+      doc.text(String(l.qty), 340, y);
+      doc.text(`$${l.unit.toFixed(2)}`, 380, y);
+      doc.text(`$${ext.toFixed(2)}`, 460, y);
+      y += 16;
+    }
+    doc.moveDown(2);
+    doc.text(`Subtotal: $${subtotal.toFixed(2)}`, { align: "right" });
+    doc.text(`Indiana tax (7%): $${tax.toFixed(2)}`, { align: "right" });
+    doc.text(`Freight prepaid: $${freight.toFixed(2)}`, { align: "right" });
+    doc.font("Helvetica-Bold").text(`PO total: $${total.toFixed(2)}`, { align: "right" });
+  });
+  console.log("Wrote", path);
 }
+
+/** Harbor — scan-style */
+async function harborScan() {
+  const lines = [
+    { sku: "OC-SHELF-72", desc: "Boltless shelving 72", qty: 3 },
+    { sku: "OC-CART-20", desc: "Steel cart model 20", qty: 2 },
+  ].map((l) => ({ ...l, unit: price(l.sku) }));
+  const { subtotal, tax, freight, total } = totals(lines, 210);
+  const path = join(outDir, "mockprod-harbor-logistics-po-4418-scan.pdf");
+  await writePdf(path, (doc) => {
+    doc.rect(0, 0, 612, 792).fill("#d8d4cb");
+    doc.save();
+    doc.translate(55, 70);
+    doc.rotate(-1.2);
+    doc.rect(0, 0, 500, 620).fill("#f7f5ef");
+    doc.fillColor("#2a2a2a");
+    doc.fontSize(14).text("HARBOR LOGISTICS INC.", 20, 20);
+    doc.fontSize(9).text("88 Dock St, Baltimore MD", 20, 38);
+    doc.fontSize(11).text("PURCH ORD  HLI-4418", 20, 70);
+    doc.text("DATE 10/28/2026    TERMS NET 45", 20, 88);
+    doc.text("VENDOR: MOCKPROD", 20, 106);
+    doc.text("SHIP: WHSE 3 — 88 Dock St Baltimore MD", 20, 124);
+    doc.text("REQ SHIP 11/22/2026", 20, 142);
+    doc.text("BUYER JORDAN LEE  jlee@harborlog.example", 20, 160);
+    doc.moveDown();
+    let y = 185;
+    for (const l of lines) {
+      doc.text(
+        `${l.sku}  ${l.desc}  QTY ${l.qty}  @ ${l.unit.toFixed(2)}  = ${(l.qty * l.unit).toFixed(2)}`,
+        20,
+        y,
+      );
+      y += 14;
+    }
+    y += 10;
+    doc.text(`SUBTOTAL ${subtotal.toFixed(2)}`, 20, y);
+    doc.text(`TAX ${tax.toFixed(2)}`, 20, y + 14);
+    doc.text(`FREIGHT ${freight.toFixed(2)}`, 20, y + 28);
+    doc.text(`TOTAL USD ${total.toFixed(2)}`, 20, y + 42);
+    doc.restore();
+    doc.fillColor("#888").fontSize(8).text("SCANNED COPY — RECEIVING", 420, 720, { rotate: -12 });
+  });
+  console.log("Wrote", path);
+}
+
+/** Test Company B — email body printed to PDF */
+async function tcbEmail() {
+  const lines = [
+    { sku: "OC-CART-48", desc: "Heavy-duty cart model 48", qty: 2 },
+    { sku: "OC-SHELF-60", desc: 'Shelving unit 60"', qty: 4 },
+  ].map((l) => ({ ...l, unit: price(l.sku) }));
+  const { subtotal, tax, freight, total } = totals(lines, 142);
+  const path = join(outDir, "mockprod-test-company-b-po-10482-email.pdf");
+  await writePdf(path, (doc) => {
+    doc.fontSize(10).fillColor("#0a0a0a");
+    doc.text("---------- Forwarded message ---------", 50, 50);
+    doc.text("From: Dana Reeves <dana.reeves@testcompanyb.example>", 50, 68);
+    doc.text("Date: Wed, Nov 5, 2026 at 9:14 AM", 50, 82);
+    doc.text("Subject: PO 10482 — carts and shelving for Cleveland", 50, 96);
+    doc.text("To: orders@mockprod.example", 50, 110);
+    doc.moveDown();
+    doc.text("Hi MockProd team,", 50, 140);
+    doc.text(
+      "Please enter the following as our PO TCB-10482. Net 30. Ship to our Cleveland receiving bay.",
+      50,
+      158,
+      { width: 480 },
+    );
+    doc.moveDown();
+    let y = 200;
+    for (const l of lines) {
+      doc.text(
+        `· ${l.qty} EA ${l.sku} — ${l.desc} @ $${l.unit.toFixed(2)} = $${(l.qty * l.unit).toFixed(2)}`,
+        50,
+        y,
+      );
+      y += 16;
+    }
+    y += 8;
+    doc.text(`Subtotal: $${subtotal.toFixed(2)}`, 50, y);
+    doc.text(`Tax: $${tax.toFixed(2)}`, 50, y + 14);
+    doc.text(`Freight: $${freight.toFixed(2)}`, 50, y + 28);
+    doc.text(`Total: $${total.toFixed(2)}`, 50, y + 42);
+    doc.text("Ship-to: 100 Demo Way, Receiving, Cleveland, OH 44101", 50, y + 64);
+    doc.text("Need receipt ack when entered. Thanks, Dana", 50, y + 82);
+  });
+  console.log("Wrote", path);
+}
+
+await midwestClean();
+await harborScan();
+await tcbEmail();

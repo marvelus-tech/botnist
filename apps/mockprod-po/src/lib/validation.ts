@@ -152,17 +152,4 @@ export function humanReviewRequired(chips: ValidationChip[]): boolean {
   return chips.some((c) => c.status === "fail" || c.status === "warn");
 }
 
-export function defaultEmailDraft(data: ExtractedPo): string {
-  const first = data.buyer_name.split(" ")[0] || data.buyer_name;
-  return `Hi ${first},
-
-We received purchase order ${data.po_number} dated ${data.po_date} and entered it into our system.
-
-Requested ship date: ${data.requested_ship_date}
-Order total: $${data.total.toFixed(2)}
-
-Thank you for your business.
-
-MockProd
-`;
-}
+export { defaultEmailDraft } from "@/lib/email-drafts";

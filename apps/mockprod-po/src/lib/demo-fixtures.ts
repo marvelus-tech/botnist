@@ -29,7 +29,7 @@ function baseMidwestPo(overrides: Partial<ExtractedPo> = {}): ExtractedPo {
   const total = subtotal + tax + freight;
 
   return {
-    po_number: "7721",
+    po_number: "MWF-7721",
     po_date: "2026-11-18",
     customer_name: "Midwest Fabrication LLC",
     buyer_name: "Chris Nolan",

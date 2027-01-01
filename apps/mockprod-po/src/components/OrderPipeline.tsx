@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import type { PoStatus, PurchaseOrderRow, ValidationChip } from "@/lib/types";
+import { IntegrationWritePreview } from "@/components/IntegrationWritePreview";
 import { ValidationChips } from "@/components/ValidationChips";
+import type { ExtractedPo } from "@/lib/types";
+import {
+  buildCrmPreview,
+  buildErpPreview,
+  type IntegrationWriteState,
+} from "@/lib/integration-preview";
 const WRITE_LABELS = [
   { id: "erp", label: "ERP" },
   { id: "crm", label: "CRM" },
@@ -15,14 +22,26 @@ export function OrderPipeline({
   order,
   logs,
   costUsd,
+  demoMode = false,
 }: {
   order: PurchaseOrderRow;
   logs: { step: string; message: string | null; started_at: string }[];
   costUsd?: number | null;
+  demoMode?: boolean;
 }) {
   const status: PoStatus = order.status;
   const chips = (order.validation_json ?? []) as ValidationChip[];
   const cost = costUsd ?? null;
+  const approvedPo =
+    (order.approved_json ?? order.extracted_json) as ExtractedPo | null;
+  const integrationState: IntegrationWriteState =
+    status === "failed"
+      ? "erp-failed"
+      : status === "done"
+        ? "posted"
+        : status === "writing"
+          ? "posting"
+          : "preview";
 
   const uploadToApprove =
     order.uploaded_at && order.approved_at
@@ -85,6 +104,14 @@ export function OrderPipeline({
             <p className="text-sm">Approved and filed.</p>
           ) : null}
         </Step>
+
+        {demoMode && approvedPo && status !== "reading" ? (
+          <IntegrationWritePreview
+            erp={buildErpPreview(approvedPo, integrationState)}
+            crm={buildCrmPreview(approvedPo, integrationState)}
+            state={integrationState}
+          />
+        ) : null}
 
         <Step
           n={4}
