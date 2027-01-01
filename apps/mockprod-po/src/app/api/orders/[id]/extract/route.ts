@@ -35,7 +35,7 @@ export async function POST(_request: Request, { params }: Params) {
     return NextResponse.json({ ok: true, status: po.status });
   }
 
-  await logPipeline(id, "ai_read", "running", "Claude is reading the purchase order…");
+  await logPipeline(id, "ai_read", "running", "Reading the purchase order…");
 
   const { data: fileData, error: dlError } = await admin.storage
     .from("po-pdfs")
@@ -74,11 +74,16 @@ export async function POST(_request: Request, { params }: Params) {
     admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
   ]);
 
-  const chips = validatePurchaseOrder(
-    extracted,
-    parts ?? [],
-    customers ?? [],
-  );
+  const { data: dupes } = await admin
+    .from("purchase_orders")
+    .select("id, status")
+    .eq("org_id", DEMO_ORG_ID)
+    .eq("po_number", extracted.po_number)
+    .neq("id", id);
+
+  const chips = validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {
+    duplicateMatches: dupes ?? [],
+  });
 
   const matchedCustomer = (customers ?? []).find(
     (c) =>

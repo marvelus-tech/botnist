@@ -48,7 +48,7 @@ export function OrderPipeline({
 
         <Step
           n={2}
-          title="Claude reads"
+          title="Read fields"
           active={status === "reading"}
           done={["needs_review", "writing", "done"].includes(status)}
         >
@@ -58,7 +58,7 @@ export function OrderPipeline({
             </p>
           ) : (
             <p className="text-sm text-[var(--color-muted)]">
-              Claude is reading the purchase order…
+              Reading the purchase order…
             </p>
           )}
         </Step>

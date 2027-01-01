@@ -6,6 +6,11 @@ export type PoStatus =
   | "done"
   | "failed";
 
+export interface PartAlternative {
+  part_number: string;
+  label?: string;
+}
+
 export interface PoLine {
   part_number: string;
   description?: string;
@@ -13,6 +18,16 @@ export interface PoLine {
   unit?: string;
   unit_price: number;
   line_total: number;
+  /** Demo / extraction: model confidence 0–1 for this line */
+  read_confidence?: number;
+  part_alternatives?: PartAlternative[];
+  source_text?: string;
+}
+
+export interface PoDemoMeta {
+  scenario?: string;
+  simulateErpFail?: boolean;
+  erpFailConsumed?: boolean;
 }
 
 export interface ExtractedPo {
@@ -29,6 +44,7 @@ export interface ExtractedPo {
   freight: number;
   total: number;
   requested_ship_date: string;
+  _demo?: PoDemoMeta;
 }
 
 export type ChipStatus = "pass" | "warn" | "fail" | "pending";

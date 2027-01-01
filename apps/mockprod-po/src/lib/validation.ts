@@ -9,10 +9,15 @@ export interface CustomerRow {
   name: string;
 }
 
+export interface ValidateOptions {
+  duplicateMatches?: { id: string; status: string }[];
+}
+
 export function validatePurchaseOrder(
   data: ExtractedPo,
   parts: PartRow[],
   customers: CustomerRow[],
+  options: ValidateOptions = {},
 ): ValidationChip[] {
   const partMap = new Map(
     parts.map((p) => [p.part_number.toUpperCase(), p.list_price]),
@@ -94,7 +99,57 @@ export function validatePurchaseOrder(
       : "Add a valid requested ship date before filing.",
   });
 
+  const shipToOk = Boolean(data.ship_to?.trim());
+  chips.push({
+    id: "SHIP_TO",
+    label: "Ship-to address",
+    status: shipToOk ? "pass" : "fail",
+    detail: shipToOk
+      ? data.ship_to.trim()
+      : "Ship-to address is missing. Add one or pick a saved customer address before approval.",
+  });
+
+  const dupes = options.duplicateMatches ?? [];
+  const openDupes = dupes.filter((d) => d.status !== "failed");
+  chips.push({
+    id: "DUPLICATE",
+    label: "Duplicate PO check",
+    status: openDupes.length ? "fail" : "pass",
+    detail: openDupes.length
+      ? `PO ${data.po_number} already exists (order ${openDupes[0].id.slice(0, 8)}). Discard this copy or mark as a revision.`
+      : "No matching PO number in the queue.",
+  });
+
+  const lowConfidenceLines = data.lines.filter(
+    (l) =>
+      l.read_confidence != null &&
+      l.read_confidence < 0.75 &&
+      (l.part_alternatives?.length ?? 0) > 1,
+  );
+  chips.push({
+    id: "CONFIDENCE",
+    label: "Part numbers clear",
+    status: lowConfidenceLines.length ? "warn" : "pass",
+    detail: lowConfidenceLines.length
+      ? `Line ${data.lines.indexOf(lowConfidenceLines[0]) + 1}: part number is uncertain. Pick a catalog match.`
+      : "All line part numbers are above the confidence threshold.",
+  });
+
   return chips;
+}
+
+const BLOCKING_CHIP_IDS = new Set(["MATH", "PRICE", "SHIP_DATE", "SHIP_TO", "DUPLICATE"]);
+
+export function approvalBlocked(chips: ValidationChip[]): boolean {
+  return chips.some((c) => {
+    if (c.status === "fail" && BLOCKING_CHIP_IDS.has(c.id)) return true;
+    if (c.id === "CONFIDENCE" && c.status === "warn") return true;
+    return false;
+  });
+}
+
+export function humanReviewRequired(chips: ValidationChip[]): boolean {
+  return chips.some((c) => c.status === "fail" || c.status === "warn");
 }
 
 export function defaultEmailDraft(data: ExtractedPo): string {
