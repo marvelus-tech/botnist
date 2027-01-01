@@ -99,6 +99,13 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
           detail: "Retry keeps the capture on device.",
           photoIds: [last.id],
         },
+        {
+          id: "ex-blur-demo",
+          kind: "blur",
+          title: "Blurry photo flagged",
+          detail: "Office reassign if filed to the wrong job (human review, not AI inspection).",
+          photoIds: [j.photos[0]?.id ?? last.id],
+        },
       ],
       officeOpen: true,
     };

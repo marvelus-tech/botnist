@@ -61,8 +61,11 @@ async function main() {
     await resetWait;
   }
 
-  async function showPresenter(page) {
-    await page.getByTestId("qc-presenter-toggle").click();
+  async function ensurePresenter(page) {
+    if ((await page.getByRole("button", { name: "Failed upload" }).count()) === 0) {
+      await page.getByTestId("qc-presenter-toggle").click();
+    }
+    await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -103,7 +106,7 @@ async function main() {
   const check = await page.getByTestId("qc-checklist").innerText();
   await record(page, "capture-checklist", "Checklist updates", /front|✓/i.test(check), check.slice(0, 40));
 
-  await showPresenter(page);
+  await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
   await page.getByTestId("qc-next-unit").click();
   await page.getByTestId("qc-banner").waitFor();
@@ -123,9 +126,11 @@ async function main() {
   await record(page, "unreadable-tag", "Unreadable tag banner", /Tag unreadable/.test(ub), ub.slice(0, 50));
 
   await resetQc(page);
-  await showPresenter(page);
+  await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
-  await page.getByTestId("qc-office-toggle").click();
+  if ((await page.getByTestId("qc-office-panel").count()) === 0) {
+    await page.getByTestId("qc-office-toggle").click();
+  }
   await page.getByTestId("qc-office-panel").waitFor();
   await page.getByTestId("qc-reassign-btn").click();
   await page.getByTestId("qc-undo-reassign").waitFor();
@@ -142,7 +147,7 @@ async function main() {
   await record(page, "share-draft", "Dent-claim share email draft", true, "approved");
 
   await resetQc(page);
-  await showPresenter(page);
+  await ensurePresenter(page);
   await page.getByRole("button", { name: "ERP timeout" }).click();
   await page.getByTestId("qc-gallery").waitFor();
   await page.getByTestId("qc-erp-write").click();
