@@ -9,12 +9,13 @@ import { notFound } from "next/navigation";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ demo?: string }>;
+  searchParams: Promise<{ demo?: string; embed?: string }>;
 };
 
 export default async function ReviewPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { demo } = await searchParams;
+  const { demo, embed } = await searchParams;
+  const pipelineHome = demo === "1" && embed === "pipeline";
   const order = await fetchOrder(id);
   if (!order) notFound();
 
@@ -39,13 +40,26 @@ export default async function ReviewPage({ params, searchParams }: Props) {
 
   const duplicateOfId = dupes?.[0]?.id ?? null;
 
-  return (
+  const client = (
     <ReviewClient
       order={order}
       parts={parts ?? []}
       customers={customers ?? []}
       demoMode={demo === "1"}
       duplicateOfId={duplicateOfId ?? null}
+      pipelineHome={pipelineHome}
     />
   );
+
+  if (pipelineHome) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0a0a0a]/45 p-4 pt-8 backdrop-blur-[2px]">
+        <div className="relative w-full max-w-[min(1120px,96vw)] rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] shadow-2xl">
+          {client}
+        </div>
+      </div>
+    );
+  }
+
+  return client;
 }

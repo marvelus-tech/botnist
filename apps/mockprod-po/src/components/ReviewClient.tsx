@@ -191,8 +191,12 @@ export function ReviewClient({
         return;
       }
       if (!res.ok) throw new Error(json.error ?? json.message ?? "Approve failed");
-      if (pipelineHome && onApproved) {
-        onApproved(order.id);
+      if (pipelineHome) {
+        if (onApproved) onApproved(order.id);
+        else {
+          router.push(`/?order=${order.id}`);
+          router.refresh();
+        }
         return;
       }
       router.push(`/orders/${order.id}${demoMode ? "?demo=1" : ""}`);
