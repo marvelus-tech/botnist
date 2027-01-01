@@ -15,7 +15,7 @@ export function CheckPillsRow({ chips }: { chips: ValidationChip[] }) {
   const row = ORDER.map((id) => byId.get(id)).filter(Boolean) as ValidationChip[];
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" data-testid="review-check-pills">
       {row.map((chip) => (
         <span
           key={chip.id}

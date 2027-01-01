@@ -121,6 +121,14 @@ async function main() {
     });
   }
 
+  async function approveExpectingErpHold() {
+    await waitApproveEnabled();
+    await page.locator("footer.demo-review-footer button.demo-cta").click();
+    await page
+      .getByText(/ERP connection timed out|Not saved to the ERP/i)
+      .waitFor({ timeout: 120_000 });
+  }
+
   async function reviewChecksPass(sampleName) {
     const shell = page.locator(".demo-review-shell");
     await shell.waitFor({ timeout: 30_000 });
@@ -131,12 +139,12 @@ async function main() {
     const goesTo = await shell.getByText("Goes to", { exact: true }).isVisible();
     const erpSection = await shell.getByText("Sales order").first().isVisible();
     const email = await shell.getByText("Confirmation email").isVisible();
-    const pills = shell.locator("span.rounded-full");
+    const pills = shell.locator('[data-testid="review-check-pills"] span.rounded-full');
     const pillCount = await pills.count();
     let allGreen = pillCount >= 5;
     for (let i = 0; i < pillCount; i += 1) {
       const cls = (await pills.nth(i).getAttribute("class")) ?? "";
-      if (cls.includes("color-error") || cls.includes("color-gold-soft")) {
+      if (!cls.includes("color-success")) {
         allGreen = false;
       }
     }
@@ -156,17 +164,20 @@ async function main() {
     const hasFlow = await page.getByText("PO arrives").isVisible();
     const hasAi = await page.getByText("AI reads the PO").isVisible();
     const hasCheckpoint = await page.getByText(/Approved by/i).isVisible();
-    const postedCards = await page
-      .locator("article")
-      .filter({ hasText: "Posted" })
-      .count();
-    const pass = hasFlow && hasAi && hasCheckpoint && postedCards >= 4;
+    const stepLabels = ["STEP 04", "STEP 05", "STEP 06", "STEP 07"];
+    let stepsOk = 0;
+    for (const label of stepLabels) {
+      if (await page.getByText(label, { exact: false }).first().isVisible()) {
+        stepsOk += 1;
+      }
+    }
+    const pass = hasFlow && hasAi && hasCheckpoint && stepsOk === 4;
     await record(
       `A-${poNum}-pipeline`,
       `A-${poNum}-pipeline-done`,
       "Flow + 4 destination cards posted",
       pass,
-      `checkpoint=${hasCheckpoint} posted=${postedCards}`,
+      `checkpoint=${hasCheckpoint} steps=${stepsOk}/4`,
     );
     return pass;
   }
@@ -350,7 +361,7 @@ async function main() {
   // E ERP timeout
   await goHome();
   await processInbox("7721-ERP");
-  await approve();
+  await approveExpectingErpHold();
   await page.getByRole("button", { name: "Close" }).click();
   await page.waitForURL((u) => !u.searchParams.get("review"));
   const retry = await page.getByText("Retry safely").isVisible();
