@@ -5,12 +5,13 @@ export type GuidePhotoProps = {
   caption?: string
   /** Hero loads eager; inline images lazy-load. */
   priority?: boolean
+  /** Focal point for object-cover crops (e.g. `50% 40%`). */
+  objectPosition?: string
   aspectClassName?: string
 }
 
-/** Assets are 16:9; inline slots may use 3:2. object-cover avoids letterboxing. */
-const defaultHeroAspect = 'aspect-video'
-const defaultInlineAspect = 'aspect-[3/2]'
+/** Short glimpse: 2:1 mobile, 3:1 desktop; full column width, never full-bleed. */
+const defaultAspect = 'aspect-[2/1] md:aspect-[3/1]'
 
 /** Column-width guide photo with card-consistent radius (no full-bleed). */
 export function GuidePhoto({
@@ -18,9 +19,10 @@ export function GuidePhoto({
   alt,
   caption,
   priority = false,
+  objectPosition = '50% 50%',
   aspectClassName,
 }: GuidePhotoProps) {
-  const aspect = aspectClassName ?? (priority ? defaultHeroAspect : defaultInlineAspect)
+  const aspect = aspectClassName ?? defaultAspect
 
   return (
     <figure className="w-full">
@@ -29,11 +31,12 @@ export function GuidePhoto({
           src={src}
           alt={alt}
           width={1280}
-          height={720}
+          height={427}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'auto'}
           className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition }}
         />
       </div>
       {caption ? (

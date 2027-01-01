@@ -17,6 +17,35 @@ const ALT = {
   fieldNotesAgentInline: 'Team reviewing a test checklist',
 } as const
 
+/** Keep operators, aisles, desks, and screens in frame under 3:1 / 2:1 crops. */
+const objectPositionBySrc: Record<string, string> = {
+  '/guides/manufacturing-hero.webp': '50% 62%',
+  '/guides/distribution-hero.webp': '50% 50%',
+  '/guides/food-hero.webp': '50% 45%',
+  '/guides/parts-hero.webp': '50% 42%',
+  '/guides/order-desk-inline.webp': '50% 38%',
+  '/guides/order-entry-hub-inline.webp': '50% 45%',
+  '/guides/erp-spoke-hero.webp': '50% 42%',
+  '/guides/field-notes-trust-inline.webp': '50% 48%',
+  '/guides/field-notes-agent-inline.webp': '50% 44%',
+  '/guides/erp-netsuite-inline.webp': '50% 38%',
+  '/guides/erp-epicor-inline.webp': '50% 50%',
+  '/guides/erp-quickbooks-inline.webp': '50% 40%',
+  '/guides/erp-acumatica-inline.webp': '50% 46%',
+  '/guides/erp-sage-inline.webp': '50% 42%',
+  '/guides/erp-servicetitan-inline.webp': '50% 36%',
+  '/guides/erp-edi-vs-human-review-inline.webp': '50% 40%',
+  '/guides/erp-ocr-needs-human-review-inline.webp': '50% 40%',
+}
+
+function withObjectPosition(photo: GuidePhotoProps | undefined): GuidePhotoProps | undefined {
+  if (!photo) return undefined
+  return {
+    ...photo,
+    objectPosition: photo.objectPosition ?? objectPositionBySrc[photo.src] ?? '50% 50%',
+  }
+}
+
 /** Column-width guide photos keyed by canonical path. Captions reuse existing guide language. */
 export const guideImageryByPath: Record<string, GuideImageryEntry> = {
   '/manufacturing': {
@@ -170,5 +199,10 @@ for (const slug of Object.keys(erpInlineBySlug)) {
 }
 
 export function getGuideImagery(pathname: string): GuideImageryEntry | undefined {
-  return guideImageryByPath[pathname]
+  const entry = guideImageryByPath[pathname]
+  if (!entry) return undefined
+  return {
+    hero: withObjectPosition(entry.hero),
+    inline: withObjectPosition(entry.inline),
+  }
 }
