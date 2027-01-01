@@ -631,7 +631,7 @@ async function main() {
     "bad-file",
     "Unreadable file",
     async () => {
-      const alert = page.getByRole("alert");
+      const alert = page.locator(".demo-alert[role='alert']").first();
       const visible = await alert.isVisible();
       const text = visible ? await alert.innerText() : "";
       const pass =
