@@ -2,10 +2,19 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
+import { CarrierCard } from "@/components/shipping-demo/CarrierCard";
+import {
+  buildBookingConfirmationEmail,
+  buildCustomerShipNoticeEmail,
+} from "@/lib/shipping-demo/email-bodies";
+import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import { SHIPPING_CARRIERS } from "@/lib/shipping-demo/carriers";
 import { SHIPPING_DEMO_STORAGE_KEY, SHIPPING_PRESENTER_KEY } from "@/lib/shipping-demo/constants";
-import { demoTodayLabel, formatDemoDateTime } from "@/lib/shipping-demo/dates";
+import {
+  demoTodayLabel,
+  formatDemoDateTime,
+  SHIPPING_DEMO_ERP_WRITE_AT,
+} from "@/lib/shipping-demo/dates";
 import { buildInitialShippingDemoState, shipmentById } from "@/lib/shipping-demo/fixtures";
 import {
   approveAndSendQuotes,
@@ -36,24 +45,28 @@ const PRESENTER: { id: ShippingPresenterScenario; label: string }[] = [
   { id: "erp-timeout", label: "ERP timeout" },
 ];
 
-function pillLabel(p: Shipment["cardPill"]): string {
-  if (p === "to_approve") return "To approve";
-  if (p === "no_weight") return "No weight";
-  if (p === "ready") return "Ready";
-  if (p === "quotes_in") return "Quotes in";
-  return "Booked";
-}
-
-function carrierStatusLabel(s: string): string {
-  const m: Record<string, string> = {
-    draft: "Draft",
-    sent: "Sent",
-    waiting: "Waiting",
-    replied: "Replied",
-    declined: "Declined",
-    quiet: "Quiet",
-  };
-  return m[s] ?? s;
+function ShipmentStatusPill({ pill }: { pill: Shipment["cardPill"] }) {
+  const label =
+    pill === "to_approve"
+      ? "To approve"
+      : pill === "no_weight"
+        ? "No weight"
+        : pill === "ready"
+          ? "Ready"
+          : pill === "quotes_in"
+            ? "Quotes in"
+            : "Booked";
+  const cls =
+    pill === "to_approve" || pill === "no_weight"
+      ? "bg-[var(--color-gold-soft)] text-[var(--color-ink)] border-[var(--color-gold)]/50"
+      : pill === "quotes_in" || pill === "booked"
+        ? "bg-[var(--color-success-soft)] text-[var(--color-success)] border-[var(--color-success)]/40"
+        : "bg-[var(--color-surface-soft)] text-[var(--color-muted)] border-[var(--color-border)]";
+  return (
+    <span className={`mb-2 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${cls}`}>
+      {label}
+    </span>
+  );
 }
 
 export function ShippingQuotesShell() {
@@ -109,14 +122,28 @@ export function ShippingQuotesShell() {
     setWeightInput("");
   };
 
-  const showTracking =
-    selected && (selected.phase === "quotes_sent" || selected.phase === "comparing" || selected.phase === "booking_pending" || selected.phase === "booked");
+  const showReplyCards =
+    selected &&
+    (selected.phase === "quotes_sent" || selected.phase === "comparing");
+  const showRateTable =
+    selected && selected.phase === "comparing" && quoteRows.length > 0;
+  const cheapestMisses = quoteRows.some((r) => r.bestRate && r.missesNeedBy);
 
   const approveDisabled = !selected || !canApproveSend(state, selected.id);
 
+  const bookingCarrierId = selected?.selectedBookingCarrierId;
+  const bookingMail =
+    selected && bookingCarrierId
+      ? buildBookingConfirmationEmail(selected, bookingCarrierId)
+      : null;
+  const customerMail =
+    selected && bookingCarrierId
+      ? buildCustomerShipNoticeEmail(selected, bookingCarrierId)
+      : null;
+
   return (
-    <div className="shipping-demo-shell mx-auto max-w-[1440px] px-6 py-6" data-testid="shipping-quotes-page">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-border)] pb-4">
+    <div className="shipping-demo-shell mx-auto max-w-[1440px] px-6 py-3" data-testid="shipping-quotes-page">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-border)] pb-3">
         <div>
           <p className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
             {demoTodayLabel()} · Oakmere Industrial
@@ -207,9 +234,7 @@ export function ShippingQuotesShell() {
               }`}
               data-testid={`shipping-card-${s.soNumber}`}
             >
-              <span className="mb-2 inline-block rounded-full bg-[var(--color-surface-soft)] px-2 py-0.5 font-mono-ui text-[10px] uppercase">
-                {pillLabel(s.cardPill)}
-              </span>
+              <ShipmentStatusPill pill={s.cardPill} />
               <div className="font-medium text-[var(--color-ink)]">{s.customerName}</div>
               <p className="mt-1 text-xs text-[var(--color-muted)]">{s.whatWhere}</p>
               <p className="mt-2 font-mono-ui text-xs text-[var(--color-ink)]">{s.soNumber}</p>
@@ -261,12 +286,12 @@ export function ShippingQuotesShell() {
 
           {selected.cardPill === "no_weight" && selected.weightLb == null && (
             <div
-              className="mb-6 rounded-lg border border-[var(--color-error)] bg-[var(--color-error-soft)] p-4"
+              className="mb-4 rounded-xl border border-[var(--color-gold)] bg-[var(--color-gold-soft)] px-4 py-3"
               data-testid="shipping-missing-weight"
             >
-              <p className="text-sm font-medium">Weight missing — drafts will not guess</p>
+              <p className="text-sm font-medium">Weight missing — never guessed in drafts</p>
               <p className="mt-1 text-sm text-[var(--color-muted)]">
-                Enter weight or pull totals from the ERP packing list.
+                Enter weight or pull totals from the ERP packing list before approving sends.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -331,69 +356,34 @@ export function ShippingQuotesShell() {
             <DocChip label="Delivery req" doc={selected.docs.deliveryReq} />
           </div>
 
-          {(selected.phase === "quote_drafts" || showTracking) && (
-            <div
-              className="mb-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-4"
-              data-testid="shipping-draft-grid"
+          {showRateTable && (
+            <section
+              className="mb-6 rounded-xl border border-[var(--color-border)] bg-white p-4"
+              data-testid="shipping-rate-table"
             >
-              {selected.carrierDrafts.map((d) => (
-                <article
-                  key={d.carrierId}
-                  className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white p-4"
-                  data-testid={`shipping-draft-${d.carrierId}`}
-                >
-                  <CardHeader carrierName={d.carrierName} contactName={d.contactName} />
-                  {d.sendStatus !== "draft" && (
-                    <p
-                      className="mb-2 font-mono-ui text-xs text-[var(--color-muted)]"
-                      data-testid={`shipping-track-${d.carrierId}`}
-                    >
-                      {carrierStatusLabel(d.sendStatus)}
-                      {d.reply?.declinedReason ? ` — ${d.reply.declinedReason}` : ""}
-                    </p>
-                  )}
-                  <button type="button" className="mb-2 self-start text-xs text-[var(--color-muted)] underline">
-                    Edit
-                  </button>
-                  <p className="font-mono-ui text-xs text-[var(--color-muted)]">{d.subject}</p>
-                  <div
-                    className="prose prose-sm mt-2 flex-1 text-sm leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: d.bodyHtml }}
-                  />
-                  <div className="mt-4">
-                    <VendorCheckPills chips={d.chips} />
-                  </div>
-                  {d.reply?.missingTransit && !d.clarifyingDraftApproved && (
-                    <button
-                      type="button"
-                      className="demo-cta-secondary mt-3 rounded-lg px-3 py-2 text-xs"
-                      onClick={() =>
-                        setState((st) => approveClarifyingReply(st, selected.id, d.carrierId))
-                      }
-                      data-testid="shipping-clarify-transit"
-                    >
-                      Approve clarifying reply
-                    </button>
-                  )}
-                </article>
-              ))}
-            </div>
-          )}
-
-          {selected.phase === "comparing" && quoteRows.length > 0 && (
-            <section className="mb-8" data-testid="shipping-rate-table">
               <h2 className="font-display text-xl">Rate comparison</h2>
               <p className="text-sm text-[var(--color-muted)]">
-                Need by {selected.needByDate}
-                {quoteRows.some((r) => r.missesNeedBy) && " · cheapest option may miss need-by"}
+                Customer need-by {selected.needByDate}
               </p>
+              {cheapestMisses && (
+                <p
+                  className="mt-2 rounded-lg border border-[var(--color-error)]/40 bg-[var(--color-error-soft)] px-3 py-2 text-sm text-[var(--color-error)]"
+                  data-testid="shipping-needby-warning"
+                >
+                  Lowest rate (Lakeshore LTL) delivers after the need-by date — compare transit
+                  before booking.
+                </p>
+              )}
               <table className="mt-3 w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--color-border)] text-left text-[var(--color-muted)]">
-                    <th className="py-2 pr-4">Carrier</th>
-                    <th className="py-2 pr-4">Rate</th>
-                    <th className="py-2 pr-4">Transit</th>
-                    <th className="py-2 pr-4">Delivery</th>
+                  <tr className="border-b border-[var(--color-border)] text-left text-xs text-[var(--color-muted)]">
+                    <th className="py-2 pr-3">Carrier</th>
+                    <th className="py-2 pr-3">Rate</th>
+                    <th className="py-2 pr-3">Transit</th>
+                    <th className="py-2 pr-3">Pickup</th>
+                    <th className="py-2 pr-3">Accessorials</th>
+                    <th className="py-2 pr-3">Delivery</th>
+                    <th className="py-2 pr-3">vs need-by</th>
                     <th className="py-2">Pick</th>
                   </tr>
                 </thead>
@@ -402,31 +392,37 @@ export function ShippingQuotesShell() {
                     <tr
                       key={r.carrierId}
                       className={`border-b border-[var(--color-border)] ${
-                        r.bestValue ? "bg-[var(--color-success-soft)]/40" : ""
+                        r.bestValue ? "bg-[var(--color-success-soft)]/50" : ""
                       }`}
                       data-testid={`shipping-rate-row-${r.carrierId}`}
                     >
-                      <td className="py-2 pr-4">
+                      <td className="py-2 pr-3">
                         {r.carrierName}
                         {r.bestRate && (
-                          <span className="ml-2 font-mono-ui text-[10px] text-[var(--color-success)]">
-                            lowest $
+                          <span className="ml-1 rounded bg-[var(--color-success-soft)] px-1.5 font-mono-ui text-[10px] text-[var(--color-success)]">
+                            lowest rate
                           </span>
                         )}
                         {r.bestValue && (
-                          <span className="ml-2 font-mono-ui text-[10px] text-[var(--color-success)]">
+                          <span className="ml-1 rounded bg-[var(--color-success-soft)] px-1.5 font-mono-ui text-[10px] text-[var(--color-success)]">
                             best value
                           </span>
                         )}
-                        {r.missesNeedBy && (
-                          <span className="ml-2 font-mono-ui text-[10px] text-[var(--color-error)]">
-                            misses need-by
-                          </span>
+                      </td>
+                      <td className="py-2 pr-3">${((r.rateUsd ?? 0) / 100).toLocaleString()}</td>
+                      <td className="py-2 pr-3">{r.transitDays ?? "—"}d</td>
+                      <td className="py-2 pr-3">{r.pickupDate}</td>
+                      <td className="py-2 pr-3 text-xs">
+                        {r.accessorials.length ? r.accessorials.join(", ") : "—"}
+                      </td>
+                      <td className="py-2 pr-3">{r.deliveryDate}</td>
+                      <td className="py-2 pr-3">
+                        {r.missesNeedBy ? (
+                          <span className="text-[var(--color-error)]">Misses</span>
+                        ) : (
+                          <span className="text-[var(--color-success)]">OK</span>
                         )}
                       </td>
-                      <td className="py-2 pr-4">${((r.rateUsd ?? 0) / 100).toLocaleString()}</td>
-                      <td className="py-2 pr-4">{r.transitDays ?? "—"} days</td>
-                      <td className="py-2 pr-4">{r.deliveryDate}</td>
                       <td className="py-2">
                         <button
                           type="button"
@@ -446,62 +442,90 @@ export function ShippingQuotesShell() {
             </section>
           )}
 
-          {(selected.phase === "booking_pending" || selected.phase === "booked") && (
-            <section className="mb-8 grid gap-4 lg:grid-cols-2" data-testid="shipping-booking">
-              <div className="rounded-xl border border-[var(--color-border)] bg-white p-4">
-                <h3 className="font-display text-lg">Booking confirmation</h3>
-                <p className="mt-2 text-sm text-[var(--color-muted)]">
-                  To carrier · human approval required
-                </p>
-                <button
-                  type="button"
-                  disabled={selected.bookingConfirmationApproved}
-                  className="demo-cta mt-4 rounded-lg px-4 py-2 text-sm disabled:opacity-50"
-                  onClick={() => setState((st) => approveBookingConfirmation(st, selected.id))}
-                  data-testid="shipping-approve-booking"
-                >
-                  {selected.bookingConfirmationApproved ? "Approved" : "Approve booking email"}
-                </button>
-              </div>
-              <div className="rounded-xl border border-[var(--color-border)] bg-white p-4">
-                <h3 className="font-display text-lg">Customer ship notice</h3>
-                <button
-                  type="button"
-                  disabled={!selected.bookingConfirmationApproved || selected.customerNoticeApproved}
-                  className="demo-cta mt-4 rounded-lg px-4 py-2 text-sm disabled:opacity-50"
-                  onClick={() => setState((st) => approveCustomerShipNotice(st, selected.id))}
-                  data-testid="shipping-approve-notice"
-                >
-                  {selected.customerNoticeApproved ? "Approved" : "Approve customer notice"}
-                </button>
-              </div>
-              {selected.customerNoticeApproved && (
-                <div className="lg:col-span-2">
-                  <button
-                    type="button"
-                    className="demo-cta rounded-lg px-4 py-2 text-sm"
-                    onClick={() => setState((st) => commitErpBooking(st, selected.id))}
-                    data-testid="shipping-erp-commit"
-                  >
-                    Write booking to ERP
-                  </button>
-                  {selected.erpWriteStatus === "timeout" && (
-                    <button
-                      type="button"
-                      className="demo-cta-secondary ml-2 rounded-lg px-4 py-2 text-sm"
-                      onClick={() => setState((st) => retryErpBooking(st, selected.id))}
-                      data-testid="shipping-erp-retry"
-                    >
-                      Retry ERP write
-                    </button>
-                  )}
-                </div>
-              )}
-            </section>
+          {selected.phase === "quote_drafts" && (
+            <div
+              className="mb-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-4"
+              data-testid="shipping-draft-grid"
+            >
+              {selected.carrierDrafts.map((d) => (
+                <CarrierCard
+                  key={d.carrierId}
+                  draft={d}
+                  onClarifyTransit={() =>
+                    setState((st) => approveClarifyingReply(st, selected.id, d.carrierId))
+                  }
+                />
+              ))}
+            </div>
           )}
 
-          {selected.erpWriteStatus === "success" && selected.erpWriteDetail && (
-            <ErpResultCard detail={selected.erpWriteDetail} at={selected.erpLastWriteAt} />
+          {showReplyCards && (
+            <div className="mb-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-4" data-testid="shipping-reply-grid">
+              {selected.carrierDrafts.map((d) => (
+                <CarrierCard
+                  key={d.carrierId}
+                  draft={d}
+                  onClarifyTransit={() =>
+                    setState((st) => approveClarifyingReply(st, selected.id, d.carrierId))
+                  }
+                />
+              ))}
+            </div>
+          )}
+
+          {(selected.phase === "booking_pending" || selected.phase === "booked") &&
+            bookingMail &&
+            customerMail && (
+              <section className="mb-6 grid gap-4 lg:grid-cols-2" data-testid="shipping-booking">
+                <BookingDraftPanel
+                  title="Booking confirmation"
+                  to={bookingMail.to}
+                  subject={bookingMail.subject}
+                  bodyHtml={bookingMail.bodyHtml}
+                  approved={selected.bookingConfirmationApproved}
+                  approvedLabel={`Approved by ${OAKMERE_OPERATOR.name} · ${formatDemoDateTime(
+                    SHIPPING_DEMO_ERP_WRITE_AT,
+                  )}`}
+                  approveTestId="shipping-approve-booking"
+                  onApprove={() =>
+                    setState((st) => approveBookingConfirmation(st, selected.id))
+                  }
+                />
+                <BookingDraftPanel
+                  title="Customer ship notice"
+                  to={customerMail.to}
+                  subject={customerMail.subject}
+                  bodyHtml={customerMail.bodyHtml}
+                  approved={selected.customerNoticeApproved}
+                  approvedLabel={`Approved by ${OAKMERE_OPERATOR.name} · ${formatDemoDateTime(
+                    SHIPPING_DEMO_ERP_WRITE_AT,
+                  )}`}
+                  approveTestId="shipping-approve-notice"
+                  approveDisabled={!selected.bookingConfirmationApproved}
+                  onApprove={() =>
+                    setState((st) => approveCustomerShipNotice(st, selected.id))
+                  }
+                />
+                {selected.customerNoticeApproved && selected.erpWriteStatus !== "success" && (
+                  <div className="lg:col-span-2">
+                    <button
+                      type="button"
+                      className="demo-cta rounded-lg px-4 py-2 text-sm"
+                      onClick={() => setState((st) => commitErpBooking(st, selected.id))}
+                      data-testid="shipping-erp-commit"
+                    >
+                      Write booking to ERP
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+          {(selected.erpWriteStatus === "success" || selected.erpWriteStatus === "timeout") && (
+            <ErpResultCard
+              shipment={selected}
+              onRetry={() => setState((st) => retryErpBooking(st, selected.id))}
+            />
           )}
         </>
       )}
@@ -540,11 +564,54 @@ function openPacking(st: ShippingDemoState, id: string) {
   return { ...st, showPackingListForShipmentId: id };
 }
 
-function CardHeader({ carrierName, contactName }: { carrierName: string; contactName: string }) {
+function BookingDraftPanel({
+  title,
+  to,
+  subject,
+  bodyHtml,
+  approved,
+  approvedLabel,
+  approveTestId,
+  approveDisabled,
+  onApprove,
+}: {
+  title: string;
+  to: string;
+  subject: string;
+  bodyHtml: string;
+  approved: boolean;
+  approvedLabel: string;
+  approveTestId: string;
+  approveDisabled?: boolean;
+  onApprove: () => void;
+}) {
   return (
-    <div className="mb-2">
-      <div className="font-medium">{carrierName}</div>
-      <div className="text-xs text-[var(--color-muted)]">{contactName}</div>
+    <div className="rounded-xl border border-[var(--color-border)] bg-white p-4">
+      <h3 className="font-display text-lg">{title}</h3>
+      <dl className="mt-2 space-y-1 text-xs text-[var(--color-muted)]">
+        <div>
+          <dt className="inline">To </dt>
+          <dd className="inline text-[var(--color-ink)]">{to}</dd>
+        </div>
+        <div>
+          <dt className="inline">Subject </dt>
+          <dd className="inline text-[var(--color-ink)]">{subject}</dd>
+        </div>
+      </dl>
+      <div className="mt-3 rounded-lg bg-[var(--color-surface-soft)] p-3" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      {approved ? (
+        <p className="mt-3 text-sm text-[var(--color-success)]">{approvedLabel}</p>
+      ) : (
+        <button
+          type="button"
+          disabled={approveDisabled}
+          className="demo-cta mt-3 rounded-lg px-4 py-2 text-sm disabled:opacity-40"
+          data-testid={approveTestId}
+          onClick={onApprove}
+        >
+          Approve and send
+        </button>
+      )}
     </div>
   );
 }
@@ -563,16 +630,50 @@ function DocChip({
   );
 }
 
-function ErpResultCard({ detail, at }: { detail: string; at: string | null }) {
+function ErpResultCard({
+  shipment,
+  onRetry,
+}: {
+  shipment: Shipment;
+  onRetry: () => void;
+}) {
+  const failed = shipment.erpWriteStatus === "timeout";
   return (
     <div
-      className="mb-8 rounded-xl border border-[var(--color-border)] bg-white p-4"
+      className={`mb-8 rounded-xl border p-4 text-sm ${
+        failed
+          ? "border-[var(--color-error)] bg-[var(--color-error-soft)]/40"
+          : "border-[var(--color-line)] bg-[var(--color-surface)]"
+      }`}
       data-testid="shipping-erp-result"
     >
-      <p className="font-mono-ui text-xs uppercase text-[var(--color-muted)]">Global Shop · sales order</p>
-      <p className="mt-2 text-sm">{detail}</p>
-      {at && (
-        <p className="mt-1 text-xs text-[var(--color-muted)]">{formatDemoDateTime(at)}</p>
+      <p className="font-mono-ui text-xs uppercase text-[var(--color-muted)]">
+        ERP sales order update
+      </p>
+      <p className="mt-2 font-medium">Global Shop Solutions (simulated)</p>
+      <p className="mt-1 font-mono-ui text-xs">{shipment.soNumber} · SO_FREIGHT fields</p>
+      {shipment.erpWriteStatus === "success" && shipment.erpWriteDetail && (
+        <p className="mt-2 text-[var(--color-success)]">
+          Written — {shipment.erpWriteDetail}
+          {shipment.erpLastWriteAt
+            ? ` · ${formatDemoDateTime(shipment.erpLastWriteAt)}`
+            : ""}
+        </p>
+      )}
+      {failed && (
+        <>
+          <p className="mt-2 text-[var(--color-error)]">
+            Not saved — connection timed out (retry available)
+          </p>
+          <button
+            type="button"
+            className="demo-cta-secondary mt-3 rounded-lg px-4 py-2 text-sm"
+            data-testid="shipping-erp-retry"
+            onClick={onRetry}
+          >
+            Retry ERP write
+          </button>
+        </>
       )}
     </div>
   );

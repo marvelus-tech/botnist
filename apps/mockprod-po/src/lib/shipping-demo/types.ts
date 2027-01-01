@@ -24,6 +24,7 @@ export interface CarrierQuoteReply {
   transitDays: number | null;
   pickupDate: string | null;
   accessorials: string[];
+  quoteText?: string;
   missingTransit?: boolean;
   pickupChangedTo?: string;
   declinedReason?: string;
@@ -80,6 +81,7 @@ export interface OutboxEmail {
   subject: string;
   approvedBy: string;
   bodyPlain: string;
+  bodyHtml?: string;
   approvedAtIso: string;
 }
 

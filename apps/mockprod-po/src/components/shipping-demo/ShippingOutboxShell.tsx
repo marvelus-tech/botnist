@@ -96,9 +96,16 @@ export function ShippingOutboxShell() {
                 </dd>
               </div>
             </dl>
-            <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-[var(--color-surface-soft)] p-4 font-mono-ui text-xs">
-              {selected.bodyPlain}
-            </pre>
+            <div
+              className="mt-4 rounded-lg bg-[var(--color-surface-soft)] p-4"
+              data-testid="shipping-outbox-body"
+            >
+              {selected.bodyHtml ? (
+                <div dangerouslySetInnerHTML={{ __html: selected.bodyHtml }} />
+              ) : (
+                <p className="shipping-email-body whitespace-pre-wrap text-sm">{selected.bodyPlain}</p>
+              )}
+            </div>
           </div>
         ) : (
           <OutboxPlaceholder />

@@ -1,8 +1,6 @@
 import { SHIPPING_CARRIERS } from "@/lib/shipping-demo/carriers";
 import { draftCheckChips, refreshDraftChips } from "@/lib/shipping-demo/checks";
-import { OAKMERE_DOCK } from "@/lib/shipping-demo/constants";
-import { shippingHighlightHtml, shippingHighlightMissing } from "@/lib/shipping-demo/highlight";
-import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
+import { buildQuoteDraftBody } from "@/lib/shipping-demo/email-bodies";
 import type {
   CarrierDraft,
   Shipment,
@@ -10,57 +8,15 @@ import type {
   ToneEmailSample,
 } from "@/lib/shipping-demo/types";
 
-type DraftShipmentFields = Pick<
-  Shipment,
-  "soNumber" | "palletsLabel" | "weightLb" | "shipToLine" | "leavesLabel" | "whatWhere"
->;
-
-function buildDraftBody(
-  shipment: DraftShipmentFields,
-  carrierTone: "warm" | "formal" | "buddy" | "concise",
-): string {
-  const w =
-    shipment.weightLb != null
-      ? shippingHighlightHtml(`${shipment.weightLb.toLocaleString()} lb total`)
-      : shippingHighlightMissing();
-  const pallets = shippingHighlightHtml(shipment.palletsLabel);
-  const addr = shippingHighlightHtml(shipment.shipToLine);
-  const ready = shippingHighlightHtml(shipment.leavesLabel);
-  const dock = OAKMERE_DOCK;
-  const op = OAKMERE_OPERATOR.name;
-
-  const open =
-    carrierTone === "warm"
-      ? "Hope your week is going well. Could you quote this one?"
-      : carrierTone === "formal"
-        ? "Please provide an LTL quote for the shipment below."
-        : carrierTone === "buddy"
-          ? "Got another Oakmere pull when you have a minute."
-          : "Quote request — details below.";
-
-  return `<p>${open}</p>
-<p><strong>${shipment.soNumber}</strong> · ${shipment.whatWhere}</p>
-<ul>
-<li>Size: ${pallets}</li>
-<li>Weight: ${w}</li>
-<li>Ship to: ${addr}</li>
-<li>Ready: ${ready}</li>
-</ul>
-<p>Pickup: ${dock}</p>
-<p>Thanks,<br/>${op}<br/>Oakmere Industrial</p>`;
-}
-
 function carrierDraftsFor(seed: ShipmentSeed): CarrierDraft[] {
-  const toneMap = ["warm", "formal", "buddy", "concise"] as const;
   const chips = draftCheckChips({ ...seed, carrierDrafts: [] });
-  return SHIPPING_CARRIERS.map((c, i) => {
-    const tone = toneMap[i] ?? "formal";
+  return SHIPPING_CARRIERS.map((c) => {
     return {
       carrierId: c.id,
       carrierName: c.name,
       contactName: c.contact,
       subject: `Quote please, ${seed.soNumber} to ${seed.shipToLine.split(",").slice(-2)[0]?.trim() ?? "destination"}`,
-      bodyHtml: buildDraftBody(seed, tone),
+      bodyHtml: buildQuoteDraftBody(seed, c.id, c.contact),
       chips,
       sendStatus: "draft" as const,
       reply: null,
@@ -257,16 +213,13 @@ export function updateShipment(
         patch.palletsLabel
       ) {
         next.carrierDrafts = refreshDraftChips(next, next.carrierDrafts);
-        next.carrierDrafts = next.carrierDrafts.map((d) => ({
-          ...d,
-          bodyHtml: buildDraftBody(next, "formal"),
-        }));
-        // rebuild with per-carrier tone
-        const toneMap = ["warm", "formal", "buddy", "concise"] as const;
-        next.carrierDrafts = next.carrierDrafts.map((d, i) => ({
-          ...d,
-          bodyHtml: buildDraftBody(next, toneMap[i] ?? "formal"),
-        }));
+        next.carrierDrafts = next.carrierDrafts.map((d) => {
+          const c = SHIPPING_CARRIERS.find((x) => x.id === d.carrierId);
+          return {
+            ...d,
+            bodyHtml: buildQuoteDraftBody(next, d.carrierId, c?.contact ?? d.contactName),
+          };
+        });
       }
       return next;
     }),

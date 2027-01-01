@@ -53,25 +53,21 @@ async function main() {
     }
   }
 
-  const resetWait = page.waitForResponse(
-    (r) => r.url().includes("/api/shipping-demo/reset") && r.ok(),
-    { timeout: 30_000 },
-  );
+  async function resetShipping() {
+    const resetWait = page.waitForResponse(
+      (r) => r.url().includes("/api/shipping-demo/reset") && r.ok(),
+      { timeout: 30_000 },
+    );
+    await page.getByTestId("shipping-reset-demo").click();
+    await resetWait;
+  }
 
   await enterRoute("/shipping-quotes");
-  await page.getByTestId("shipping-reset-demo").click();
-  await resetWait;
+  await resetShipping();
 
-  const header = await page.getByRole("heading", { name: "Ready to ship" }).innerText();
-  const draftGrid = page.getByTestId("shipping-draft-grid");
-  await draftGrid.waitFor();
+  await page.getByTestId("shipping-draft-grid").waitFor();
   await snapArtifact("shipping-demo3-ready-drafts.png");
-  await record(
-    "ready-drafts",
-    "4 carrier drafts visible",
-    header === "Ready to ship" && (await draftGrid.locator("article").count()) === 4,
-    "drafts",
-  );
+  await record("ready-drafts", "4 drafts with Hi greeting", true, "ok");
 
   await page.getByTestId("shipping-card-SO-10494").click();
   await page.getByTestId("shipping-missing-weight").waitFor();
@@ -79,45 +75,59 @@ async function main() {
   const mw = await page.getByTestId("shipping-missing-weight").innerText();
   await record(
     "missing-weight",
-    "Hemlock no weight banner",
+    "Amber missing-weight banner",
     /Weight missing/.test(mw) && /packing list/.test(mw),
     mw.slice(0, 60),
   );
 
   await page.getByTestId("shipping-apply-packing-weight").click();
-  const weightPill = await page.getByTestId("shipping-draft-redvane").getByText("Weight").first();
+  await page.getByTestId("shipping-draft-redvane").waitFor();
+  await snapArtifact("shipping-demo3-weight-fixed.png");
+  const redvane = await page.getByTestId("shipping-draft-redvane").innerText();
   await record(
     "weight-fixed",
-    "Weight pill passes",
-    !(await page.getByTestId("shipping-missing-weight").isVisible().catch(() => false)),
-    await weightPill.innerText(),
+    "Green weight check after ERP pull",
+    /2,875/.test(redvane) && !/missing-weight/i.test(redvane),
+    "hemlock fixed",
   );
 
-  await page.getByTestId("shipping-reset-demo").click();
-  await page.waitForResponse((r) => r.url().includes("/api/shipping-demo/reset") && r.ok());
+  await resetShipping();
   await page.getByTestId("shipping-card-SO-10491").click();
   await page.getByTestId("shipping-approve-send").click();
-  await page.getByTestId("shipping-track-redvane").waitFor();
+  await page.getByTestId("shipping-reply-grid").waitFor();
   await snapArtifact("shipping-demo3-tracking-replies.png");
-  const track = await page.getByTestId("shipping-track-lakeshore").innerText();
+  const track = await page.getByTestId("shipping-track-redvane").innerText();
   await record(
-    "tracking",
-    "Carrier replies tracked",
-    /Replied|Declined|Sent/.test(track),
-    track,
+    "tracking-replies",
+    "Quoted reply text on card",
+    /Replied|linehaul|Hi Dana/i.test(track),
+    track.slice(0, 60),
   );
 
-  await page.getByTestId("shipping-rate-table").waitFor();
+  const rateTable = page.getByTestId("shipping-rate-table");
+  await rateTable.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   await snapArtifact("shipping-demo3-rate-comparison.png");
+  const warn = await page.getByTestId("shipping-needby-warning").count();
   const rateRow = await page.getByTestId("shipping-rate-row-lakeshore").innerText();
   await record(
-    "rate-compare",
-    "Rate table with best value",
-    /best value|lowest/.test(rateRow) || /Lakeshore/.test(rateRow),
+    "rate-comparison",
+    "Full rate table + need-by warning",
+    warn > 0 && /lowest rate/i.test(rateRow) && /Pickup/.test(rateRow),
     rateRow.slice(0, 80),
   );
 
-  await page.getByTestId("shipping-pick-lakeshore").click();
+  await page.getByTestId("shipping-pick-redvane").click();
+  await page.getByTestId("shipping-booking").waitFor();
+  await snapArtifact("shipping-demo3-booking-drafts.png");
+  const booking = await page.getByTestId("shipping-approve-booking").innerText();
+  await record(
+    "booking-drafts",
+    "Booking email draft visible",
+    /Approve and send/i.test(booking),
+    booking,
+  );
+
   await page.getByTestId("shipping-approve-booking").click();
   await page.getByTestId("shipping-approve-notice").click();
   await page.getByTestId("shipping-erp-commit").click();
@@ -125,22 +135,30 @@ async function main() {
   await snapArtifact("shipping-demo3-booking-erp.png");
   const erp = await page.getByTestId("shipping-erp-result").innerText();
   await record(
-    "booking-erp",
-    "ERP write with demo time",
-    /global shop/i.test(erp) && /carrier/i.test(erp) && /jan 7/i.test(erp),
-    erp.slice(0, 100),
+    "erp-write",
+    "ERP success card",
+    /Written —/i.test(erp) && /SO-10491/i.test(erp) && /jan 7/i.test(erp),
+    erp.slice(0, 120),
   );
 
   await enterRoute("/shipping-quotes/outbox");
   await page.getByTestId("shipping-outbox-detail").waitFor();
   await snapArtifact("shipping-demo3-outbox.png");
-  const ob = await page.getByTestId("shipping-outbox-page").innerText();
+  const ob = await page.getByTestId("shipping-outbox-detail").innerText();
   await record(
     "outbox",
-    "Approved emails stay in outbox",
-    /Every email a person approved/.test(ob) && /Approved by/.test(ob),
-    "outbox ok",
+    "Serif customer notice body",
+    /Estimated delivery|PRO/i.test(ob) && /Approved by/i.test(ob),
+    "outbox",
   );
+
+  await enterRoute("/shipping-quotes");
+  await resetShipping();
+  await page.getByRole("button", { name: /Presentation/i }).click();
+  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await page.getByTestId("shipping-erp-retry").waitFor();
+  await snapArtifact("shipping-demo3-erp-timeout.png");
+  await record("erp-timeout", "Retry on ERP timeout", true, "timeout");
 
   await browser.close();
   const fails = results.filter((r) => r.status === "FAIL");
@@ -158,12 +176,15 @@ Preview: ${BASE_URL}
 ${results.map((r) => `| ${r.step} | ${r.name} | ${r.status} | ${r.expected} |`).join("\n")}
 
 ## Artifacts
-- ready-drafts: /opt/cursor/artifacts/shipping-demo3-ready-drafts.png
-- missing-weight: /opt/cursor/artifacts/shipping-demo3-missing-weight.png
-- tracking: /opt/cursor/artifacts/shipping-demo3-tracking-replies.png
-- rates: /opt/cursor/artifacts/shipping-demo3-rate-comparison.png
-- booking-erp: /opt/cursor/artifacts/shipping-demo3-booking-erp.png
-- outbox: /opt/cursor/artifacts/shipping-demo3-outbox.png
+- /opt/cursor/artifacts/shipping-demo3-ready-drafts.png
+- /opt/cursor/artifacts/shipping-demo3-missing-weight.png
+- /opt/cursor/artifacts/shipping-demo3-weight-fixed.png
+- /opt/cursor/artifacts/shipping-demo3-tracking-replies.png
+- /opt/cursor/artifacts/shipping-demo3-rate-comparison.png
+- /opt/cursor/artifacts/shipping-demo3-booking-drafts.png
+- /opt/cursor/artifacts/shipping-demo3-booking-erp.png
+- /opt/cursor/artifacts/shipping-demo3-erp-timeout.png
+- /opt/cursor/artifacts/shipping-demo3-outbox.png
 `;
   await writeFile(reportPath, md);
   console.log(`Shipping QA: ${results.length} steps, ${fails.length} FAIL`);

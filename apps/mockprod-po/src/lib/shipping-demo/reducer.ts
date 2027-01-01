@@ -1,5 +1,10 @@
 import { SHIPPING_CARRIERS } from "@/lib/shipping-demo/carriers";
 import { allDraftChipsPass, quotesBlocked } from "@/lib/shipping-demo/checks";
+import {
+  buildBookingConfirmationEmail,
+  buildCustomerShipNoticeEmail,
+  buildReplyQuoteText,
+} from "@/lib/shipping-demo/email-bodies";
 import { updateShipment } from "@/lib/shipping-demo/fixtures";
 import { SHIPPING_DEMO_ERP_WRITE_AT } from "@/lib/shipping-demo/dates";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
@@ -69,7 +74,7 @@ const DEFAULT_REPLIES: Record<string, CarrierQuoteReply> = {
   },
   lakeshore: {
     rateUsd: 169800,
-    transitDays: 4,
+    transitDays: 6,
     pickupDate: "2027-01-11",
     accessorials: [],
   },
@@ -108,6 +113,7 @@ export function approveAndSendQuotes(state: ShippingDemoState, shipmentId: strin
     subject: d.subject,
     approvedBy: OAKMERE_OPERATOR.name,
     bodyPlain: d.bodyHtml.replace(/<[^>]+>/g, " "),
+    bodyHtml: d.bodyHtml,
   }));
 
   let next = pushOutbox(state, outboxRows);
@@ -133,9 +139,16 @@ export function simulateQuoteReplies(state: ShippingDemoState, shipmentId: strin
     const template = DEFAULT_REPLIES[d.carrierId];
     if (!template) return { ...d, sendStatus: "waiting" as const };
     if (template.declinedReason) {
-      return { ...d, sendStatus: "declined" as const, reply: template };
+      const reply = {
+        ...template,
+        quoteText: buildReplyQuoteText(d.carrierId, d.contactName, template),
+      };
+      return { ...d, sendStatus: "declined" as const, reply };
     }
-    let reply = { ...template };
+    let reply = {
+      ...template,
+      quoteText: buildReplyQuoteText(d.carrierId, d.contactName, template),
+    };
     if (state.banner?.title === "Missing transit time") {
       if (d.carrierId === "lakeshore") {
         reply = { ...reply, transitDays: null, missingTransit: true };
@@ -182,13 +195,15 @@ export function approveBookingConfirmation(state: ShippingDemoState, shipmentId:
   if (!ship?.selectedBookingCarrierId) return state;
   const c = SHIPPING_CARRIERS.find((x) => x.id === ship.selectedBookingCarrierId);
   if (!c) return state;
+  const mail = buildBookingConfirmationEmail(ship, ship.selectedBookingCarrierId);
   let next = pushOutbox(state, [
     {
       shipmentId,
-      to: `${c.contact} <${c.email}>`,
-      subject: `Book pickup · ${ship.soNumber}`,
+      to: mail.to,
+      subject: mail.subject,
       approvedBy: OAKMERE_OPERATOR.name,
-      bodyPlain: `Please book pickup ${ship.leavesLabel}. Rate confirmed on quote thread.`,
+      bodyPlain: mail.bodyHtml.replace(/<[^>]+>/g, " "),
+      bodyHtml: mail.bodyHtml,
     },
   ]);
   return updateShipment(next, shipmentId, { bookingConfirmationApproved: true });
@@ -197,13 +212,16 @@ export function approveBookingConfirmation(state: ShippingDemoState, shipmentId:
 export function approveCustomerShipNotice(state: ShippingDemoState, shipmentId: string): ShippingDemoState {
   const ship = state.shipments.find((s) => s.id === shipmentId);
   if (!ship?.bookingConfirmationApproved) return state;
+  const carrierId = ship.selectedBookingCarrierId!;
+  const mail = buildCustomerShipNoticeEmail(ship, carrierId);
   let next = pushOutbox(state, [
     {
       shipmentId,
-      to: `${ship.customerName} <shipping@${ship.customerName.toLowerCase().replace(/\s+/g, "")}.example>`,
-      subject: `Your order ${ship.soNumber} ships soon`,
+      to: mail.to,
+      subject: mail.subject,
       approvedBy: OAKMERE_OPERATOR.name,
-      bodyPlain: `We have scheduled freight for ${ship.whatWhere}. Pickup ${ship.leavesLabel}.`,
+      bodyPlain: mail.bodyHtml.replace(/<[^>]+>/g, " "),
+      bodyHtml: mail.bodyHtml,
     },
   ]);
   return updateShipment(next, shipmentId, { customerNoticeApproved: true });
@@ -224,7 +242,7 @@ export function commitErpBooking(state: ShippingDemoState, shipmentId: string): 
     return state;
   }
   const pickup = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
-  const detail = `CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
+  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
   return updateShipment(state, shipmentId, {
     erpWriteStatus: "success",
     erpWriteDetail: detail,
@@ -241,7 +259,7 @@ export function retryErpBooking(state: ShippingDemoState, shipmentId: string): S
   const draft = ship.carrierDrafts.find((d) => d.carrierId === ship.selectedBookingCarrierId);
   const rate = draft?.reply?.rateUsd;
   const pickup = draft?.reply?.pickupDate ?? ship.readyDate;
-  const detail = `CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
+  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
   return updateShipment(state, shipmentId, {
     erpWriteStatus: "success",
     erpWriteDetail: detail,
@@ -279,7 +297,10 @@ export interface QuoteRow {
   carrierName: string;
   rateUsd: number | null;
   transitDays: number | null;
+  pickupDate: string | null;
+  accessorials: string[];
   deliveryDate: string | null;
+  needByDate: string;
   missesNeedBy: boolean;
   bestRate: boolean;
   bestValue: boolean;
@@ -302,7 +323,10 @@ export function quoteComparisonRows(state: ShippingDemoState, shipmentId: string
         carrierName: d.carrierName,
         rateUsd: d.reply!.rateUsd,
         transitDays: d.reply!.transitDays,
+        pickupDate: d.reply!.pickupChangedTo ?? d.reply!.pickupDate,
+        accessorials: d.reply!.accessorials,
         deliveryDate: deliveryIso,
+        needByDate: ship.needByDate,
         missesNeedBy: delivery > needBy,
         bestRate: false,
         bestValue: false,
