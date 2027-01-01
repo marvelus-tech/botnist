@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const primaryNav = [
   { href: "/", label: "Pipeline" },
@@ -22,22 +22,22 @@ const moreNav = [
   { href: "/activity", label: "Activity log" },
 ] as const;
 
+const WIDE_NAV_MQ = "(min-width: 1200px)";
+
 function NavItem({
   href,
   label,
   active,
-  displayClass = "inline-flex",
 }: {
   href: string;
   label: string;
   active: boolean;
-  displayClass?: string;
 }) {
   return (
     <Link
       href={href}
       data-nav-label={label}
-      className={`${displayClass} shrink-0 items-center whitespace-nowrap ${
+      className={`inline-flex shrink-0 items-center whitespace-nowrap ${
         active
           ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
           : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
@@ -51,6 +51,15 @@ function NavItem({
 export function NavLinks() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [wideNav, setWideNav] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_NAV_MQ);
+    const apply = () => setWideNav(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
@@ -60,16 +69,20 @@ export function NavLinks() {
       className="flex min-w-0 flex-1 items-center gap-1.5 min-[1024px]:gap-2"
       data-testid="app-nav"
     >
-      <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5">
+      <div
+        className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5"
+        data-testid="app-nav-primary"
+      >
         {primaryNav.map((item) => (
           <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
         ))}
-        <NavItem
-          href={queueNav.href}
-          label={queueNav.label}
-          active={isActive(queueNav.href)}
-          displayClass="max-[1199px]:hidden min-[1200px]:inline-flex"
-        />
+        {wideNav ? (
+          <NavItem
+            href={queueNav.href}
+            label={queueNav.label}
+            active={isActive(queueNav.href)}
+          />
+        ) : null}
       </div>
       <div className="relative shrink-0" data-testid="nav-more-wrap">
         <button
@@ -83,16 +96,18 @@ export function NavLinks() {
         </button>
         {moreOpen && (
           <div className="absolute right-0 top-full z-40 mt-1 w-48 rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
-            <Link
-              href={queueNav.href}
-              className={`block px-3 py-2 hover:bg-[var(--color-surface-soft)] min-[1200px]:hidden ${
-                isActive(queueNav.href) ? "font-medium text-[var(--color-ink)]" : ""
-              }`}
-              onClick={() => setMoreOpen(false)}
-              data-nav-label="Queue"
-            >
-              {queueNav.label}
-            </Link>
+            {!wideNav ? (
+              <Link
+                href={queueNav.href}
+                className={`block px-3 py-2 hover:bg-[var(--color-surface-soft)] ${
+                  isActive(queueNav.href) ? "font-medium text-[var(--color-ink)]" : ""
+                }`}
+                onClick={() => setMoreOpen(false)}
+                data-nav-label="Queue"
+              >
+                {queueNav.label}
+              </Link>
+            ) : null}
             {moreNav.map((item) => (
               <Link
                 key={item.href}

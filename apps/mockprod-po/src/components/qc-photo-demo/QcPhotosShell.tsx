@@ -10,8 +10,8 @@ import {
   checklistViewsForJob,
   QC_PHOTO_DEMO_STORAGE_KEY,
   QC_PRESENTER_KEY,
-  VIEW_LABEL,
 } from "@/lib/qc-photo-demo/constants";
+import { viewLabelForPhoto } from "@/lib/qc-photo-demo/view-labels";
 import {
   QC_DENT_CLAIM_EMAIL_DATE,
   QC_SHIP_DATE_LABEL,
@@ -664,7 +664,7 @@ function DentClaimView({
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="qc-dent-gallery">
         {unitPhotos.map((p) => (
-          <PhotoThumb key={p.id} photo={p} />
+          <PhotoThumb key={p.id} photo={p} jobNumber={job.jobNumber} />
         ))}
       </div>
 
@@ -703,7 +703,8 @@ function DentClaimView({
   );
 }
 
-function PhotoThumb({ photo }: { photo: QcPhoto }) {
+function PhotoThumb({ photo, jobNumber }: { photo: QcPhoto; jobNumber: string }) {
+  const label = viewLabelForPhoto(jobNumber, photo.view);
   return (
     <div className="text-[10px]" data-testid={`qc-thumb-${photo.view}`}>
       <QcPhotoImg
@@ -711,9 +712,9 @@ function PhotoThumb({ photo }: { photo: QcPhoto }) {
         variant={photo.imageVariant}
         packagingOverlay={photo.packagingOverlay}
         className="aspect-square w-full rounded-lg"
-        alt={VIEW_LABEL[photo.view]}
+        alt={label}
       />
-      <span className="mt-0.5 block font-medium">{VIEW_LABEL[photo.view]}</span>
+      <span className="mt-0.5 block font-medium">{label}</span>
       <span className="block font-mono-ui text-[var(--color-muted)]">
         {formatDemoDateTime(photo.capturedAtIso)}
       </span>
@@ -763,7 +764,7 @@ function GalleryModal({
                 <p className="mb-2 font-mono-ui text-xs text-[var(--color-muted)]">Unit {unit}</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {unitPhotos.map((p) => (
-                    <PhotoThumb key={p.id} photo={p} />
+                    <PhotoThumb key={p.id} photo={p} jobNumber={job.jobNumber} />
                   ))}
                 </div>
               </div>

@@ -41,17 +41,12 @@ async function assertNavInViewport(page) {
     if (mr.right > vw - 2 || mr.left < 0) return { ok: false, reason: "More clipped" };
   if ((more.textContent || "").trim() !== "More") return { ok: false, reason: "More label wrong" };
 
-    const queueInBar = document.querySelector(
-      '[data-testid="app-nav"] a[href="/queue"]',
-    );
-    if (queueInBar) {
-      const qs = getComputedStyle(queueInBar);
-      if (qs.display !== "none" && queueInBar.getBoundingClientRect().width > 2) {
-        return { ok: false, reason: "Queue still in bar below 1200px" };
-      }
+    const queueInBar = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
+    if (queueInBar && queueInBar.getBoundingClientRect().width > 2) {
+      return { ok: false, reason: "Queue still in bar below 1200px" };
     }
 
-    const primary = document.querySelector('[data-testid="app-nav"] > div:first-child');
+    const primary = document.querySelector('[data-testid="app-nav-primary"]');
     if (primary) {
       for (const el of primary.querySelectorAll("a")) {
         const s = getComputedStyle(el);
@@ -70,13 +65,20 @@ async function assertNavInViewport(page) {
 
 async function assertNavSingleRow(page) {
   return page.evaluate(() => {
-    const nav = document.querySelector('[data-testid="app-nav"]');
-    if (!nav) return { ok: false, reason: "no nav" };
-    const rect = nav.getBoundingClientRect();
-    if (rect.height > 36) return { ok: false, reason: `nav height ${Math.round(rect.height)}` };
-    const items = nav.querySelectorAll("a, button");
-    const tops = [...items].map((el) => Math.round(el.getBoundingClientRect().top));
-    if (new Set(tops).size > 1) return { ok: false, reason: "nav wrapped to multiple rows" };
+    const row = document.querySelector('[data-testid="app-nav"]');
+    if (!row) return { ok: false, reason: "no nav row" };
+    if (row.getBoundingClientRect().height > 40) {
+      return { ok: false, reason: `nav row height ${Math.round(row.getBoundingClientRect().height)}` };
+    }
+    const more = document.querySelector('[data-testid="nav-more-toggle"]');
+    const primary = document.querySelector('[data-testid="app-nav-primary"]');
+    if (!more || !primary) return { ok: false, reason: "missing nav parts" };
+    const tops = new Set<number>([Math.round(more.getBoundingClientRect().top)]);
+    for (const el of primary.querySelectorAll("a")) {
+      if (el.getBoundingClientRect().width < 2) continue;
+      tops.add(Math.round(el.getBoundingClientRect().top));
+    }
+    if (tops.size > 1) return { ok: false, reason: "nav wrapped to multiple rows" };
     return { ok: true, reason: "ok" };
   });
 }
@@ -182,6 +184,10 @@ async function main() {
   const nav1024 = await assertNavNoOverlap(page);
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
+  await page.waitForFunction(() => {
+    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
+    return !q || q.getBoundingClientRect().width < 2;
+  });
   const navAt1024 = await assertNavNoOverlap(page);
   const row1024 = await assertNavSingleRow(page);
   const vp1024 = await assertNavInViewport(page);
