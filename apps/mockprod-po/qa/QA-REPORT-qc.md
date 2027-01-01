@@ -1,21 +1,18 @@
 # QC photos demo — QA report (Demo 4)
 
-**Preview:** https://oakmere-hlbfgdnpf-marvelus-projects-436fa53a.vercel.app/qc-photos  
-**Commit:** `ccdc4db` (polish round — nav, gallery, ERP, dent)  
-**Playwright:** **14/14 PASS** @ 1440, 1024 nav overlap check, 390 phone (`npm run qa:qc`)
+**Preview:** https://oakmere-kc2kpqtsc-marvelus-projects-436fa53a.vercel.app/qc-photos  
+**Commit:** `4d5e20d`  
+**Playwright:** **15/15 PASS** (`npm run qa:qc`)
 
-## Checks (this round)
+## This round
 
-| Area | Result |
-|------|--------|
-| Nav @ 1024 / 1440 | No overlap between `app-nav` and `header-user`; sub-xl uses QC + Outbox icons + **More** |
-| ERP timeout | Amber **ERP didn't respond** + Retry in gallery modal; success timestamp **2:48 PM** |
-| Gallery | Tessaro **4 units × 8 views**; thumbnails labeled (front, drawer, nameplate, etc.) |
-| Folder cards | 24-127 first thumb `cart-nameplate.jpg`; 24-129 `refrigeration-unit.jpg` |
-| Dent claim | Reply **To:** `claims@kessler-dunn.example`; draft + **Outbox** panel after Approve |
-| Office review | **4** exception cards; reassign + undo |
-| Images | `naturalWidth > 0` on landing |
+| # | Item | Verification |
+|---|------|----------------|
+| 1 | Single-row nav @ 1024 & 1440 | `app-nav` height ≤ 36px, one row; Pipeline → Queue + **More** (Outbox, ERP, …); avatar + Sign out |
+| 2 | True-to-image labels | 24-131: dedicated cabinet JPGs; 24-127: no **Drawers open** in checklist |
+| 3 | Dent outbox time | Approved **Thu, Jan 21 · 10:14 AM** (not dock ERP time) |
+| 4 | Dent reply draft | Panel screenshot: 2:38–2:43 PM, plain gallery URL, discuss + Dana signature + Approve |
 
 ## Artifacts
 
-Screenshots under `/opt/cursor/artifacts/qc-demo4-*.png` and step PNGs in `/opt/cursor/artifacts/qa-qc-photos/`.
+`/opt/cursor/artifacts/qc-demo4-*.png` (incl. `qc-demo4-dent-claim-reply-draft.png` = full draft panel), steps in `/opt/cursor/artifacts/qa-qc-photos/`.
