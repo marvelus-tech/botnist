@@ -373,8 +373,11 @@ async function main() {
   await page.locator("footer.demo-review-footer button.demo-cta").click();
   await page.waitForURL((u) => !u.searchParams.get("review"), { timeout: 120_000 });
   await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
-  const erpCard = await page.locator("article").filter({ hasText: "STEP 06" }).innerText();
-  const soMatches = erpCard.match(/SO-7721-ERP/g) ?? [];
+  const erpCardAfterRetry = await page
+    .locator("article")
+    .filter({ hasText: "STEP 06" })
+    .innerText();
+  const soMatches = erpCardAfterRetry.match(/SO-7721-ERP/g) ?? [];
   await record(
     "E",
     "E-erp-single-so",
