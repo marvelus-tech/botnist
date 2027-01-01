@@ -1,112 +1,71 @@
 import { Link } from 'react-router-dom'
 import { BrandLockup } from '../brand/BrandLockup'
+import { InstagramIcon, XLogoIcon } from '../icons/SocialBrandIcons'
 import { site, social } from '../../config/site'
+import { primaryCta } from '../../config/siteNav'
 
 type FooterSectionProps = {
   /** When false, omits the top hairline (e.g. directly under a full-bleed CTA on /assessment). */
   showTopBorder?: boolean
 }
 
+const essentialLinks = [
+  { href: '/assessment', label: 'Assessment' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/terms', label: 'Terms' },
+] as const
+
 export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
   return (
     <footer className={`py-10${showTopBorder ? ' border-t border-line' : ''}`}>
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
+      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-md">
           <BrandLockup size="footer" />
+          <p className="mt-3 text-sm leading-relaxed text-muted">{site.metaWhat}</p>
+          <Link
+            to={primaryCta.href}
+            className="pixel-border mt-5 inline-flex min-h-11 items-center bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-paper"
+          >
+            {primaryCta.label}
+          </Link>
         </div>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-xs uppercase tracking-widest sm:grid-cols-3 sm:gap-x-8 md:justify-items-end">
-          <li className="flex flex-col gap-1.5">
-            <a href={social.instagramUrl} target="_blank" rel="noreferrer" className="hover:underline">
-              Instagram {social.instagramHandle}
-            </a>
-            <a href={social.xUrl} target="_blank" rel="noreferrer" className="hover:underline">
-              X {social.xHandle}
-            </a>
-          </li>
-          <li>
-            <Link to="/field-notes" className="hover:underline">
-              Field Notes
-            </Link>
-          </li>
-          <li>
-            <Link to="/assessment" className="hover:underline">
-              Assessment
-            </Link>
-          </li>
-          <li>
-            <Link to="/results" className="hover:underline">
-              Results
-            </Link>
-          </li>
-          <li>
-            <Link to="/report/sample" className="hover:underline">
-              Sample report
-            </Link>
-          </li>
-          <li>
-            <Link to="/order-entry" className="hover:underline">
-              Order entry
-            </Link>
-          </li>
-          <li>
-            <Link to="/manufacturing" className="hover:underline">
-              Manufacturing
-            </Link>
-          </li>
-          <li>
-            <div className="flex flex-col gap-1.5">
-              <Link to="/distribution" className="hover:underline">
-                Distribution
-              </Link>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] normal-case tracking-normal text-muted">
-                <Link to="/distribution/food" className="hover:text-ink hover:underline">
-                  Food
+        <div className="flex flex-col gap-6 md:items-end">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-widest">
+            {essentialLinks.map((item) => (
+              <li key={item.href}>
+                <Link to={item.href} className="hover:underline">
+                  {item.label}
                 </Link>
-                <span aria-hidden>·</span>
-                <Link to="/distribution/parts" className="hover:text-ink hover:underline">
-                  Parts
-                </Link>
-              </span>
-            </div>
-          </li>
-          <li>
-            <Link to="/order-entry/hours-calculator" className="hover:underline">
-              Hours calculator
-            </Link>
-          </li>
-          <li>
-            <Link to="/sample-order-entry" className="hover:underline">
-              Sample workflow
-            </Link>
-          </li>
-          <li>
-            <Link to="/hire" className="hover:underline">
-              Contact
-            </Link>
-          </li>
-          <li>
-            <Link to="/back-office-audit" className="hover:underline">
-              Back-Office Audit
-            </Link>
-          </li>
-          <li>
-            <Link to="/facts" className="hover:underline">
-              Facts
-            </Link>
-          </li>
-          <li>
-            <Link to="/privacy" className="hover:underline">
-              Privacy
-            </Link>
-          </li>
-          <li>
-            <Link to="/terms" className="hover:underline">
-              Terms
-            </Link>
-          </li>
-        </ul>
+              </li>
+            ))}
+          </ul>
+          <ul className="flex gap-2" aria-label="Social">
+            <li>
+              <a
+                href={social.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="BOTNIST on Instagram"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink hover:opacity-70"
+              >
+                <InstagramIcon />
+              </a>
+            </li>
+            <li>
+              <a
+                href={social.xUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="BOTNIST on X"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink hover:opacity-70"
+              >
+                <XLogoIcon />
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
-      <p className="mt-4 font-mono text-[10px] text-muted">
+      <p className="mt-8 font-mono text-[10px] text-muted">
         © {new Date().getFullYear()} {site.name}.
       </p>
     </footer>

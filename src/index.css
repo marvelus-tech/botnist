@@ -29,7 +29,7 @@
   }
 
   body {
-    @apply m-0 min-h-screen bg-paper font-body text-ink antialiased;
+    @apply m-0 min-h-screen overflow-x-clip bg-paper font-body text-ink antialiased;
   }
 
   ::selection {
@@ -186,6 +186,20 @@
   .gold-highlight {
     border-color: var(--color-gold);
     background-color: var(--color-gold-muted);
+  }
+
+  .industry-showcase-track {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-ink) 25%, transparent) transparent;
+  }
+
+  .industry-showcase-track::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .industry-showcase-track::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+    border-radius: 999px;
   }
 
   .sr-only {
