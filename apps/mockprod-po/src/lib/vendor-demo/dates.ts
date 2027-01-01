@@ -1,5 +1,5 @@
 /** Demo 2 anchor: Thursday Jan 7, 2027 (matches reference video weekday labels). */
-export const VENDOR_DEMO_TODAY = new Date("2027-01-07T12:00:00-05:00");
+export const VENDOR_DEMO_TODAY = new Date("2027-01-07T12:00:00-06:00");
 
 const fmtLong = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -18,19 +18,28 @@ export function demoTodayLabel(): string {
 }
 
 /** Fixed “now” for ERP writes on demo Thu, Jan 7. */
-export const VENDOR_DEMO_ERP_WRITE_AT = "2027-01-07T09:42:00-05:00";
+export const VENDOR_DEMO_ERP_WRITE_AT = "2027-01-07T09:42:00-06:00";
+
+const chicago: Intl.DateTimeFormatOptions = { timeZone: "America/Chicago" };
 
 const fmtDemoTime = new Intl.DateTimeFormat("en-US", {
+  ...chicago,
   hour: "numeric",
   minute: "2-digit",
   hour12: true,
-  timeZone: "America/Chicago",
+});
+
+const fmtDemoHeader = new Intl.DateTimeFormat("en-US", {
+  ...chicago,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
 });
 
 /** e.g. Thu, Jan 7 · 9:42 AM */
 export function formatDemoDateTime(iso: string): string {
   const d = new Date(iso);
-  return `${fmtHeader.format(d)} · ${fmtDemoTime.format(d)}`;
+  return `${fmtDemoHeader.format(d)} · ${fmtDemoTime.format(d)}`;
 }
 
 export function formatSentLabel(isoDate: string): string {
