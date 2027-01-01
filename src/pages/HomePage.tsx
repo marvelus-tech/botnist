@@ -22,11 +22,11 @@ export function HomePage() {
     <SiteShell layout="home">
       <JsonLd data={[organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]} />
       <HeroSection />
-      <HowWeWorkSection />
       <div
         className="mx-auto flex flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
         style={{ maxWidth: 'var(--max-content)' }}
       >
+        <HowWeWorkSection />
         <HomeMethodSection />
         <ErpFitSection />
         <DollarMathsTeaserSection />

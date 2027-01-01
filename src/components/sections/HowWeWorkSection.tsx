@@ -3,21 +3,21 @@ import { primaryCta } from '../../config/siteNav'
 
 const steps = [
   {
-    number: '01',
+    id: 'book-chat',
     title: 'Book a chat',
     body: 'A short fit conversation on your ERP, order volume, and where paperwork slows the team. No pitch deck.',
     href: primaryCta.href,
     linkLabel: primaryCta.label,
   },
   {
-    number: '02',
+    id: 'assessment',
     title: 'Business Assessment',
     body: 'Confidential interviews, ranked repeat work in hours and dollars, leadership readout, and a demo on redacted documents.',
     href: '/assessment',
     linkLabel: 'See Business Assessment',
   },
   {
-    number: '03',
+    id: 'build-support',
     title: 'Build and support',
     body: 'Custom automations scoped after you see the evidence. Pricing follows the assessment, with optional monthly support.',
     href: '/hire',
@@ -29,18 +29,17 @@ export function HowWeWorkSection() {
   return (
     <section
       id="how-we-work"
-      className="scroll-mt-28 section-band-sunken border-y border-line-strong py-16 md:py-20"
+      className="scroll-mt-28 -mx-[var(--space-page)] section-band-sunken border-y border-line-strong px-[var(--space-page)] py-16 md:py-20"
       aria-labelledby="how-we-work-heading"
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">How we work</p>
       <h2 id="how-we-work-heading" className="font-display mt-2 max-w-2xl text-4xl text-balance">
-        Free chat first, evidence second, build when the math holds
+        Start with a free chat. Then we find the evidence for what to build.
       </h2>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {steps.map((step) => (
-          <article key={step.number} className="surface-card p-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{step.number}</p>
-            <h3 className="font-display mt-2 text-2xl">{step.title}</h3>
+          <article key={step.id} className="surface-card p-6">
+            <h3 className="font-display text-2xl">{step.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted">{step.body}</p>
             <Link
               to={step.href}
