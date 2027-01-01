@@ -480,7 +480,10 @@ async function main() {
       { dupRed, banner, blocked },
     );
     await page.getByRole("button", { name: /Not a duplicate/i }).click();
-    await page.locator(".demo-review-shell textarea").fill("Revision 2 — not a duplicate");
+    await page
+      .getByTestId("duplicate-banner")
+      .locator("textarea")
+      .fill("Revision 2 — not a duplicate");
     await page.getByRole("button", { name: /Confirm and enable/i }).click();
     await waitApproveEnabled(60_000);
     const dupCls2 = await pillClass(shell, "Duplicate PO");

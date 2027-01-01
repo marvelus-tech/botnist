@@ -276,7 +276,7 @@ export function ReviewClient({
           approve. Nothing is written until you do.
         </p>
         <div className="mt-3">
-          <CheckPillsRow chips={chips} />
+          <CheckPillsRow chips={chipsForApprove} />
         </div>
       </div>
       {discrepancy != null ? (
