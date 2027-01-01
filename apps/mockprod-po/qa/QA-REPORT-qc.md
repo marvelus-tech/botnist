@@ -1,12 +1,6 @@
 # QC photos demo — QA report (Demo 4)
 
-Run: `BASE_URL=<preview> VERCEL_SHARE=<token> npm run qa:qc`
+**Preview:** https://oakmere-hcaw3csha-marvelus-projects-436fa53a.vercel.app/qc-photos  
+**Playwright:** **18/18 PASS** @ 1440, 1024 nav, 390 phone (`npm run qa:qc`)
 
-Asserts every `img` has `naturalWidth > 0`, covers dent-claim walkthrough, ERP timeout (distinct from dent), office view, 1024 nav, 390 phone.
-
-| Area | Status |
-|------|--------|
-| Local generated assets `/qc/generated/` | PASS |
-| Layout (tall phone + big status) | PASS |
-| Dent claim full flow | PASS |
-| Playwright totals | see latest `report.json` |
+Includes `naturalWidth > 0` on all images, dent-claim reply draft (separate artifact from `qc-demo4-erp-timeout.png`).
