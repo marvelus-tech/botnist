@@ -34,7 +34,7 @@ export function HowWeWorkSection() {
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">How we work</p>
       <h2 id="how-we-work-heading" className="font-display mt-2 max-w-2xl text-4xl text-balance">
-        Free chat first, evidence second, build when the math holds
+        Start with a free chat. Then we find the evidence for what to build.
       </h2>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {steps.map((step) => (
