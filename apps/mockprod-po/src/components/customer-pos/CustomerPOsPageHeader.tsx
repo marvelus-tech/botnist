@@ -32,8 +32,11 @@ export function CustomerPOsPageHeader() {
     try {
       sessionStorage.removeItem(INBOX_STORAGE_KEY);
       sessionStorage.setItem(UPLOADS_HOUR_KEY, "1");
-      await fetch("/api/demo/reset", { method: "POST" });
-      router.push("/");
+      const res = await fetch("/api/demo/reset", { method: "POST" });
+      const json = (await res.json()) as { showcaseOrderId?: string };
+      router.push(
+        json.showcaseOrderId ? `/?order=${json.showcaseOrderId}` : "/",
+      );
       router.refresh();
     } finally {
       setResetting(false);

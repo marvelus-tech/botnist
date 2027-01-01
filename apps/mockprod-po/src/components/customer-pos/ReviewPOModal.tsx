@@ -43,37 +43,43 @@ export function ReviewPOModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0a0a0a]/45 p-4 pt-8 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex flex-col"
       role="dialog"
       aria-modal
+      aria-label="Review purchase order"
     >
-      <div className="relative w-full max-w-[min(1120px,96vw)] rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] shadow-2xl">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 z-10 font-mono-ui text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-        >
-          Close
-        </button>
-        {error ? (
-          <p className="p-8 text-[var(--color-error)]">{error}</p>
-        ) : bundle ? (
-          <ReviewClient
-            order={bundle.order}
-            parts={bundle.parts}
-            customers={bundle.customers}
-            demoMode
-            duplicateOfId={bundle.duplicateOfId}
-            pipelineHome
-            onPipelineClose={onClose}
-            onApproved={(id) => {
-              router.push(`/?order=${id}`);
-              router.refresh();
-            }}
-          />
-        ) : (
-          <p className="p-12 text-center text-[var(--color-muted)]">Loading review…</p>
-        )}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-[5.5rem]">
+        <div className="relative mx-auto w-full max-w-[min(1120px,96vw)] rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] shadow-2xl">
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute right-4 top-4 z-10 font-mono-ui text-xs text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+          >
+            Close
+          </button>
+          {error ? (
+            <p className="p-8 text-[var(--color-error)]">{error}</p>
+          ) : bundle ? (
+            <ReviewClient
+              order={bundle.order}
+              parts={bundle.parts}
+              customers={bundle.customers}
+              demoMode
+              duplicateOfId={bundle.duplicateOfId}
+              pipelineHome
+              footerElevated
+              onPipelineClose={onClose}
+              onApproved={(id) => {
+                router.push(`/?order=${id}`);
+                router.refresh();
+              }}
+            />
+          ) : (
+            <p className="p-12 text-center text-[var(--color-muted)]">
+              Loading review…
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

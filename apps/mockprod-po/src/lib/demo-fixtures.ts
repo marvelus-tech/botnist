@@ -1,5 +1,10 @@
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
-import { computedRollup, defaultTaxMeta, recalculatePoTotals } from "@/lib/po-totals";
+import {
+  computedRollup,
+  defaultTaxMeta,
+  recalculatePoTotals,
+  taxMetaFromShipTo,
+} from "@/lib/po-totals";
 import type { ExtractedPo, PoDemoMeta } from "@/lib/types";
 
 /** List prices match supabase/seed.sql formulas (cart + shelf series). */
@@ -118,6 +123,9 @@ export function fixtureForScenario(
         demoMeta: { scenario: "duplicate-po" },
       };
     case "total-discrepancy": {
+      const ship_to =
+        "4100 Gridiron Pkwy, Receiving Dock 7, Chicago, IL 60609";
+      const taxMeta = taxMetaFromShipTo(ship_to);
       const po = recalculatePoTotals(
         baseMidwestPo({
           po_number: "NG-5520",
@@ -125,8 +133,9 @@ export function fixtureForScenario(
           buyer_name: "Alex Kim",
           buyer_email: "ap@northgrid.example",
           bill_to: "4100 Gridiron Pkwy, Chicago, IL 60609",
-          ship_to: "4100 Gridiron Pkwy, Receiving Dock 7, Chicago, IL 60609",
+          ship_to,
           payment_terms: "Net 30",
+          ...taxMeta,
           _demo: {
             scenario: "total-discrepancy",
             declaredTotalMismatch: true,

@@ -8,6 +8,7 @@ export function ReviewStickyFooter({
   approveDisabled,
   approveLabel,
   busy,
+  elevated = false,
 }: {
   lineCount: number;
   totalLabel: string;
@@ -16,9 +17,14 @@ export function ReviewStickyFooter({
   approveDisabled: boolean;
   approveLabel: string;
   busy: boolean;
+  elevated?: boolean;
 }) {
   return (
-    <footer className="demo-review-footer pointer-events-none fixed inset-x-0 bottom-0 z-40">
+    <footer
+      className={`demo-review-footer pointer-events-none fixed inset-x-0 bottom-0 ${
+        elevated ? "z-[70]" : "z-40"
+      }`}
+    >
       <div
         className="pointer-events-auto mx-auto flex max-w-[var(--max-content)] flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)] bg-[var(--color-paper)]/97 px-[var(--space-page)] py-3 shadow-[0_-12px_40px_-20px_rgba(10,10,10,0.35)] backdrop-blur"
         style={{ maxWidth: "var(--max-content)" }}

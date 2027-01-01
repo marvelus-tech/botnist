@@ -60,7 +60,10 @@ export function ReferencePipelineView({
       ?.message?.match(/SO-[\w-]+/)?.[0] ?? `SO-${order.po_number ?? "—"}`;
 
   return (
-    <section className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <section
+      data-testid="reference-pipeline"
+      className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 shadow-sm"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-line)] pb-4">
         <div>
           <p className="font-mono-ui text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
@@ -73,7 +76,10 @@ export function ReferencePipelineView({
           </p>
         </div>
         {allPosted ? (
-          <span className="rounded-full border border-[var(--color-success)] bg-[var(--color-success-soft)] px-3 py-1 font-mono-ui text-xs text-[var(--color-success)]">
+          <span
+            data-testid="pipeline-done-pill"
+            className="rounded-full border border-[var(--color-success)] bg-[var(--color-success-soft)] px-3 py-1 font-mono-ui text-xs text-[var(--color-success)]"
+          >
             Done · in all 4 places
           </span>
         ) : anyFailed ? (
@@ -147,6 +153,7 @@ export function ReferencePipelineView({
           </ul>
           <button
             type="button"
+            data-testid="open-outbox-inline"
             onClick={() => setOutboxOpen(true)}
             className="mt-3 text-left text-sm font-medium text-[var(--color-ink)] underline"
           >

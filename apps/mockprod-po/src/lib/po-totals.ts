@@ -1,4 +1,5 @@
 import type { ExtractedPo } from "@/lib/types";
+import { parseShipTo } from "@/lib/ship-to";
 
 const DEFAULT_TAX_RATE = 0.07;
 const DEFAULT_TAX_LABEL = "Sales tax (7.0%)";
@@ -79,13 +80,30 @@ export function fixDeclaredTotal(po: ExtractedPo): ExtractedPo {
   return { ...next, total: computedRollup(next).total };
 }
 
+const STATE_TAX: Record<string, { tax_rate: number; tax_label: string }> = {
+  IN: { tax_rate: 0.07, tax_label: "Indiana sales tax (7.0%)" },
+  IL: { tax_rate: 0.0625, tax_label: "Illinois sales tax (6.25%)" },
+  MD: { tax_rate: 0.06, tax_label: "Maryland sales tax (6.0%)" },
+  OH: { tax_rate: 0.0725, tax_label: "Ohio sales tax (7.25%)" },
+  PA: { tax_rate: 0.06, tax_label: "Pennsylvania sales tax (6.0%)" },
+};
+
+export function taxMetaFromShipTo(ship_to: string) {
+  const { state } = parseShipTo(ship_to);
+  if (state && STATE_TAX[state]) return STATE_TAX[state];
+  return { tax_rate: DEFAULT_TAX_RATE, tax_label: DEFAULT_TAX_LABEL };
+}
+
 export function defaultTaxMeta(sampleId?: string) {
   switch (sampleId) {
     case "harbor-scan":
-      return { tax_rate: 0.06, tax_label: "Maryland sales tax (6.0%)" };
+      return STATE_TAX.MD;
     case "tcb-email":
-      return { tax_rate: 0.0725, tax_label: "Ohio sales tax (7.25%)" };
+      return STATE_TAX.OH;
+    case "midwest-clean":
+    case "ridge-legacy":
+      return STATE_TAX.IN;
     default:
-      return { tax_rate: 0.07, tax_label: "Indiana sales tax (7.0%)" };
+      return { tax_rate: DEFAULT_TAX_RATE, tax_label: DEFAULT_TAX_LABEL };
   }
 }

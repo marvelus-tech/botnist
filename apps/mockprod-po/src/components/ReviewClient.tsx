@@ -59,6 +59,7 @@ export function ReviewClient({
   demoMode = false,
   duplicateOfId,
   pipelineHome = false,
+  footerElevated = false,
   onApproved,
   onPipelineClose,
 }: {
@@ -68,6 +69,7 @@ export function ReviewClient({
   demoMode?: boolean;
   duplicateOfId?: string | null;
   pipelineHome?: boolean;
+  footerElevated?: boolean;
   onApproved?: (orderId: string) => void;
   onPipelineClose?: () => void;
 }) {
@@ -572,6 +574,7 @@ export function ReviewClient({
               : "Approve"
         }
         busy={busy}
+        elevated={footerElevated || pipelineModal}
       />
     </div>
   ) : (

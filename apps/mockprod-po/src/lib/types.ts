@@ -39,6 +39,7 @@ export interface PoDemoMeta {
   erpFailConsumed?: boolean;
   /** PO prints a total that does not match line rollup until operator fixes */
   declaredTotalMismatch?: boolean;
+  showcase?: boolean;
 }
 
 export interface ExtractedPo {

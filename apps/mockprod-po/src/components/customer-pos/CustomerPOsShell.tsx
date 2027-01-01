@@ -41,6 +41,12 @@ export function CustomerPOsShell({
     return () => window.removeEventListener("mockprod-presenter", sync);
   }, []);
 
+  useEffect(() => {
+    if (order && !orderParam) {
+      router.replace(`/?order=${order.id}`);
+    }
+  }, [order, orderParam, router]);
+
   function onOrderStarted(id: string) {
     router.push(`/?order=${id}&review=1`);
     router.refresh();
@@ -52,13 +58,16 @@ export function CustomerPOsShell({
     router.refresh();
   }
 
-  const showOrder = Boolean(order);
-
   return (
     <div className="space-y-6">
       <CustomerPOsPageHeader />
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1 space-y-6">
+      <div className="relative flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div
+          className={`min-w-0 flex-1 space-y-6 transition-opacity ${
+            reviewOpen ? "pointer-events-none opacity-[0.38]" : ""
+          }`}
+          aria-hidden={reviewOpen}
+        >
           {presenter ? (
             <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
               <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
@@ -69,7 +78,7 @@ export function CustomerPOsShell({
               </div>
             </div>
           ) : null}
-          {showOrder && order ? (
+          {order ? (
             <ReferencePipelineView
               order={order}
               logs={logs}
@@ -77,18 +86,17 @@ export function CustomerPOsShell({
               costUsd={costUsd}
             />
           ) : (
-            <div className="rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-surface)] p-12 text-center text-[var(--color-muted)]">
-              <p className="font-display text-xl text-[var(--color-ink)]">
-                No order selected
-              </p>
-              <p className="mt-2 text-sm">
-                Process a PO from the inbox to open review, then watch it flow
-                here after approval.
-              </p>
+            <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-12 text-center text-[var(--color-muted)]">
+              Loading the last processed order…
             </div>
           )}
         </div>
-        <PipelineInboxRail onOrderStarted={onOrderStarted} />
+        <div
+          className={reviewOpen ? "pointer-events-none opacity-[0.38]" : ""}
+          aria-hidden={reviewOpen}
+        >
+          <PipelineInboxRail onOrderStarted={onOrderStarted} />
+        </div>
       </div>
       {reviewOpen && activeOrderId ? (
         <ReviewPOModal orderId={activeOrderId} onClose={closeReview} />
