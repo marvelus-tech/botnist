@@ -579,7 +579,9 @@ async function main() {
       customerCls.includes("color-gold-soft") &&
       totalsCls.includes("color-success");
     const banner = await page.getByTestId("review-queue-banner").isVisible();
-    const bannerText = await page.getByTestId("review-queue-banner").innerText();
+    const bannerText = banner
+      ? await page.getByTestId("review-queue-banner").innerText()
+      : "";
     const bannerOk = /ship date/i.test(bannerText) && /ZIP/i.test(bannerText);
   const blocked = await page
       .locator("footer.demo-review-footer button.demo-cta")

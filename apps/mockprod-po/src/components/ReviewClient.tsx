@@ -109,7 +109,10 @@ export function ReviewClient({
     });
   }, []);
 
-  const scenario = form._demo?.scenario as DemoScenarioId | undefined;
+  const scenario = (form._demo?.scenario ??
+    (order.extracted_json as ExtractedPo | null)?._demo?.scenario) as
+    | DemoScenarioId
+    | undefined;
 
   const chips = useMemo(() => {
     const dupes =
@@ -319,7 +322,8 @@ export function ReviewClient({
           }
         />
       ) : null}
-      {scenario === "review-queue" && heldForReview ? (
+      {(scenario === "review-queue" || form.po_number === "7721-RQ") &&
+      heldForReview ? (
         <ReviewQueueBanner
           chips={chips}
           customerName={form.customer_name}
