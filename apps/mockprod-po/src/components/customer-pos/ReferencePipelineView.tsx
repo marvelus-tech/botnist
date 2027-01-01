@@ -32,8 +32,7 @@ export function ReferencePipelineView({
   const extracted = (order.approved_json ?? order.extracted_json) as ExtractedPo | null;
   const lineCount = extracted?.lines?.length ?? 0;
   const destCards = buildReferenceDestinationCards(order, logs);
-  const allPosted =
-    order.status === "done" && destCards.every((c) => c.status === "posted");
+  const allPosted = order.status === "done";
   const anyFailed = destCards.some((c) => c.status === "failed");
 
   const uploadToApprove =
