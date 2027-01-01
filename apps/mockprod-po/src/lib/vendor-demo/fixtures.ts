@@ -66,7 +66,7 @@ export function firmConfirmationReply(poNumber: string): SupplierReplyEmail {
     id: "reply-firm",
     subject: `Re: ${poNumber} caster order`,
     from: "mara@whitlowcaster.example",
-    receivedAt: "2026-01-06T09:14:00-05:00",
+    receivedAt: "2027-01-06T09:14:00-05:00",
     bodyText: `Alex —
 
 Both casters are in stock and ship Tuesday, Jan 12 on our regular truck.
@@ -76,8 +76,8 @@ Mara Whitlow
 Whitlow Caster Works`,
     matchedPoNumber: poNumber,
     extracted: {
-      promisedDispatchDate: "2026-01-12",
-      promisedDeliveryDate: "2026-01-14",
+      promisedDispatchDate: "2027-01-12",
+      promisedDeliveryDate: "2027-01-14",
       carrier: "Whitlow regular truck",
       tracking: null,
       quantityConfirmed: 240,
@@ -92,7 +92,7 @@ export function vagueAckReply(poNumber: string): SupplierReplyEmail {
     id: "reply-vague",
     subject: `Re: ${poNumber}`,
     from: "evan@caldermill.example",
-    receivedAt: "2026-01-06T15:02:00-05:00",
+    receivedAt: "2027-01-06T15:02:00-05:00",
     bodyText: `Got it — will advise once scheduling runs tomorrow.
 
 — Evan`,
@@ -115,14 +115,14 @@ export function dateChangeReply(poNumber: string): SupplierReplyEmail {
     id: "reply-slip",
     subject: `Re: ${poNumber} tube`,
     from: "evan@caldermill.example",
-    receivedAt: "2026-01-05T11:30:00-05:00",
+    receivedAt: "2027-01-05T11:30:00-05:00",
     bodyText: `We can ship 48 sticks but not until Jan 15 due to mill delay. Let us know.
 
 Evan`,
     matchedPoNumber: poNumber,
     extracted: {
-      promisedDispatchDate: "2026-01-15",
-      promisedDeliveryDate: "2026-01-17",
+      promisedDispatchDate: "2027-01-15",
+      promisedDeliveryDate: "2027-01-17",
       carrier: "Common carrier",
       tracking: null,
       quantityConfirmed: 48,
@@ -137,12 +137,12 @@ export function partialQtyReply(poNumber: string): SupplierReplyEmail {
     id: "reply-partial",
     subject: `Re: ${poNumber}`,
     from: "nina@tollandfastener.example",
-    receivedAt: "2026-01-06T08:00:00-05:00",
+    receivedAt: "2027-01-06T08:00:00-05:00",
     bodyText: `We can ship 800 of 1,000 bolts this week; balance next week.`,
     matchedPoNumber: poNumber,
     extracted: {
-      promisedDispatchDate: "2026-01-09",
-      promisedDeliveryDate: "2026-01-10",
+      promisedDispatchDate: "2027-01-09",
+      promisedDeliveryDate: "2027-01-10",
       carrier: "UPS Ground",
       tracking: null,
       quantityConfirmed: 800,
@@ -164,7 +164,7 @@ function baseOrders(): VendorOrder[] {
       vendorId: whitlow.id,
       poNumber: "PO-45206",
       category: whitlow.category,
-      sentDate: "2026-01-04",
+      sentDate: "2027-01-04",
       status: "confirmed",
       statusTile: "check",
       middleText:
@@ -174,7 +174,7 @@ function baseOrders(): VendorOrder[] {
       job: {
         jobCode: "UC-120",
         jobLabel: "Utility cart build A",
-        needByDate: "2026-01-11",
+        needByDate: "2027-01-11",
         impactSummary: "120 carts · casters",
       },
       orderEmailSubject: "PO-45206 — caster release",
@@ -186,7 +186,7 @@ function baseOrders(): VendorOrder[] {
       followedUpAt: null,
       assignedToEmail: "alex@oakmere.example",
       erpWriteStatus: "synced",
-      erpConfirmedShipDate: "2026-01-12",
+      erpConfirmedShipDate: "2027-01-12",
       reviewIssues: [],
     },
     {
@@ -194,7 +194,7 @@ function baseOrders(): VendorOrder[] {
       vendorId: tolland.id,
       poNumber: "PO-45203",
       category: tolland.category,
-      sentDate: "2026-01-02",
+      sentDate: "2027-01-02",
       status: "confirmed",
       statusTile: "check",
       middleText: "Kit complete — ships Friday, Jan 8 via UPS Ground.",
@@ -203,7 +203,7 @@ function baseOrders(): VendorOrder[] {
       job: {
         jobCode: "UC-120",
         jobLabel: "Cart hardware kit",
-        needByDate: "2026-01-11",
+        needByDate: "2027-01-11",
         impactSummary: "Rivet nut kit",
       },
       orderEmailSubject: "PO-45203 — fastener kit UC-120",
@@ -213,12 +213,12 @@ function baseOrders(): VendorOrder[] {
         id: "reply-tolland",
         subject: "Re: PO-45203",
         from: "nina@tollandfastener.example",
-        receivedAt: "2026-01-05T10:00:00-05:00",
+        receivedAt: "2027-01-05T10:00:00-05:00",
         bodyText: "Kit complete — ships Friday, Jan 8 via UPS Ground.",
         matchedPoNumber: "PO-45203",
         extracted: {
-          promisedDispatchDate: "2026-01-08",
-          promisedDeliveryDate: "2026-01-09",
+          promisedDispatchDate: "2027-01-08",
+          promisedDeliveryDate: "2027-01-09",
           carrier: "UPS Ground",
           tracking: null,
           quantityConfirmed: 600,
@@ -230,7 +230,7 @@ function baseOrders(): VendorOrder[] {
       followedUpAt: null,
       assignedToEmail: "alex@oakmere.example",
       erpWriteStatus: "synced",
-      erpConfirmedShipDate: "2026-01-08",
+      erpConfirmedShipDate: "2027-01-08",
       reviewIssues: [],
     },
     {
@@ -238,7 +238,7 @@ function baseOrders(): VendorOrder[] {
       vendorId: calder.id,
       poNumber: "PO-45207",
       category: calder.category,
-      sentDate: "2026-01-06",
+      sentDate: "2027-01-06",
       status: "waiting",
       statusTile: "clock",
       middleText: vagueAckReply("PO-45207").bodyText.split("\n")[0]!,
@@ -248,7 +248,7 @@ function baseOrders(): VendorOrder[] {
       job: {
         jobCode: "UC-120",
         jobLabel: "Cart frame tubing",
-        needByDate: "2026-01-11",
+        needByDate: "2027-01-11",
         impactSummary: "48 sticks · 1.25×1.25 tube",
       },
       orderEmailSubject: "PO-45207 — tube for UC-120",
@@ -267,18 +267,18 @@ function baseOrders(): VendorOrder[] {
       vendorId: fennimore.id,
       poNumber: "PO-45208",
       category: fennimore.category,
-      sentDate: "2026-01-04",
+      sentDate: "2027-01-04",
       status: "quiet",
       statusTile: "alert",
       middleText:
         "Holds up 120 utility carts. Production starts Mon, Jan 11.",
       statusPrimary: "Quiet 3 days",
       statusSecondary: "No answer",
-      quietDays: businessDaysBetween("2026-01-04"),
+      quietDays: businessDaysBetween("2027-01-04"),
       job: {
         jobCode: "UC-120",
         jobLabel: "Powder coat frames",
-        needByDate: "2026-01-11",
+        needByDate: "2027-01-11",
         impactSummary: "Holds up 120 utility carts",
       },
       orderEmailSubject: "PO-45208 — powder coat lot",

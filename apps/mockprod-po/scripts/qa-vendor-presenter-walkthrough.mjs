@@ -56,8 +56,10 @@ async function main() {
   const headerText = await page.locator(".vendor-demo-shell header").innerText();
   await record(
     "A-summary-pills",
-    "2 confirmed and 1 quiet pills",
-    /2 confirmed/.test(headerText) && /1 quiet/.test(headerText),
+    "Thu Jan 7 subline plus 2 confirmed and 1 quiet pills",
+    /Thu, Jan 7/.test(headerText) &&
+      /2 confirmed/.test(headerText) &&
+      /1 quiet/.test(headerText),
     headerText.slice(0, 120),
   );
 
@@ -94,8 +96,8 @@ async function main() {
   await page.waitForResponse((r) => r.url().includes("/api/vendor-demo/reset") && r.ok());
   await page.waitForTimeout(500);
 
-  await page.getByRole("button", { name: /Presentation on/i }).click();
-  await page.getByTestId("vendor-presenter-launcher").waitFor();
+  await page.getByRole("button", { name: /Presentation/i }).click();
+  await page.getByTestId("vendor-presenter-launcher").waitFor({ state: "visible" });
 
   async function runScenario(buttonName, testId, assertFn) {
     await page.getByRole("button", { name: buttonName }).click();
@@ -186,8 +188,14 @@ async function main() {
     )
     .join("\n")}\n`;
   await writeFile(path.join(OUT_DIR, "qa-results.json"), JSON.stringify(results, null, 2));
-  await mkdir(path.join(OUT_DIR, ".."), { recursive: true });
-  await writeFile(path.join("/opt/cursor/artifacts/qa-vendor", "QA-REPORT.md"), md);
+  const repoReport = path.join(
+    path.dirname(new URL(import.meta.url).pathname),
+    "..",
+    "qa",
+    "QA-REPORT.md",
+  );
+  await mkdir(path.dirname(repoReport), { recursive: true });
+  await writeFile(repoReport, md);
   await writeFile(path.join(OUT_DIR, "QA-REPORT.md"), md);
 
   console.log(`Vendor QA: ${results.length} steps, ${fails.length} FAIL`);

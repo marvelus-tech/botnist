@@ -1,5 +1,5 @@
-/** Demo 2 anchor: Thursday Jan 7, 2026 */
-export const VENDOR_DEMO_TODAY = new Date("2026-01-07T12:00:00-05:00");
+/** Demo 2 anchor: Thursday Jan 7, 2027 (matches reference video weekday labels). */
+export const VENDOR_DEMO_TODAY = new Date("2027-01-07T12:00:00-05:00");
 
 const fmtLong = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
