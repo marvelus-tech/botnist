@@ -70,18 +70,28 @@ async function main() {
     }
   }
 
-  async function resetDemo() {
+  async function resetDemo(inboxReadyMarker = "MWF-7721") {
     await goHome();
     await enterDemoIfNeeded();
+    const resetResponse = page.waitForResponse(
+      (r) => r.url().includes("/api/demo/reset") && r.ok(),
+      { timeout: 90_000 },
+    );
     await page.getByRole("button", { name: "Reset demo" }).click();
+    await resetResponse;
     await page.waitForLoadState("networkidle");
     await page.getByTestId("reference-pipeline").waitFor({ timeout: 120_000 });
+    await page
+      .locator("li")
+      .filter({ hasText: inboxReadyMarker })
+      .getByRole("button", { name: "Process" })
+      .waitFor({ state: "visible", timeout: 90_000 });
   }
 
   async function processInbox(poMarker) {
-    const row = page.locator("li").filter({ hasText: poMarker });
+    const row = page.locator("li").filter({ hasText: poMarker }).first();
     const processBtn = row.getByRole("button", { name: "Process" });
-    await processBtn.waitFor({ state: "visible", timeout: 30_000 });
+    await processBtn.waitFor({ state: "visible", timeout: 90_000 });
     await processBtn.click();
     await page.waitForURL((u) => u.searchParams.get("review") === "1", {
       timeout: 180_000,
@@ -121,17 +131,22 @@ async function main() {
     const goesTo = await shell.getByText("Goes to", { exact: true }).isVisible();
     const erpSection = await shell.getByText("Sales order").first().isVisible();
     const email = await shell.getByText("Confirmation email").isVisible();
-    const totalsPill = shell.locator("span.rounded-full", { hasText: "Totals" });
-    const totalsOk =
-      (await totalsPill.count()) > 0 &&
-      (await totalsPill.first().getAttribute("class"))?.includes("success");
-    const pass = source && goesTo && erpSection && email && totalsOk;
+    const pills = shell.locator("span.rounded-full");
+    const pillCount = await pills.count();
+    let allGreen = pillCount >= 5;
+    for (let i = 0; i < pillCount; i += 1) {
+      const cls = (await pills.nth(i).getAttribute("class")) ?? "";
+      if (cls.includes("color-error") || cls.includes("color-gold-soft")) {
+        allGreen = false;
+      }
+    }
+    const pass = source && goesTo && erpSection && email && allGreen;
     await record(
       `A-${sampleName}-review`,
       `A-${sampleName}-review`,
       "Source, fields, green checks, Goes to, ERP/CRM, email preview",
       pass,
-      JSON.stringify({ source, goesTo, erpSection, email, totalsOk }),
+      JSON.stringify({ source, goesTo, erpSection, email, allGreen, pillCount }),
     );
     return pass;
   }
@@ -139,14 +154,19 @@ async function main() {
   async function verifyPipelineDone(poNum) {
     await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
     const hasFlow = await page.getByText("PO arrives").isVisible();
-    const hasDest = await page.getByText("STEP 04").isVisible();
-    const pass = hasFlow && hasDest;
+    const hasAi = await page.getByText("AI reads the PO").isVisible();
+    const hasCheckpoint = await page.getByText(/Approved by/i).isVisible();
+    const postedCards = await page
+      .locator("article")
+      .filter({ hasText: "Posted" })
+      .count();
+    const pass = hasFlow && hasAi && hasCheckpoint && postedCards >= 4;
     await record(
       `A-${poNum}-pipeline`,
       `A-${poNum}-pipeline-done`,
       "Flow + 4 destination cards posted",
       pass,
-      `flow=${hasFlow} dest=${hasDest}`,
+      `checkpoint=${hasCheckpoint} posted=${postedCards}`,
     );
     return pass;
   }
@@ -154,8 +174,22 @@ async function main() {
   async function openOutboxInline(poNum) {
     await page.getByTestId("open-outbox-inline").click();
     await page.getByTestId("outbox-inline").waitFor();
+    await page.waitForFunction(
+      (po) => {
+        const el = document.querySelector('[data-testid="outbox-inline"]');
+        const text = el?.textContent ?? "";
+        return (
+          !text.includes("Loading…") &&
+          (text.includes(po) || /Subject/i.test(text))
+        );
+      },
+      poNum,
+      { timeout: 45_000 },
+    );
     const body = await page.getByTestId("outbox-inline").innerText();
-    const pass = body.includes(poNum) || body.includes("PO ");
+    const pass =
+      body.includes(poNum) &&
+      (/\$[\d,]+\.\d{2}/.test(body) || body.includes("total"));
     await record(
       `A-${poNum}-outbox`,
       `A-${poNum}-outbox-inline`,
@@ -182,15 +216,16 @@ async function main() {
 
   async function navTab(href, label, expectText) {
     await page.goto(withShare(href), { waitUntil: "networkidle" });
+    const errs = [...consoleErrors];
     const pass = expectText
       ? (await page.getByText(expectText, { exact: false }).count()) > 0
       : true;
     await record(
       `nav-${label}`,
       `nav-${label}`,
-      `Page ${label} shows new data`,
-      pass,
-      expectText ?? "visited",
+      `Page ${label} shows new data, no console errors`,
+      pass && errs.length === 0,
+      errs.length ? `${expectText ?? "visited"}; console: ${errs.join("; ")}` : (expectText ?? "visited"),
     );
     return pass;
   }
@@ -279,15 +314,38 @@ async function main() {
   // D Edited qty (fresh inbox after reset)
   await resetDemo();
   await processInbox("MWF-7721");
+  const footerBefore = await page.locator("footer.demo-review-footer").innerText();
+  const totalBefore = footerBefore.match(/\$[\d,]+\.\d{2}/g)?.at(-1) ?? "";
   const qty = page.locator("tbody input[type=number]").first();
   await qty.fill("8");
   await qty.blur();
-  const footer = await page.locator("footer.demo-review-footer").innerText();
-  await record("D", "D-qty-edit", "Footer reflects edited qty totals", footer.includes("lines"), footer);
+  await page.waitForTimeout(400);
+  const footerAfter = await page.locator("footer.demo-review-footer").innerText();
+  const totalAfter = footerAfter.match(/\$[\d,]+\.\d{2}/g)?.at(-1) ?? "";
+  const erpPreview = await page.locator(".demo-review-shell").innerText();
+  const footerOk =
+    totalAfter !== totalBefore &&
+    erpPreview.includes(totalAfter.replace("$", ""));
+  await record(
+    "D",
+    "D-qty-edit",
+    "Footer + ERP preview use edited qty/total",
+    footerOk,
+    `before=${totalBefore} after=${totalAfter}`,
+  );
   await approve();
   await page.getByTestId("reference-pipeline").waitFor();
+  const receipt = await page.getByText("Order receipt").locator("..").innerText();
   const erpCard = await page.locator("article").filter({ hasText: "STEP 06" }).innerText();
-  await record("D", "D-erp-card", "ERP card uses edited total", erpCard.includes("$"), erpCard.slice(0, 120));
+  const destOk =
+    receipt.includes(totalAfter) || receipt.includes(totalAfter.replace(/,/g, ""));
+  await record(
+    "D",
+    "D-erp-card",
+    "Receipt + ERP card use edited total",
+    destOk && erpCard.includes("$"),
+    erpCard.slice(0, 100),
+  );
 
   // E ERP timeout
   await goHome();
@@ -415,6 +473,15 @@ function buildReport(results, bugs) {
   );
   lines.push(
     "- **QA Playwright strict mode**: scope review assertions to `.demo-review-shell` (this run).",
+  );
+  lines.push(
+    "- **Ridge legacy Process timeout**: missing `ridge-po-9033.txt.pdf`; added generator + asset (`8012b97`).",
+  );
+  lines.push(
+    "- **Outbox inline Loading…**: show `confirmationEmailDraft` optimistically while outbox API loads.",
+  );
+  lines.push(
+    "- **Reset demo flake in QA**: wait for reset API + inbox Process before section D/G.",
   );
   if (bugs.length) {
     lines.push("", "### Open / observed in this run");

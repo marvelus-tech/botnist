@@ -11,6 +11,7 @@ import {
 } from "@/lib/reference-destinations";
 import { writePlacesMsFromCards } from "@/lib/pipeline-receipt";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
+import { confirmationEmailDraft } from "@/lib/email-drafts";
 import { money } from "@/lib/po-totals";
 
 export function ReferencePipelineView({
@@ -343,35 +344,46 @@ function OutboxInlineSnippet({
 
   const extracted = (order.approved_json ?? order.extracted_json) as ExtractedPo | null;
   const fallbackBody = order.email_draft?.trim();
+  const draft = extracted ? confirmationEmailDraft(extracted) : null;
+  const display: OutboxPayload | null =
+    mail ??
+    (draft
+      ? {
+          to: draft.to,
+          subject: draft.subject,
+          body: fallbackBody || draft.body,
+          status: order.status === "done" ? "Sent after approval" : "Draft",
+        }
+      : null);
 
   return (
     <div
       data-testid="outbox-inline"
       className="mt-4 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] p-4 text-left text-sm"
     >
-      {mail ? (
+      {display ? (
         <dl className="space-y-2 font-mono-ui text-[11px]">
           <div>
             <dt className="text-[var(--color-muted)]">To</dt>
-            <dd className="text-[var(--color-ink)]">{mail.to ?? "—"}</dd>
+            <dd className="text-[var(--color-ink)]">{display.to ?? "—"}</dd>
           </div>
           <div>
             <dt className="text-[var(--color-muted)]">Subject</dt>
-            <dd className="text-[var(--color-ink)]">{mail.subject ?? "—"}</dd>
+            <dd className="text-[var(--color-ink)]">{display.subject ?? "—"}</dd>
           </div>
-          {mail.status ? (
+          {display.status ? (
             <div>
               <dt className="text-[var(--color-muted)]">Status</dt>
-              <dd className="text-[var(--color-success)]">{mail.status}</dd>
+              <dd className="text-[var(--color-success)]">{display.status}</dd>
             </div>
           ) : null}
           <div className="pt-2">
             <dt className="mb-1 text-[var(--color-muted)]">Body</dt>
             <dd className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md border border-[var(--color-line)] bg-white p-3 font-serif text-xs leading-relaxed text-[var(--color-ink)]">
-              {mail.body ?? fallbackBody ?? "No message on file for this order."}
+              {display.body ?? "No message on file for this order."}
             </dd>
           </div>
-          {extracted && mail.body?.includes(extracted.po_number) === false ? (
+          {extracted && display.body?.includes(extracted.po_number) === false ? (
             <p className="text-[10px] text-[var(--color-muted)]">
               PO {extracted.po_number} · {extracted.ship_to} · ship{" "}
               {extracted.requested_ship_date} · {money(extracted.total)}
