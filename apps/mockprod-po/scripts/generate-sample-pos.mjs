@@ -176,6 +176,48 @@ async function tcbEmail() {
   console.log("Wrote", path);
 }
 
+/** Ridge Cast — legacy monospaced printout */
+async function ridgeLegacy() {
+  const lines = [
+    { sku: "OC-BENCH-04", desc: "Assembly bench 4", qty: 2 },
+    { sku: "OC-SHELF-48", desc: 'Shelving 48"', qty: 5 },
+    { sku: "OC-CART-12", desc: "Cart model 12", qty: 3 },
+  ].map((l) => ({ ...l, unit: price(l.sku) }));
+  const { subtotal, tax, freight, total } = totals(lines, 165);
+  const path = join(outDir, "ridge-po-9033.txt.pdf");
+  await writePdf(path, (doc) => {
+    doc.font("Courier").fontSize(10).fillColor("#0a0a0a");
+    doc.text("RIDGE CAST INDUSTRIES", 50, 50);
+    doc.text("PURCHASE ORDER  RCI-9033", 50, 66);
+    doc.text("DATE: 2026-10-14    TERMS: 2% 10 Net 30", 50, 82);
+    doc.text("BUYER: Pat Nguyen  orders@ridgecast.example", 50, 98);
+    doc.moveDown();
+    doc.text("SHIP TO: 400 Foundry Ln, Bay 2, Erie, PA 16501", 50, 130);
+    doc.text("SHIP VIA: Will call    NEED BY: 2026-11-08", 50, 146);
+    doc.moveDown();
+    let y = 178;
+    doc.text("LINE  QTY  UNIT  PART NO      DESCRIPTION              AMOUNT", 50, y);
+    y += 14;
+    lines.forEach((l, i) => {
+      const amt = l.qty * l.unit;
+      doc.text(
+        `${String(i + 1).padStart(4)} ${String(l.qty).padStart(3)} EA ${l.sku.padEnd(12)} ${l.desc.slice(0, 22).padEnd(22)} ${amt.toFixed(2)}`,
+        50,
+        y,
+      );
+      y += 12;
+    });
+    y += 8;
+    doc.text(`SUBTOTAL ${subtotal.toFixed(2)}`, 350, y);
+    doc.text(`PA TAX ${tax.toFixed(2)}`, 350, y + 12);
+    doc.text(`FREIGHT ${freight.toFixed(2)}`, 350, y + 24);
+    doc.text(`TOTAL ${total.toFixed(2)}`, 350, y + 36);
+    doc.text("CONFIDENTIAL PRICING — internal use only", 50, y + 56);
+  });
+  console.log("Wrote", path);
+}
+
 await midwestClean();
 await harborScan();
 await tcbEmail();
+await ridgeLegacy();

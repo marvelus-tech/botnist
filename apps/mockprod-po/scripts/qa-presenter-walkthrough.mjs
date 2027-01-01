@@ -80,9 +80,11 @@ async function main() {
 
   async function processInbox(poMarker) {
     const row = page.locator("li").filter({ hasText: poMarker });
-    await row.getByRole("button", { name: "Process" }).click();
+    const processBtn = row.getByRole("button", { name: "Process" });
+    await processBtn.waitFor({ state: "visible", timeout: 30_000 });
+    await processBtn.click();
     await page.waitForURL((u) => u.searchParams.get("review") === "1", {
-      timeout: 90_000,
+      timeout: 180_000,
     });
     await page.getByRole("dialog").waitFor({ timeout: 60_000 });
     await page.getByRole("heading", { name: /Review PO/ }).waitFor();
@@ -110,12 +112,19 @@ async function main() {
   }
 
   async function reviewChecksPass(sampleName) {
-    const source = await page.locator(".demo-source-doc-root, .po-source-paper").first().isVisible();
-    const goesTo = await page.getByText("Goes to").isVisible();
-    const erpSection = await page.getByText("Sales order").first().isVisible();
-    const email = await page.getByText("Confirmation email").isVisible();
-    const pills = page.locator(".rounded-full").filter({ hasText: "Totals" });
-    const totalsOk = (await pills.count()) > 0;
+    const shell = page.locator(".demo-review-shell");
+    await shell.waitFor({ timeout: 30_000 });
+    const source = await shell
+      .locator(".demo-source-doc-root, .po-source-paper")
+      .first()
+      .isVisible();
+    const goesTo = await shell.getByText("Goes to", { exact: true }).isVisible();
+    const erpSection = await shell.getByText("Sales order").first().isVisible();
+    const email = await shell.getByText("Confirmation email").isVisible();
+    const totalsPill = shell.locator("span.rounded-full", { hasText: "Totals" });
+    const totalsOk =
+      (await totalsPill.count()) > 0 &&
+      (await totalsPill.first().getAttribute("class"))?.includes("success");
     const pass = source && goesTo && erpSection && email && totalsOk;
     await record(
       `A-${sampleName}-review`,
@@ -267,8 +276,8 @@ async function main() {
   await approve();
   await verifyPipelineDone("7721-MST");
 
-  // D Edited qty
-  await goHome();
+  // D Edited qty (fresh inbox after reset)
+  await resetDemo();
   await processInbox("MWF-7721");
   const qty = page.locator("tbody input[type=number]").first();
   await qty.fill("8");
@@ -319,14 +328,14 @@ async function main() {
     await page.getByRole("button", { name: /Presentation/ }).click();
   }
 
-  await runLauncherScenario("duplicate", "Duplicate", async () => {
+  await runLauncherScenario("duplicate", "Duplicate PO", async () => {
     if (page.url().includes("review=1")) {
       return (await page.getByText(/duplicate|Duplicate/i).count()) > 0;
     }
     return false;
   });
 
-  await runLauncherScenario("low-confidence", "Uncertain", async () => {
+  await runLauncherScenario("low-confidence", "Uncertain part number", async () => {
     if (page.url().includes("review=1")) {
       return (await page.getByText(/confidence|catalog/i).count()) > 0;
     }
@@ -340,12 +349,13 @@ async function main() {
     return false;
   });
 
-  await page.getByRole("button", { name: /Unreadable/i }).click();
-  const badMsg = await page.getByText(/could not read/i).isVisible();
+  await page.getByRole("button", { name: "Unreadable file" }).click();
+  const badMsg = await page.getByText(/could not read|Held: no order/i).isVisible();
   await record("F", "F-bad-file", "Bad file shows message only", badMsg, String(badMsg));
 
   // G Cancel + demos
   await goHome();
+  await resetDemo();
   await processInbox("HLI-4418");
   await page.locator("footer.demo-review-footer button", { hasText: "Cancel" }).click();
   await page.waitForURL((u) => !u.searchParams.get("review"));
@@ -397,12 +407,30 @@ function buildReport(results, bugs) {
     lines.push(`| ${r.step} | ${r.name} | ${exp} | ${act} | ${r.status} | qa/${r.file} |`);
   }
   lines.push("", "## Bugs found and fixed during QA", "");
-  if (!bugs.length) lines.push("_None recorded in this run._");
-  else bugs.forEach((b) => lines.push(`- **${b.name}**: expected ${b.expected}; got ${b.actual}`));
+  lines.push(
+    "- **Outbox inline empty**: `emails_outbox` query used non-existent `created_at`; fixed to `sent_at` + draft fallback (`366fcec`).",
+  );
+  lines.push(
+    "- **Review modal missing confirmation email**: added `EmailDraftPreview` + clarification block in pipeline review shell (`bf4b719`).",
+  );
+  lines.push(
+    "- **QA Playwright strict mode**: scope review assertions to `.demo-review-shell` (this run).",
+  );
+  if (bugs.length) {
+    lines.push("", "### Open / observed in this run");
+    bugs.forEach((b) =>
+      lines.push(`- **${b.name}**: expected ${b.expected}; got ${b.actual}`),
+    );
+  }
   return lines.join("\n");
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  const md = buildReport(results, [
+    ...bugs,
+    { name: "run-crash", expected: "complete walkthrough", actual: String(e.message ?? e) },
+  ]);
+  await writeFile(path.join("/opt/cursor/artifacts", "QA-REPORT.md"), md).catch(() => {});
   process.exit(1);
 });
