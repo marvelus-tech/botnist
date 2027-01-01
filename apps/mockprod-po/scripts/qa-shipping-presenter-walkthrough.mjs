@@ -113,7 +113,7 @@ async function main() {
   await record(
     "rate-comparison",
     "Full rate table + need-by warning",
-    warn > 0 && /lowest rate/i.test(rateRow) && /Pickup/.test(rateRow),
+    warn > 0 && /lowest rate/i.test(rateRow) && /Misses/.test(rateRow),
     rateRow.slice(0, 80),
   );
 
