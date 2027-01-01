@@ -77,11 +77,20 @@ async function main() {
   }
 
   async function signIn(page) {
+    await page.goto(withShare("/login"), { waitUntil: "networkidle" });
+    const enter = page.getByRole("button", { name: "Enter demo" });
+    const enabled = await enter.isEnabled().catch(() => false);
+    if (enabled) {
+      await enter.click();
+      await page.waitForURL((u) => !u.pathname.includes("/login"), { timeout: 60_000 });
+      return;
+    }
     const res = await page.request.post(`${BASE_URL}/api/demo/sign-in`);
     if (!res.ok()) {
       const body = await res.text();
       throw new Error(`Sign-in failed ${res.status}: ${body}`);
     }
+    await page.goto(withShare("/"), { waitUntil: "networkidle" });
   }
 
   async function enterRoute(page, pathname) {
@@ -116,6 +125,7 @@ async function main() {
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await signIn(page);
   await enterRoute(page, "/qc-photos");
   await resetQc(page);
 
@@ -210,12 +220,13 @@ async function main() {
   await resetQc(page);
   await page.getByTestId("qc-job-card-24-131").click();
   await page.getByTestId("qc-gallery").waitFor();
-  await page.getByTestId("qc-thumb-nameplate").waitFor();
+  await page.getByTestId("qc-thumb-nameplate").first().waitFor();
   await snapArtifact(page, "qc-demo4-gallery-labels.png");
   await record(page, "gallery-labels", "View labels on thumbs", true, "ok");
   await closeGalleryIfOpen(page);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await signIn(mobile);
   await enterRoute(mobile, "/qc-photos");
   await mobile.getByTestId("qc-phone-frame").waitFor();
   await snapArtifact(mobile, "qc-demo4-mobile-phone.png");
