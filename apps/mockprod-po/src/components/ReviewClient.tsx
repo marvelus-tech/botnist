@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useCallback } from "react";
 import type { ExtractedPo, PoLine, PurchaseOrderRow, ValidationChip } from "@/lib/types";
 import { ValidationChips } from "@/components/ValidationChips";
@@ -72,6 +72,9 @@ export function ReviewClient({
   onPipelineClose?: () => void;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pipelineModal =
+    pipelineHome || searchParams.get("embed") === "pipeline";
   const initial =
     order.approved_json ?? order.extracted_json ?? emptyPo();
 
@@ -191,7 +194,7 @@ export function ReviewClient({
         return;
       }
       if (!res.ok) throw new Error(json.error ?? json.message ?? "Approve failed");
-      if (pipelineHome) {
+      if (pipelineModal) {
         if (onApproved) onApproved(order.id);
         else {
           router.push(`/?order=${order.id}`);
@@ -553,7 +556,7 @@ export function ReviewClient({
           discrepancy != null,
         )}
         onCancel={() =>
-          pipelineHome && onPipelineClose
+          pipelineModal && onPipelineClose
             ? onPipelineClose()
             : router.push("/")
         }
@@ -817,7 +820,7 @@ export function ReviewClient({
     </div>
   );
 
-  if (demoMode && pipelineHome) {
+  if (demoMode && pipelineModal) {
     return content;
   }
   if (demoMode) {
