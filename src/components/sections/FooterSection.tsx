@@ -44,7 +44,7 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="BOTNIST on X"
-                className="inline-flex min-h-8 min-w-8 items-center justify-center text-muted hover:text-ink"
+                className="inline-flex h-8 min-w-8 items-center justify-end text-muted hover:text-ink"
               >
                 <XLogoIcon className="h-4 w-4 shrink-0" />
               </a>
