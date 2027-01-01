@@ -56,7 +56,9 @@ export function buildOrderTimeline(order: VendorOrder): VendorTimelineEvent[] {
       at: order.erpLastWriteAt,
       kind: "erp_write",
       title: "ERP purchase order updated",
-      detail: `Confirmed ship ${order.erpConfirmedShipDate ?? "—"} · Global Shop`,
+      detail:
+        order.erpWriteDetail ??
+        `Confirmed ship ${order.erpConfirmedShipDate ?? "—"} · Global Shop`,
     });
   }
 

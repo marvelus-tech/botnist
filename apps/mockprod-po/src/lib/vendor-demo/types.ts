@@ -116,6 +116,7 @@ export interface VendorOrder {
   erpWriteStatus: "idle" | "pending" | "synced" | "failed";
   erpConfirmedShipDate: string | null;
   erpLastWriteAt: string | null;
+  erpWriteDetail: string | null;
   reviewIssues: VendorReviewIssue[];
 }
 

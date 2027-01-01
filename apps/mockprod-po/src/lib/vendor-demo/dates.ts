@@ -17,6 +17,22 @@ export function demoTodayLabel(): string {
   return fmtHeader.format(VENDOR_DEMO_TODAY);
 }
 
+/** Fixed “now” for ERP writes on demo Thu, Jan 7. */
+export const VENDOR_DEMO_ERP_WRITE_AT = "2027-01-07T09:42:00-05:00";
+
+const fmtDemoTime = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "America/Chicago",
+});
+
+/** e.g. Thu, Jan 7 · 9:42 AM */
+export function formatDemoDateTime(iso: string): string {
+  const d = new Date(iso);
+  return `${fmtHeader.format(d)} · ${fmtDemoTime.format(d)}`;
+}
+
 export function formatSentLabel(isoDate: string): string {
   return `Sent ${fmtLong.format(new Date(isoDate + "T12:00:00"))}`;
 }

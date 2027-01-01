@@ -1,16 +1,10 @@
+import { formatDemoDateTime } from "@/lib/vendor-demo/dates";
 import { buildOrderTimeline } from "@/lib/vendor-demo/timeline";
 import { vendorById } from "@/lib/vendor-demo/vendors";
 import type { VendorOrder } from "@/lib/vendor-demo/types";
 
 function formatTs(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return formatDemoDateTime(iso);
 }
 
 export function VendorFolderTimeline({ order }: { order: VendorOrder }) {

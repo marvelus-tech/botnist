@@ -4,6 +4,7 @@ import {
   sortOrders,
 } from "@/lib/vendor-demo/fixtures";
 import { OAKMERE_COLLEAGUE, OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
+import { VENDOR_DEMO_ERP_WRITE_AT } from "@/lib/vendor-demo/dates";
 import { buildOrderTimeline } from "@/lib/vendor-demo/timeline";
 import type { BatchPoDraft, VendorDemoState, VendorOrder } from "@/lib/vendor-demo/types";
 import { batchReadyCount } from "@/lib/vendor-demo/batch-queue";
@@ -159,7 +160,6 @@ export function supplierRepliedCancelDraft(state: VendorDemoState): VendorDemoSt
 }
 
 export function retryErp(state: VendorDemoState, orderId: string): VendorDemoState {
-  const now = new Date().toISOString();
   const orders = refreshTimelines(
     state.orders.map((o) =>
       o.id === orderId
@@ -169,7 +169,8 @@ export function retryErp(state: VendorDemoState, orderId: string): VendorDemoSta
             reviewIssues: o.reviewIssues.filter((x) => x !== "erp_timeout"),
             erpConfirmedShipDate:
               o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
-            erpLastWriteAt: now,
+            erpLastWriteAt: VENDOR_DEMO_ERP_WRITE_AT,
+            erpWriteDetail: o.erpWriteDetail,
           }
         : o,
     ),
@@ -182,7 +183,6 @@ export function resolveReviewIssue(
   orderId: string,
   fix: "rematch" | "accept" | "accept-partial" | "hold-full" | "fix-email",
 ): VendorDemoState {
-  const now = new Date().toISOString();
   const orders = refreshTimelines(
     sortOrders(
       state.orders.map((o) => {
@@ -200,6 +200,10 @@ export function resolveReviewIssue(
         }
         if (fix === "accept" || fix === "accept-partial") {
           const partial = o.reviewIssues.includes("partial_quantity");
+          const dispatch = o.reply?.extracted.promisedDispatchDate ?? "2027-01-09";
+          const balanceDue = o.reply?.extracted.promisedDeliveryDate ?? "2027-01-19";
+          const qty = o.reply?.extracted.quantityConfirmed ?? 400;
+          const ordered = o.reply?.extracted.quantityOrdered ?? 500;
           return {
             ...o,
             status: "confirmed" as const,
@@ -210,9 +214,11 @@ export function resolveReviewIssue(
               : "Date accepted",
             reviewIssues: [],
             erpWriteStatus: "synced" as const,
-            erpConfirmedShipDate:
-              o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
-            erpLastWriteAt: now,
+            erpConfirmedShipDate: dispatch,
+            erpLastWriteAt: VENDOR_DEMO_ERP_WRITE_AT,
+            erpWriteDetail: partial
+              ? `PO_SHIP_DATE ${dispatch} (${qty}) · balance ${ordered - qty} due ${balanceDue}`
+              : null,
           };
         }
         if (fix === "hold-full") {

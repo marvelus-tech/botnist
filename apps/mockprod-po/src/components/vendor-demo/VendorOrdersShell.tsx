@@ -6,7 +6,7 @@ import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
 import { VendorFolderTimeline } from "@/components/vendor-demo/VendorFolderTimeline";
 import { VENDOR_DEMO_STORAGE_KEY, VENDOR_PRESENTER_KEY } from "@/lib/vendor-demo/constants";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
-import { demoTodayLabel, formatSentLabel } from "@/lib/vendor-demo/dates";
+import { demoTodayLabel, formatDemoDateTime, formatSentLabel } from "@/lib/vendor-demo/dates";
 import { buildInitialVendorDemoState } from "@/lib/vendor-demo/fixtures";
 import {
   approveBatchClean,
@@ -364,7 +364,9 @@ export function VendorOrdersShell() {
                 >
                   <p className="font-medium">{ISSUE_COPY.partial_quantity.title}</p>
                   <p className="mt-1 text-[var(--color-muted)]">
-                    Jordan confirmed 400 of 500; balance ships Monday, Jan 19.
+                    {vendorById(selected.vendorId).contactName},{" "}
+                    {vendorById(selected.vendorId).name} confirmed 400 of 500; balance
+                    ships Monday, Jan 19.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -641,9 +643,11 @@ export function VendorOrdersShell() {
                       className="mt-2 text-sm text-[var(--color-success)]"
                       data-testid="vendor-erp-result"
                     >
-                      Written — confirmed ship {selected.erpConfirmedShipDate ?? "—"}
+                      {selected.erpWriteDetail
+                        ? `Written — ${selected.erpWriteDetail}`
+                        : `Written — confirmed ship ${selected.erpConfirmedShipDate ?? "—"}`}
                       {selected.erpLastWriteAt
-                        ? ` · ${new Date(selected.erpLastWriteAt).toLocaleString()}`
+                        ? ` · ${formatDemoDateTime(selected.erpLastWriteAt)}`
                         : ""}
                     </p>
                   ) : null}

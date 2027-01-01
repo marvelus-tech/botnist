@@ -1,7 +1,7 @@
 /**
  * Demo 2 vendor follow-ups — Playwright @ 1440×900, content assertions only.
  */
-import { mkdir, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const BASE_URL = (process.env.BASE_URL ?? "").replace(/\/$/, "");
@@ -86,18 +86,23 @@ async function main() {
   shotPartial = await snapArtifact("vendor-demo2-error-partial.png");
   await record(
     "partial-banner",
-    "Single amber partial banner",
-    /Accept 400 now/.test(partialBanner) && /Hold for full/.test(partialBanner),
+    "Marta Kowal amber partial banner",
+    /Marta Kowal/.test(partialBanner) &&
+      /Brackwell Steel Service/.test(partialBanner) &&
+      /Accept 400 now/.test(partialBanner),
     partialBanner.slice(0, 80),
   );
   await page.getByTestId("vendor-fix-accept-partial").click();
+  const erpResult = await page.getByTestId("vendor-erp-result").innerText();
   shotPartialResolved = await snapArtifact("vendor-demo2-partial-resolved.png");
   await record(
     "partial-resolved",
-    "Confirmed after partial accept",
+    "ERP qty split + demo timestamp",
     /Confirmed/.test(await page.getByTestId("vendor-row-PO-45209").innerText()) &&
-      (await page.getByTestId("vendor-issue-banner").count()) === 0,
-    "confirmed",
+      /PO_SHIP_DATE 2027-01-09 \(400\)/.test(erpResult) &&
+      /balance 100 due 2027-01-19/.test(erpResult) &&
+      /Thu, Jan 7 · 9:42 AM/.test(erpResult),
+    erpResult.slice(0, 100),
   );
 
   await page.getByTestId("vendor-row-PO-45208").click();

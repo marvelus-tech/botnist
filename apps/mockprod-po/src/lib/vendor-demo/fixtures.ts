@@ -121,9 +121,9 @@ export function brackwellPartialReply(poNumber: string): SupplierReplyEmail {
   return {
     id: "reply-partial-brackwell",
     subject: `Re: ${poNumber} — staggered release`,
-    from: "jordan@brackwellsteel.example",
+    from: "marta@brackwellsteel.example",
     receivedAt: "2027-01-06T08:22:00-05:00",
-    bodyText: `Dana — we can do 400 of 500 this week on the first release; balance ships Monday, Jan 19.`,
+    bodyText: `Dana — Marta Kowal at Brackwell Steel Service. We can do 400 of 500 this week on the first release; balance ships Monday, Jan 19.`,
     matchedPoNumber: poNumber,
     extracted: {
       promisedDispatchDate: "2027-01-09",
@@ -236,6 +236,7 @@ function baseOrders(): VendorOrder[] {
       erpWriteStatus: "synced",
       erpConfirmedShipDate: "2027-01-12",
       erpLastWriteAt: erpWriteAt,
+      erpWriteDetail: null,
       reviewIssues: [],
     },
     {
@@ -295,6 +296,7 @@ function baseOrders(): VendorOrder[] {
       erpWriteStatus: "synced",
       erpConfirmedShipDate: "2027-01-08",
       erpLastWriteAt: "2027-01-05T10:12:00-05:00",
+      erpWriteDetail: null,
       reviewIssues: [],
     },
     {
@@ -325,7 +327,7 @@ function baseOrders(): VendorOrder[] {
       orderEmail: {
         subject: "PO-45209 — deck plates UC-120",
         toEmail: vendorById("brackwell").contactEmail,
-        bodyPreview: "Jordan — PO-45209 attached. Need full qty by Jan 11 if possible.",
+        bodyPreview: "Marta — PO-45209 attached. Need full qty by Jan 11 if possible.",
         attachmentName: "Oakmere-PO-45209-Brackwell.pdf",
       },
       timeline: [],
@@ -339,6 +341,7 @@ function baseOrders(): VendorOrder[] {
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
+      erpWriteDetail: null,
       reviewIssues: ["partial_quantity"],
     },
     {
@@ -383,6 +386,7 @@ function baseOrders(): VendorOrder[] {
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
+      erpWriteDetail: null,
       reviewIssues: [],
     },
     {
@@ -428,6 +432,7 @@ function baseOrders(): VendorOrder[] {
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
+      erpWriteDetail: null,
       reviewIssues: [],
     },
   ];
