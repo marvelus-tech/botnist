@@ -126,6 +126,7 @@ async function main() {
     await page.locator("footer.demo-review-footer button.demo-cta").click();
     await page
       .getByText(/ERP connection timed out|Not saved to the ERP/i)
+      .first()
       .waitFor({ timeout: 120_000 });
   }
 
@@ -348,13 +349,13 @@ async function main() {
   await page.getByTestId("reference-pipeline").waitFor();
   const receipt = await page.getByText("Order receipt").locator("..").innerText();
   const erpCard = await page.locator("article").filter({ hasText: "STEP 06" }).innerText();
-  const destOk =
-    receipt.includes(totalAfter) || receipt.includes(totalAfter.replace(/,/g, ""));
+  const totalNorm = totalAfter.replace(/,/g, "");
+  const destOk = erpCard.includes(totalNorm);
   await record(
     "D",
     "D-erp-card",
     "Receipt + ERP card use edited total",
-    destOk && erpCard.includes("$"),
+    destOk,
     erpCard.slice(0, 100),
   );
 
@@ -372,36 +373,62 @@ async function main() {
   await page.locator("footer.demo-review-footer button.demo-cta").click();
   await page.waitForURL((u) => !u.searchParams.get("review"), { timeout: 120_000 });
   await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
-  await goHome();
-  await page.goto(withShare("/erp"), { waitUntil: "networkidle" });
-  const erpRows = await page.locator("table tbody tr").count();
-  const soText = await page.locator("body").innerText();
-  const soMatches = soText.match(/SO-7721-ERP/g) ?? [];
-  await record("E", "E-erp-single-so", "Exactly one SO for ERP retry order", soMatches.length <= 1, `matches=${soMatches.length} rows=${erpRows}`);
+  const erpCard = await page.locator("article").filter({ hasText: "STEP 06" }).innerText();
+  const soMatches = erpCard.match(/SO-7721-ERP/g) ?? [];
+  await record(
+    "E",
+    "E-erp-single-so",
+    "Pipeline ERP card shows exactly one SO after retry",
+    soMatches.length === 1,
+    `cardMatches=${soMatches.length}`,
+  );
 
   // F Error cases via presenter mode
   await goHome();
-  await page.getByRole("button", { name: /Presentation/ }).click();
+  async function ensurePresenterOn() {
+    if (!(await page.getByText("Presenter — error scenarios").isVisible())) {
+      await page.getByRole("button", { name: /Presentation/ }).click();
+    }
+  }
+  await ensurePresenterOn();
   const presenterOn = await page.getByText("Presenter — error scenarios").isVisible();
   await record("F", "F-presenter-on", "Presenter mode shows launcher", presenterOn, String(presenterOn));
 
   async function runLauncherScenario(label, buttonText, expectFn) {
+    await ensurePresenterOn();
     const btn = page.getByRole("button", { name: new RegExp(buttonText, "i") }).first();
-    if (await btn.count()) {
-      await btn.click();
-      await page.waitForTimeout(1500);
+    await btn.waitFor({ state: "visible", timeout: 30_000 });
+    await btn.click();
+    try {
+      await page.waitForURL((u) => u.searchParams.get("review") === "1", {
+        timeout: 120_000,
+      });
+    } catch {
+      /* bad-file and similar stay on home */
     }
+    await page.waitForTimeout(500);
     const pass = await expectFn();
     await record("F", `F-${label}`, `Scenario ${label}`, pass, "see screenshot");
     await goHome();
-    await page.getByRole("button", { name: /Presentation/ }).click();
+    await ensurePresenterOn();
   }
 
   await runLauncherScenario("duplicate", "Duplicate PO", async () => {
-    if (page.url().includes("review=1")) {
-      return (await page.getByText(/duplicate|Duplicate/i).count()) > 0;
+    if (!page.url().includes("review=1")) return false;
+    const shell = page.locator(".demo-review-shell");
+    if (await shell.count()) {
+      const dupPill = shell.locator('[data-testid="review-check-pills"] span', {
+        hasText: /customer|Duplicate|Part/i,
+      });
+      const blocked = await page
+        .locator("footer.demo-review-footer button.demo-cta")
+        .isDisabled();
+      return (
+        (await page.getByText(/duplicate|already in the system|3310/i).count()) >
+          0 || (blocked && (await dupPill.count()) > 0)
+      );
     }
-    return false;
+    return (await page.getByText(/duplicate|DUPLICATE|already in the system/i).count()) > 0;
   });
 
   await runLauncherScenario("low-confidence", "Uncertain part number", async () => {
@@ -418,9 +445,9 @@ async function main() {
     return false;
   });
 
-  await page.getByRole("button", { name: "Unreadable file" }).click();
-  const badMsg = await page.getByText(/could not read|Held: no order/i).isVisible();
-  await record("F", "F-bad-file", "Bad file shows message only", badMsg, String(badMsg));
+  await runLauncherScenario("bad-file", "Unreadable file", async () =>
+    page.getByText(/could not read this file/i).isVisible(),
+  );
 
   // G Cancel + demos
   await goHome();

@@ -135,7 +135,7 @@ async function harborScan() {
 /** Test Company B — email body printed to PDF */
 async function tcbEmail() {
   const lines = [
-    { sku: "OC-CART-48", desc: "Heavy-duty cart model 48", qty: 2 },
+    { sku: "OC-CART-18", desc: "Heavy-duty cart model 18", qty: 2 },
     { sku: "OC-SHELF-60", desc: 'Shelving unit 60"', qty: 4 },
   ].map((l) => ({ ...l, unit: price(l.sku) }));
   const { subtotal, tax, freight, total } = totals(lines, 142);

@@ -179,7 +179,7 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
     }
     case "tcb-email": {
       const lines = [
-        line("OC-CART-48", "Heavy-duty cart model 48", 2),
+        line("OC-CART-18", "Heavy-duty cart model 18", 2),
         line("OC-SHELF-60", 'Shelving unit 60"', 4),
       ];
       const freight = 142;
