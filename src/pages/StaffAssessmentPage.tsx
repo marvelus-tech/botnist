@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { AssessmentChips } from '../components/assessment/AssessmentChips'
 import { AssessmentSampleReportCta } from '../components/assessment/AssessmentSampleReportCta'
 import { AssessmentFaqs } from '../components/assessment/AssessmentFaqs'
-import { AssessmentFinalCta } from '../components/assessment/AssessmentFinalCta'
 import { AssessmentHero } from '../components/assessment/AssessmentHero'
 import { AssessmentPricing } from '../components/assessment/AssessmentPricing'
 import { AssessmentProblemMethod } from '../components/assessment/AssessmentProblemMethod'
@@ -52,8 +51,7 @@ export function StaffAssessmentPage() {
       <AssessmentSampleReportCta />
       <AssessmentPricing />
       <AssessmentFaqs />
-      <AssessmentFinalCta />
-      <SiteFooter showTopBorder={false} />
+      <SiteFooter />
     </SiteShell>
   )
 }

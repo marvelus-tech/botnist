@@ -88,25 +88,22 @@ export function OrderEntrySpokePage() {
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Next steps</p>
         <div className="mt-4 flex flex-wrap gap-4">
           <Link
-            to="/sample-order-entry"
+            to={primaryCta.href}
             className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
           >
-            Try sample workflow
-          </Link>
-          <Link to={primaryCta.href} className="pixel-border btn-secondary">
             {primaryCta.label}
+          </Link>
+          <Link
+            to="/sample-order-entry"
+            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
+          >
+            Try sample workflow
           </Link>
           <Link
             to="/assessment"
             className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
           >
             Business Assessment
-          </Link>
-          <Link
-            to="/order-entry"
-            className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
-          >
-            Order entry hub
           </Link>
         </div>
       </section>

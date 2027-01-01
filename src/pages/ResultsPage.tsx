@@ -26,7 +26,6 @@ export function ResultsPage() {
         <ol className="mt-10 space-y-8">
           {approachSteps.items.map((step) => (
             <li key={step.number} className="flex gap-5 border-l-2 border-ink pl-5">
-              <span className="font-mono text-xs uppercase tracking-widest text-muted">{step.number}</span>
               <div>
                 <h3 className="font-body text-lg font-semibold">{step.title}</h3>
                 <p className="mt-1 max-w-xl text-muted">{step.body}</p>
@@ -50,7 +49,7 @@ export function ResultsPage() {
         <p className="mt-4 max-w-2xl leading-relaxed text-muted">{proofMethodology.honesty.body}</p>
       </section>
 
-      <WhoYouWorkWithSection tone="bordered" />
+      <WhoYouWorkWithSection tone="bordered" variant="brief" />
 
       <section className="border-t border-line py-12 md:py-16" aria-labelledby="not-promised-heading">
         <h2 id="not-promised-heading" className="font-display text-3xl">

@@ -21,8 +21,9 @@ export function SitePrimaryNav({ tone = 'default', className = '' }: SitePrimary
       <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-widest lg:gap-x-5">
         {primarySiteNav.map((item) => {
           const active =
-            item.href === '/manufacturing'
-              ? location.pathname.startsWith('/manufacturing') ||
+            item.href === '/#industries'
+              ? location.pathname === '/' ||
+                location.pathname.startsWith('/manufacturing') ||
                 location.pathname.startsWith('/distribution')
               : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`)
           return (

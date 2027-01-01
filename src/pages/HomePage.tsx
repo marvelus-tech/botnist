@@ -4,7 +4,6 @@ import { HeroSection } from '../components/sections/HeroSection'
 import { HonestProofTeaserSection } from '../components/sections/HonestProofTeaserSection'
 import { HowWeWorkSection } from '../components/sections/HowWeWorkSection'
 import { HomeMethodSection } from '../components/sections/HomeMethodSection'
-import { IndustryContextFaqSection } from '../components/sections/IndustryContextFaqSection'
 import { IndustryShowcaseSection } from '../components/sections/IndustryShowcaseSection'
 import { ErpFitSection, WhoYouWorkWithSection } from '../components/sections/TrustContentBlocks'
 import { FaqSection } from '../components/sections/FaqSection'
@@ -32,7 +31,6 @@ export function HomePage() {
         <DollarMathsTeaserSection />
       </div>
       <IndustryShowcaseSection />
-      <IndustryContextFaqSection />
       <div
         className="mx-auto flex w-full flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10"
         style={{ maxWidth: 'var(--max-content)' }}

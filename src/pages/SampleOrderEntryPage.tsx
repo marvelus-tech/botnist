@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SiteFooter } from '../components/layout/SiteFooter'
-import { SampleOrderEntryBookingForm } from '../components/forms/SampleOrderEntryBookingForm'
 import { SiteShell } from '../components/layout/SiteShell'
 import { OrderEntryWorkflow } from '../components/sampleOrderEntry/OrderEntryWorkflow'
 import { JsonLd } from '../components/seo/JsonLd'
@@ -46,15 +45,7 @@ export function SampleOrderEntryPage() {
           about your own paperwork.
         </p>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-          US{' '}
-          <Link to="/manufacturing" className="font-medium text-ink underline underline-offset-2">
-            manufacturing
-          </Link>{' '}
-          and{' '}
-          <Link to="/distribution" className="font-medium text-ink underline underline-offset-2">
-            distribution
-          </Link>{' '}
-          ops teams use this demo alongside the{' '}
+          Operations teams in the US and Australia use this demo alongside the{' '}
           <Link to="/order-entry" className="font-medium text-ink underline underline-offset-2">
             order entry hub
           </Link>
@@ -67,12 +58,12 @@ export function SampleOrderEntryPage() {
           >
             Manual order entry hub
           </Link>
-          <a
-            href="#book-chat"
+          <Link
+            to="/hire"
             className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Book a chat
-          </a>
+          </Link>
         </div>
 
         <OrderEntryWorkflow />
@@ -100,13 +91,6 @@ export function SampleOrderEntryPage() {
           </p>
         </section>
 
-        <section id="book-chat" className="surface-card mt-16 scroll-mt-24 p-6 md:mt-20 md:p-8">
-          <h2 className="font-display text-3xl text-balance">Book a chat</h2>
-          <p className="mt-3 max-w-xl leading-relaxed text-muted">
-            A short conversation about your ERP, order volume, and where repeat admin is slowing your team down.
-          </p>
-          <SampleOrderEntryBookingForm />
-        </section>
       </article>
       <SiteFooter />
     </SiteShell>

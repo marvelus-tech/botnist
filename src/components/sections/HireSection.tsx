@@ -25,8 +25,6 @@ function ServiceLink({ href, label }: { href: string; label: string }) {
 }
 
 export function HireSection() {
-  const secondary = services.secondaryCta
-
   return (
     <section id="hire" className="scroll-mt-28 py-16 md:py-20" aria-labelledby="hire-heading">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Services</p>
@@ -45,33 +43,6 @@ export function HireSection() {
           </li>
         ))}
       </ul>
-      <div className="mt-10 flex flex-wrap gap-4">
-        <Link
-          to={services.primaryCta.href}
-          className="pixel-border inline-flex min-h-11 items-center bg-ink px-6 py-3 font-mono text-xs uppercase tracking-widest text-paper"
-        >
-          {services.primaryCta.label}
-        </Link>
-        {secondary ? (
-          secondary.href.startsWith('http') ? (
-            <a
-              href={secondary.href}
-              target="_blank"
-              rel="noreferrer"
-              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
-            >
-              {secondary.label}
-            </a>
-          ) : (
-            <Link
-              to={secondary.href}
-              className="pixel-border inline-flex min-h-11 items-center bg-paper px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink"
-            >
-              {secondary.label}
-            </Link>
-          )
-        ) : null}
-      </div>
     </section>
   )
 }

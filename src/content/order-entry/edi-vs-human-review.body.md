@@ -144,5 +144,3 @@ PDF automation should inherit EDI's audit mindset, not its infrastructure cost f
 ## Conclusion
 
 EDI is the right backbone for partners who will exchange structured orders at volume that repays mapping and testing. It is a poor fit for the majority of mid-market customers who will keep emailing PDFs for years. **Human-reviewed order entry** covers that gap: machines propose, your team approves, the ERP stays system of record.
-
-**Next step:** Compare channels on the [order entry hub](https://botnist.com/order-entry), walk through the [sample order entry workflow](https://botnist.com/sample-order-entry), and book a [Business Assessment](https://botnist.com/assessment) when you want hours and dollars on paper before a hybrid rollout.

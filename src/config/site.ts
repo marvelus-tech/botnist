@@ -246,16 +246,12 @@ export const services = {
       title: 'Free intro chat',
       summary:
         'Tell us your ERP, order volume, and where paperwork jams. We reply with sensible next steps and whether a Business Assessment is the right first move.',
-      cta: {
-        label: primaryCta.label,
-        href: primaryCta.href,
-      },
     },
     {
       id: 'staff-assessment',
       title: businessAssessmentOfferName,
       summary:
-        `We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on your real paperwork. ${GUARANTEE}`,
+        `We talk to the people doing the work, put a dollar figure on every repeat task, then deliver a ranked findings report and a working demo on redacted documents. ${GUARANTEE}`,
       cta: {
         label: 'Read more',
         href: '/assessment',
@@ -272,10 +268,6 @@ export const services = {
       title: 'Ongoing build, training, and emerging technology support',
       summary:
         'Monthly support after go-live: extend what we built, train your team as workflows change, and stay alongside you on new automation and AI tools so you are not guessing alone. Assessment fee credits toward the first month if you continue.',
-      cta: {
-        label: 'How we measure results',
-        href: '/results',
-      },
     },
   ] satisfies ServiceOffering[],
   primaryCta,
@@ -291,7 +283,8 @@ export const services = {
   secondaryCta?: ServiceCta
 }
 
-export const staffAssessmentBookHref = '/hire?interest=staff-assessment' as const
+/** @deprecated Use primaryCta.href (/hire). Kept for incremental refactors. */
+export const staffAssessmentBookHref = '/hire' as const
 
 export const dollarMaths = {
   eyebrow: 'Show the math',
@@ -304,7 +297,7 @@ export const dollarMaths = {
     label: 'Illustrative task',
     timesPerWeek: '12',
     minutes: '8',
-    annualHours: '~83 hrs',
+    annualHours: '83 hrs',
     note: 'Ranked beside other repeat work in your findings report.',
   },
 } as const
@@ -452,10 +445,10 @@ export const industryShowcase = {
       metaPrimary: 'Freight paperwork',
       metaSecondary: 'BOL and POD',
       roleLine: 'Dispatch and carrier exceptions',
-      solutions: ['Review-first document intake', businessAssessmentOfferName, 'Book a chat'],
+      solutions: ['Review-first document intake', businessAssessmentOfferName, 'Hours calculator'],
       benefit: 'Fewer retypes between carrier email, shared folders, and your TMS or ERP.',
-      href: staffAssessmentBookHref,
-      linkLabel: 'Book a chat',
+      href: '/order-entry/hours-calculator',
+      linkLabel: 'Hours calculator',
       imageSrc: '/assessment/trust-desk.webp',
       imageAlt:
         'Close-up of a desk with folders, a phone, and carrier paperwork in the same office, suggesting dispatch operations',
@@ -469,8 +462,8 @@ export const industryShowcase = {
       roleLine: 'Field to office handoff',
       solutions: ['Review-first intake', 'Hours calculator', businessAssessmentOfferName],
       benefit: 'Catch missing job PO and change-order detail before cost and AP posts.',
-      href: staffAssessmentBookHref,
-      linkLabel: 'Book a chat',
+      href: '/order-entry',
+      linkLabel: 'Order entry hub',
       imageSrc: '/assessment/part-01-interview.webp',
       imageAlt:
         'Two colleagues at a desk in conversation with job paperwork and a laptop between them in a white-brick office',
@@ -540,8 +533,8 @@ export const whoYouWorkWith = {
   honestScope: {
     beforeSampleWorkflow:
       'We do not paste logo walls or invented case studies. You see the working pattern up front on our',
-    betweenLinks: 'and',
-    beforeAssessment: 'pages, and every engagement starts with a measurable',
+    betweenLinks: ' and ',
+    beforeAssessment: ' pages, and every engagement starts with a measurable ',
     afterAssessment: '.',
   },
 } as const
@@ -1279,7 +1272,7 @@ export const orderEntryHoursCalculatorPage = {
         question: 'Where do dollars come from if I add hourly rate?',
         answer:
           'Orders per week times minutes each times loaded rate times fifty-two weeks, divided by sixty minutes. Same formula as the assessment dollar math section.',
-        cta: { label: businessAssessmentOfferName, href: staffAssessmentBookHref },
+        cta: { label: businessAssessmentOfferName, href: '/assessment' },
       },
     ],
   } satisfies FaqBlock,
@@ -1354,8 +1347,7 @@ export const orderEntryPage = {
   },
   ctas: {
     primary: { label: 'Try sample workflow', href: '/sample-order-entry' },
-    secondary: { label: primaryCta.label, href: staffAssessmentBookHref },
-    tertiary: primaryCta,
+    secondary: primaryCta,
   },
   spokes: [
     {
