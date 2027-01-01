@@ -19,7 +19,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <header className="border-b border-[var(--color-line)] bg-[var(--color-paper)]">
         <div
-          className="mx-auto flex max-w-[var(--max-content)] flex-nowrap items-center gap-3 overflow-x-auto px-[var(--space-page)] py-3"
+          className="mx-auto flex max-w-[var(--max-content)] flex-nowrap items-center gap-2 overflow-x-hidden px-[var(--space-page)] py-2.5 min-[1100px]:gap-3"
           style={{ maxWidth: "var(--max-content)" }}
         >
           <div className="flex shrink-0 items-center gap-2">

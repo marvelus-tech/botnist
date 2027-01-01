@@ -2,45 +2,92 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
-const nav = [
+const primaryNav = [
   { href: "/", label: "Pipeline", icon: PipelineIcon },
   { href: "/vendor-follow-ups", label: "Vendor follow-ups", icon: TruckIcon },
   { href: "/shipping-quotes", label: "Shipping quotes", icon: ShipIcon },
   { href: "/qc-photos", label: "QC photos", icon: CameraIcon },
   { href: "/queue", label: "Queue", icon: QueueIcon },
+  { href: "/outbox", label: "Outbox", icon: MailIcon },
+];
+
+const moreNav = [
   { href: "/erp", label: "ERP", icon: BoxIcon },
   { href: "/crm", label: "CRM", icon: UsersIcon },
   { href: "/folders", label: "Customer folders", icon: FolderIcon },
   { href: "/order-log", label: "Order log", icon: SheetIcon },
-  { href: "/outbox", label: "Outbox", icon: MailIcon },
   { href: "/activity", label: "Activity log", icon: PulseIcon },
 ];
 
+function NavItem({
+  item,
+  active,
+  compact,
+}: {
+  item: (typeof primaryNav)[number];
+  active: boolean;
+  compact?: boolean;
+}) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap ${
+        active
+          ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
+          : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5 opacity-70" />
+      <span className={compact ? "hidden min-[1100px]:inline" : undefined}>{item.label}</span>
+    </Link>
+  );
+}
+
 export function NavLinks() {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(href));
+
   return (
-    <nav className="flex shrink-0 flex-nowrap items-center gap-3 text-xs whitespace-nowrap">
-      {nav.map((item) => {
-        const active =
-          pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(item.href));
-        const Icon = item.icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`inline-flex items-center gap-1 ${
-              active
-                ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5 opacity-70" />
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav className="flex min-w-0 flex-1 items-center gap-2 text-xs lg:gap-3" data-testid="app-nav">
+      {primaryNav.map((item) => (
+        <NavItem key={item.href} item={item} active={isActive(item.href)} compact />
+      ))}
+      <div className="relative min-[1100px]:hidden">
+        <button
+          type="button"
+          className="rounded-md border border-[var(--color-line)] px-2 py-1 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+          onClick={() => setMoreOpen((o) => !o)}
+          aria-expanded={moreOpen}
+          data-testid="nav-more-toggle"
+        >
+          More
+        </button>
+        {moreOpen && (
+          <div className="absolute left-0 top-full z-40 mt-1 flex min-w-[11rem] flex-col rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+            {moreNav.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-3 py-2 hover:bg-[var(--color-surface-soft)]"
+                onClick={() => setMoreOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="hidden min-[1100px]:flex items-center gap-3">
+        {moreNav.map((item) => (
+          <NavItem key={item.href} item={item} active={isActive(item.href)} />
+        ))}
+      </div>
     </nav>
   );
 }

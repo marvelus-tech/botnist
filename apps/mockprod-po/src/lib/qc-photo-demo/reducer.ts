@@ -1,6 +1,12 @@
 import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
-import { formatDemoDate, QC_DEMO_ERP_WRITE_AT } from "@/lib/qc-photo-demo/dates";
-import { STOCK, VIEW_STOCK } from "@/lib/qc-photo-demo/assets";
+import {
+  formatDemoDate,
+  QC_DEMO_ERP_WRITE_AT,
+  QC_DENT_CLAIM_EMAIL_DATE,
+  QC_SHIP_DATE_LABEL,
+  qcShootTimestamp,
+} from "@/lib/qc-photo-demo/dates";
+import { photoRefForJob } from "@/lib/qc-photo-demo/assets";
 import { jobById, jobByNumber, jobFolderPath } from "@/lib/qc-photo-demo/fixtures";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import type { QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
@@ -32,7 +38,11 @@ export function openGallery(state: QcPhotoDemoState, jobId: string): QcPhotoDemo
 }
 
 export function closeGallery(state: QcPhotoDemoState): QcPhotoDemoState {
-  return { ...state, galleryJobId: null, shareDraft: null };
+  return {
+    ...state,
+    galleryJobId: null,
+    shareDraft: state.mainView === "dent-claim" ? state.shareDraft : null,
+  };
 }
 
 export function shutterTag(state: QcPhotoDemoState): QcPhotoDemoState {
@@ -127,15 +137,17 @@ export function capturePhoto(state: QcPhotoDemoState): QcPhotoDemoState {
 
   const nextView =
     CHECKLIST_VIEWS.find((v) => !act.checklistDone[v.id])?.id ?? "packaging";
-  const key = VIEW_STOCK[nextView] ?? "warehouseFloor";
+  const ref = photoRefForJob(job.jobNumber, nextView);
   const photo: QcPhoto = {
     id: nextPhotoId(),
     jobId: job.id,
     unit: act.unit,
     view: nextView,
-    src: STOCK[key],
+    src: ref.src,
+    imageVariant: ref.variant,
+    packagingOverlay: ref.packagingOverlay,
     uploadStatus: "syncing",
-    capturedAtIso: QC_DEMO_ERP_WRITE_AT,
+    capturedAtIso: qcShootTimestamp(state.photosFiledToday),
   };
 
   const jobs = state.jobs.map((j) =>
@@ -273,7 +285,38 @@ export function manualPickJob(state: QcPhotoDemoState, jobId: string, unit = 1):
 }
 
 export function toggleOffice(state: QcPhotoDemoState, open: boolean): QcPhotoDemoState {
-  return { ...state, officeOpen: open };
+  return {
+    ...state,
+    officeOpen: open,
+    mainView: open ? "office" : "capture",
+    galleryJobId: open ? null : state.galleryJobId,
+  };
+}
+
+export function setMainView(state: QcPhotoDemoState, view: QcPhotoDemoState["mainView"]): QcPhotoDemoState {
+  return {
+    ...state,
+    mainView: view,
+    officeOpen: view === "office",
+    galleryJobId: view === "capture" ? state.galleryJobId : null,
+  };
+}
+
+export function openDentClaimWalkthrough(state: QcPhotoDemoState): QcPhotoDemoState {
+  return {
+    ...state,
+    mainView: "dent-claim",
+    officeOpen: false,
+    galleryJobId: null,
+    searchQuery: "24-127",
+    selectedJobId: "job-24-127",
+    shareDraft: null,
+    dentClaimReplyDrafted: false,
+  };
+}
+
+export function draftDentClaimReply(state: QcPhotoDemoState): QcPhotoDemoState {
+  return draftShareGallery(state, "job-24-127", { dentReply: true });
 }
 
 export function reassignPhoto(
@@ -325,10 +368,35 @@ export function undoReassign(state: QcPhotoDemoState): QcPhotoDemoState {
   return { ...state, jobs: restored, undoReassign: null };
 }
 
-export function draftShareGallery(state: QcPhotoDemoState, jobId: string): QcPhotoDemoState {
+export function draftShareGallery(
+  state: QcPhotoDemoState,
+  jobId: string,
+  opts?: { dentReply?: boolean },
+): QcPhotoDemoState {
   const job = jobById(state, jobId);
   if (!job) return state;
   const count = job.photos.length;
+  const galleryUrl = `https://photos.oakmere.demo/share/${job.jobNumber}-unit-1`;
+  if (opts?.dentReply) {
+    return {
+      ...state,
+      dentClaimReplyDrafted: true,
+      shareDraft: {
+        id: "share-dent",
+        jobId,
+        to: "procurement@kessler-dunn.example",
+        subject: `Re: Dent on utility cart · Job ${job.jobNumber} · shipped ${QC_SHIP_DATE_LABEL}`,
+        bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
+<p>Hi Kessler-Dunn team,</p>
+<p class="mt-3">Thanks for your note on ${QC_DENT_CLAIM_EMAIL_DATE} about a dent on cart serial <strong>24127-01</strong> (job <strong>${job.jobNumber}</strong>).</p>
+<p class="mt-2">Our QC gallery from <strong>${QC_SHIP_DATE_LABEL}</strong> shows the unit before release to freight — ${count} timestamped photos, including all sides and packaging. I do not see damage matching your description at ship time.</p>
+<p class="mt-2">Gallery link (customer view): <a href="${galleryUrl}">${galleryUrl}</a></p>
+<p class="mt-4">${OAKMERE_OPERATOR.name}<br/>Oakmere Industrial<br/>Fort Wayne, IN</p>
+</div>`,
+        approved: false,
+      },
+    };
+  }
   return {
     ...state,
     shareDraft: {
@@ -404,15 +472,55 @@ export function retryErp(state: QcPhotoDemoState, jobId: string): QcPhotoDemoSta
   };
 }
 
+const BLOCK_COPY: Record<string, string> = {
+  unreadable_tag: "Tag unreadable — hold steady, retake, or pick the job manually.",
+  unknown_job: "Unknown job on tag — pick manually or flag the office.",
+  closed_job: "This job already shipped — confirm with the office before filing more photos.",
+};
+
+export function humanBlockReason(reason?: string): string {
+  if (!reason) return "Tag blocked — retake or pick the job manually.";
+  return BLOCK_COPY[reason] ?? "Tag blocked — retake or pick the job manually.";
+}
+
 export function statusLine(state: QcPhotoDemoState): string {
+  const panel = statusPanel(state);
+  return panel.secondary ? `${panel.primary}\n${panel.secondary}` : panel.primary;
+}
+
+export function statusPanel(state: QcPhotoDemoState): {
+  primary: string;
+  secondary?: string;
+  showCheck?: boolean;
+  muted?: boolean;
+} {
   const act = state.active;
-  if (!act) return state.idleStatusLine || "Waiting for the next job tag";
-  if (act.phase === "reading_tag") return "Reading tag…";
-  if (act.phase === "tag_blocked") return act.blockReason ?? "Tag blocked";
+  if (!act) {
+    const idle = state.idleStatusLine || "";
+    const waiting = "Waiting for the next job tag";
+    if (idle && idle !== waiting) {
+      return { primary: idle, secondary: waiting, showCheck: true };
+    }
+    return { primary: waiting, muted: true };
+  }
+  if (act.phase === "reading_tag") return { primary: "Reading tag…" };
+  if (act.phase === "tag_blocked") {
+    return { primary: humanBlockReason(act.blockReason), muted: true };
+  }
+  if (act.phase === "tag_confirmed") {
+    const job = jobById(state, act.jobId);
+    return {
+      primary: job ? `${job.jobNumber} · ${job.customerName}` : "Tag matched",
+      secondary: act.folderPath,
+    };
+  }
   const job = jobById(state, act.jobId);
-  if (!job) return "Waiting for the next job tag";
+  if (!job) return { primary: "Waiting for the next job tag", muted: true };
   const count = job.photos.filter((p) => p.unit === act.unit).length;
-  return `${job.jobNumber}, unit ${act.unit}: ${count} photos filed`;
+  return {
+    primary: `${job.jobNumber}, unit ${act.unit}: ${count} photos filed`,
+    showCheck: count > 0,
+  };
 }
 
 export function filteredJobs(state: QcPhotoDemoState) {

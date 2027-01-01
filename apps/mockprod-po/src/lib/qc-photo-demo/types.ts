@@ -1,4 +1,5 @@
 import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import type { QcImageVariant } from "@/lib/qc-photo-demo/assets";
 
 export type UploadStatus = "pending" | "syncing" | "synced" | "failed" | "queued_offline";
 
@@ -13,6 +14,8 @@ export interface QcPhoto {
   unit: number;
   view: ChecklistViewId;
   src: string;
+  imageVariant?: QcImageVariant;
+  packagingOverlay?: boolean;
   credit?: StockCredit;
   uploadStatus: UploadStatus;
   capturedAtIso: string;
@@ -82,6 +85,8 @@ export interface QcBanner {
   detail: string;
 }
 
+export type QcMainView = "capture" | "office" | "dent-claim";
+
 export interface QcPhotoDemoState {
   jobs: JobFolder[];
   active: ActiveCapture | null;
@@ -93,6 +98,8 @@ export interface QcPhotoDemoState {
   outbox: QcOutboxEmail[];
   exceptions: OfficeException[];
   officeOpen: boolean;
+  mainView: QcMainView;
+  dentClaimReplyDrafted: boolean;
   pendingMoveCount: number | null;
   erpWriteStatus: "idle" | "success" | "timeout";
   erpSimulateTimeout?: boolean;

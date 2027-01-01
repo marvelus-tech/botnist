@@ -1,4 +1,4 @@
-export const QC_PHOTO_DEMO_STORAGE_KEY = "mockprod-qc-photo-demo-state-v1";
+export const QC_PHOTO_DEMO_STORAGE_KEY = "mockprod-qc-photo-demo-state-v2";
 export const QC_PRESENTER_KEY = "mockprod-qc-photo-presenter";
 
 export const CHECKLIST_VIEWS = [

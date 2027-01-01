@@ -7,15 +7,15 @@ import {
   commitErpPhotoNote,
   completeTagRead,
   confirmTagAndCapture,
-  draftShareGallery,
+  draftDentClaimReply,
   nextUnit,
   shutterTag,
-  statusLine,
+  statusPanel,
 } from "@/lib/qc-photo-demo/reducer";
 
 test("idle status shows Tessaro unit summary", () => {
   const s = buildInitialQcPhotoDemoState();
-  assert.match(statusLine(s), /24-131, unit 2: 34 photos filed/);
+  assert.match(statusPanel(s).primary, /24-131, unit 2: 34 photos filed/);
 });
 
 test("tag read confirms Kessler-Dunn folder path", () => {
@@ -34,16 +34,17 @@ test("capture increments photos on job", () => {
   s = capturePhoto(s);
   const after = s.jobs.find((j) => j.jobNumber === "24-127")!.photos.length;
   assert.equal(after, before + 1);
-  assert.match(statusLine(s), /24-127, unit 1/);
+  assert.match(statusPanel(s).primary, /24-127, unit 1/);
+  assert.ok(capturePhoto(s).jobs.find((j) => j.jobNumber === "24-127")!.photos.at(-1)!.src.includes("/qc/generated/"));
 });
 
-test("share draft approves to outbox", () => {
+test("dent claim reply approves to outbox", () => {
   let s = buildInitialQcPhotoDemoState();
-  s = draftShareGallery(s, "job-24-131");
+  s = draftDentClaimReply(s);
   assert.ok(s.shareDraft);
   s = approveShareEmail(s);
   assert.equal(s.outbox.length, 1);
-  assert.match(s.outbox[0]!.subject, /QC photos/);
+  assert.match(s.outbox[0]!.subject, /Dent|24-127/i);
 });
 
 test("erp timeout then retry succeeds", () => {
@@ -60,5 +61,13 @@ test("next unit clears session to waiting line", () => {
   s = confirmTagAndCapture(completeTagRead(shutterTag(s), "24-127", 1));
   s = nextUnit(s);
   assert.equal(s.active, null);
-  assert.equal(statusLine(s), "Waiting for the next job tag");
+  assert.equal(statusPanel(s).primary, "Waiting for the next job tag");
+});
+
+test("blocked tag uses human copy", () => {
+  let s = buildInitialQcPhotoDemoState();
+  s = completeTagRead(shutterTag(s), "24-999", 1);
+  const panel = statusPanel(s);
+  assert.doesNotMatch(panel.primary, /unreadable_tag|unknown_job/);
+  assert.match(panel.primary, /Unknown job/i);
 });

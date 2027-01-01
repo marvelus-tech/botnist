@@ -1,15 +1,14 @@
-# QC demo stock imagery
+# QC demo photography
 
-Photos load from Unsplash (free license). Do not use in production marketing without photographer credit.
+Hyper-realistic unit photos for Demo 4 live under `public/qc/generated/`:
 
-| Asset use | Unsplash photo ID | Photographer |
-|-----------|-------------------|--------------|
-| Warehouse / floor | photo-1586528116311-ad8dd3c8310d | CHUTTERSNAP |
-| Utility cart | photo-1553413077-190dd305871c | Cytonn Photography |
-| Metal / industrial | photo-1504917591157-1dbf78af40a0 | Ant Rozetsky |
-| Shelving | photo-1565688534245-05d4bfc4ae3b | CHUTTERSNAP |
-| Platform / truck | photo-1601584115907-9e71c020ca2d | CHUTTERSNAP |
-| Refrigeration unit | photo-1621451537824-481eb6e8d72f | Sterling Davis |
-| Dock | photo-1605745341112-85968b19335b | CHUTTERSNAP |
+- `tag-24-127.jpg` — paper job tag (OAKMERE INDUSTRIAL / 24-127)
+- `cart-front.jpg`, `cart-nameplate.jpg`, `cart-packaging.jpg` — Kessler-Dunn utility cart (24-127)
+- `toolcabinet-side.jpg` — Tessaro tool cabinet (24-131)
+- `platform-truck.jpg` — Copperline platform truck (24-118)
+- `shelving-back.jpg` — Calder Point shelving (24-135)
+- `refrigeration-unit.jpg` — Greer & Lowe 20-ft refrigeration unit (24-129)
 
-Job tag artwork in the capture UI is fictional Oakmere QC paperwork (not a stock photo).
+Packaging shot uses an on-screen Oakmere ship label overlay in the UI where a third-party label appeared in the source frame.
+
+Generated for Marvelus / Oakmere PO walkthrough demo — not customer production assets.

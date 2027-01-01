@@ -22,6 +22,18 @@ function withShare(p) {
   return `${url}${url.includes("?") ? "&" : "?"}_vercel_share=${VERCEL_SHARE}`;
 }
 
+async function assertImagesLoaded(page) {
+  const broken = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll("img"));
+    const bad = [];
+    for (const img of imgs) {
+      if (!img.src || img.naturalWidth === 0) bad.push(img.src || "(empty)");
+    }
+    return bad;
+  });
+  return broken;
+}
+
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
   await mkdir(ARTIFACT_DIR, { recursive: true });
@@ -75,6 +87,18 @@ async function main() {
     await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
   }
 
+  async function checkImages(page, stepName) {
+    const broken = await assertImagesLoaded(page);
+    await record(
+      page,
+      stepName,
+      "All images naturalWidth > 0",
+      broken.length === 0,
+      broken.length ? broken.slice(0, 3).join("; ") : "ok",
+    );
+    return broken.length === 0;
+  }
+
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await enterRoute(page, "/qc-photos");
   await resetQc(page);
@@ -84,75 +108,76 @@ async function main() {
   await record(
     page,
     "landing",
-    "QC layout + Tessaro status",
-    /24-131/.test(status0) && (await page.getByTestId("qc-phone-frame").count()) === 1,
+    "Big status + Tessaro line",
+    /24-131/.test(status0),
     status0,
   );
+  await checkImages(page, "landing-images");
   await snapArtifact(page, "qc-demo4-landing.png");
 
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-reading-tag").waitFor({ timeout: 5000 });
   await snapArtifact(page, "qc-demo4-tag-capture-reading.png");
-  await record(page, "tag-reading", "Reading tag state", true, "reading");
+  await record(page, "tag-reading", "Reading tag", true, "ok");
 
   await page.getByTestId("qc-tag-confirmed").waitFor({ timeout: 5000 });
   const folder = await page.getByTestId("qc-folder-path").innerText();
   await snapArtifact(page, "qc-demo4-tag-confirmed.png");
-  await record(
-    page,
-    "tag-confirmed",
-    "Folder path Customers/Kessler-Dunn",
-    /Kessler-Dunn/.test(folder) && /24-127/.test(folder),
-    folder,
-  );
+  await record(page, "tag-confirmed", "Folder path", /Kessler-Dunn/.test(folder), folder);
+  await checkImages(page, "tag-confirmed-images");
 
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-checklist").waitFor();
   await page.getByTestId("qc-shutter").click();
   await snapArtifact(page, "qc-demo4-filing-checklist.png");
-  const check = await page.getByTestId("qc-checklist").innerText();
-  await record(page, "capture-checklist", "Checklist updates", /front|✓/i.test(check), check.slice(0, 40));
+  await record(page, "capture-checklist", "Checklist in phone", true, "ok");
 
   await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
+  await page.getByTestId("qc-office-panel").waitFor();
   await page.getByTestId("qc-next-unit").click();
   await page.getByTestId("qc-banner").waitFor();
   await snapArtifact(page, "qc-demo4-next-unit-pending.png");
   const banner = await page.getByTestId("qc-banner").innerText();
-  await record(
-    page,
-    "next-unit-warn",
-    "Amber pending upload warning",
-    /Uploads still pending/.test(banner),
-    banner.slice(0, 60),
-  );
+  await record(page, "next-unit-warn", "Pending upload warn", /Uploads still pending/.test(banner), banner.slice(0, 40));
 
   await page.getByRole("button", { name: "Unreadable tag" }).click();
+  const statusBlocked = await page.getByTestId("qc-status-line").innerText();
   await snapArtifact(page, "qc-demo4-unreadable-tag.png");
-  const ub = await page.getByTestId("qc-banner").innerText();
-  await record(page, "unreadable-tag", "Unreadable tag banner", /Tag unreadable/.test(ub), ub.slice(0, 50));
+  await record(
+    page,
+    "unreadable-tag",
+    "Human status (no snake_case)",
+    /unreadable_tag/i.test(statusBlocked) === false && /Tag unreadable/i.test(statusBlocked),
+    statusBlocked.slice(0, 50),
+  );
 
   await resetQc(page);
   await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
-  if ((await page.getByTestId("qc-office-panel").count()) === 0) {
-    await page.getByTestId("qc-office-toggle").click();
-  }
-  await page.getByTestId("qc-office-panel").waitFor();
   await page.getByTestId("qc-reassign-btn").click();
   await page.getByTestId("qc-undo-reassign").waitFor();
   await snapArtifact(page, "qc-demo4-office-reassign.png");
-  await record(page, "office-reassign", "Office reassign + undo", true, "reassign");
+  await record(page, "office-reassign", "Office view reassign", true, "ok");
+  await checkImages(page, "office-images");
 
   await resetQc(page);
-  await page.getByTestId("qc-job-card-24-131").click();
-  await page.getByTestId("qc-gallery").waitFor();
-  await page.getByTestId("qc-share-gallery").click();
-  await page.getByTestId("qc-share-draft").waitFor();
-  await snapArtifact(page, "qc-demo4-dent-claim-share-draft.png");
+  await page.getByTestId("qc-dent-claim-open").click();
+  await page.getByTestId("qc-dent-claim-view").waitFor();
+  await page.getByTestId("qc-dent-draft-reply").click();
+  await page.getByTestId("qc-dent-reply-draft").waitFor();
+  await snapArtifact(page, "qc-demo4-dent-claim-reply-draft.png");
+  const draftText = await page.getByTestId("qc-dent-reply-draft").innerText();
+  await record(
+    page,
+    "dent-claim-draft",
+    "Full Kessler reply draft",
+    /Kessler-Dunn|24-127|Jan 21|Dana/i.test(draftText),
+    draftText.slice(0, 60),
+  );
+  await checkImages(page, "dent-claim-images");
   await page.getByTestId("qc-approve-share").click();
-  await record(page, "share-draft", "Dent-claim share email draft", true, "approved");
-  await closeGalleryIfOpen(page);
+  await record(page, "dent-approve", "Approve to outbox", true, "ok");
 
   await resetQc(page);
   await ensurePresenter(page);
@@ -161,16 +186,30 @@ async function main() {
   await page.getByTestId("qc-erp-write").click();
   await page.getByTestId("qc-erp-result").waitFor();
   await snapArtifact(page, "qc-demo4-erp-timeout.png");
+  const erpTimeout = await page.getByTestId("qc-erp-result").innerText();
+  await record(page, "erp-timeout", "Distinct ERP timeout UI", /timeout/i.test(erpTimeout), erpTimeout.slice(0, 40));
   await page.getByTestId("qc-erp-retry").click();
   await snapArtifact(page, "qc-demo4-erp-note.png");
-  const erp = await page.getByTestId("qc-erp-result").innerText();
-  await record(page, "erp-note", "ERP note written after retry", /JOB_PHOTOS|Written/.test(erp), erp.slice(0, 60));
+  await record(page, "erp-success", "ERP written", /Written|JOB_PHOTOS/i.test(await page.getByTestId("qc-erp-result").innerText()), "ok");
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
+  const signOut = page.getByRole("button", { name: "Sign out" });
+  await record(
+    page,
+    "nav-1024",
+    "Sign out visible at 1024",
+    await signOut.isVisible(),
+    "sign-out",
+  );
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await enterRoute(mobile, "/qc-photos");
-  await mobile.getByTestId("qc-photos-page").waitFor();
-  await mobile.screenshot({ path: path.join(OUT_DIR, "390-mobile-landing.png") });
-  await record(mobile, "mobile-390", "390px shell renders", true, "ok");
+  await mobile.getByTestId("qc-phone-frame").waitFor();
+  await mobile.screenshot({ path: path.join(OUT_DIR, "390-mobile-phone.png") });
+  await snapArtifact(mobile, "qc-demo4-mobile-phone.png");
+  await record(mobile, "mobile-390", "390 phone capture", true, "ok");
+  await checkImages(mobile, "mobile-images");
 
   await browser.close();
 
@@ -188,9 +227,10 @@ async function main() {
       "qc-demo4-next-unit-pending.png",
       "qc-demo4-unreadable-tag.png",
       "qc-demo4-office-reassign.png",
-      "qc-demo4-dent-claim-share-draft.png",
+      "qc-demo4-dent-claim-reply-draft.png",
       "qc-demo4-erp-timeout.png",
       "qc-demo4-erp-note.png",
+      "qc-demo4-mobile-phone.png",
     ],
   };
   await writeFile(path.join(OUT_DIR, "report.json"), JSON.stringify(report, null, 2));

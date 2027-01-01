@@ -1,6 +1,6 @@
 import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
-import { QC_DEMO_ERP_WRITE_AT } from "@/lib/qc-photo-demo/dates";
-import { STOCK, VIEW_STOCK } from "@/lib/qc-photo-demo/assets";
+import { photoRefForJob } from "@/lib/qc-photo-demo/assets";
+import { qcShootTimestamp } from "@/lib/qc-photo-demo/dates";
 import type { JobFolder, QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
 
 function folderPath(slug: string, jobNumber: string, unit: number): string {
@@ -12,36 +12,36 @@ export function jobFolderPath(job: JobFolder, unit: number): string {
 }
 
 function makePhoto(
-  jobId: string,
+  job: { id: string; jobNumber: string },
   unit: number,
   view: ChecklistViewId,
   index: number,
-  capturedAtIso: string,
 ): QcPhoto {
-  const key = VIEW_STOCK[view] ?? "warehouseFloor";
+  const ref = photoRefForJob(job.jobNumber, view);
   return {
-    id: `${jobId}-u${unit}-${view}-${index}`,
-    jobId,
+    id: `${job.id}-u${unit}-${view}-${index}`,
+    jobId: job.id,
     unit,
     view,
-    src: STOCK[key],
-    credit: { photographer: "Unsplash", unsplashId: STOCK[key] },
+    src: ref.src,
+    imageVariant: ref.variant,
+    packagingOverlay: ref.packagingOverlay,
     uploadStatus: "synced",
-    capturedAtIso,
+    capturedAtIso: qcShootTimestamp(index),
   };
 }
 
-function seedPhotos(
-  jobId: string,
+function seedJobPhotos(
+  job: { id: string; jobNumber: string },
   units: number[],
-  perUnit: ChecklistViewId[],
-  baseTime: string,
+  views: ChecklistViewId[],
+  startIndex: number,
 ): QcPhoto[] {
   const out: QcPhoto[] = [];
-  let i = 0;
+  let idx = startIndex;
   for (const u of units) {
-    for (const v of perUnit) {
-      out.push(makePhoto(jobId, u, v, i++, baseTime));
+    for (const v of views) {
+      out.push(makePhoto(job, u, v, idx++));
     }
   }
   return out;
@@ -50,15 +50,16 @@ function seedPhotos(
 const VIEWS_ALL = CHECKLIST_VIEWS.map((v) => v.id);
 
 function tessaroPhotos(): QcPhoto[] {
-  const jobId = "job-24-131";
+  const job = { id: "job-24-131", jobNumber: "24-131" };
   const views: ChecklistViewId[] = ["front", "back", "left", "right", "top", "nameplate", "packaging"];
   const photos: QcPhoto[] = [];
+  let idx = 20;
   for (let unit = 1; unit <= 5; unit++) {
     for (const v of views) {
-      photos.push(makePhoto(jobId, unit, v, photos.length, QC_DEMO_ERP_WRITE_AT));
+      photos.push(makePhoto(job, unit, v, idx++));
     }
-    photos.push(makePhoto(jobId, unit, "front", photos.length, QC_DEMO_ERP_WRITE_AT));
-    photos.push(makePhoto(jobId, unit, "left", photos.length, QC_DEMO_ERP_WRITE_AT));
+    if (photos.length < 37) photos.push(makePhoto(job, unit, "front", idx++));
+    if (photos.length < 37) photos.push(makePhoto(job, unit, "left", idx++));
   }
   return photos.slice(0, 37);
 }
@@ -81,7 +82,10 @@ const JOB_DEFS = [
     partNumber: "UC-4824-3",
     status: "open" as const,
     extraPhotos: () =>
-      seedPhotos("job-24-127", [1, 2], VIEWS_ALL, QC_DEMO_ERP_WRITE_AT).slice(0, 12),
+      [
+        ...seedJobPhotos({ id: "job-24-127", jobNumber: "24-127" }, [1], VIEWS_ALL, 0),
+        ...seedJobPhotos({ id: "job-24-127", jobNumber: "24-127" }, [2], VIEWS_ALL, 7),
+      ],
   },
   {
     id: "job-24-129",
@@ -89,8 +93,9 @@ const JOB_DEFS = [
     customerName: "Greer & Lowe Fulfillment",
     customerSlug: "Greer-Lowe",
     partNumber: "GL-1102",
-    status: "empty" as const,
-    extraPhotos: () => [],
+    status: "open" as const,
+    extraPhotos: () =>
+      seedJobPhotos({ id: "job-24-129", jobNumber: "24-129" }, [1], VIEWS_ALL, 50),
   },
   {
     id: "job-24-135",
@@ -100,7 +105,7 @@ const JOB_DEFS = [
     partNumber: "CP-LAB-18",
     status: "open" as const,
     extraPhotos: () =>
-      seedPhotos("job-24-135", [1], VIEWS_ALL, QC_DEMO_ERP_WRITE_AT),
+      seedJobPhotos({ id: "job-24-135", jobNumber: "24-135" }, [1], VIEWS_ALL, 60),
   },
   {
     id: "job-24-137",
@@ -119,7 +124,12 @@ const JOB_DEFS = [
     partNumber: "CC-BAY-4",
     status: "closed" as const,
     extraPhotos: () =>
-      seedPhotos("job-24-118", [1], ["front", "back", "packaging"], QC_DEMO_ERP_WRITE_AT),
+      seedJobPhotos(
+        { id: "job-24-118", jobNumber: "24-118" },
+        [1],
+        ["front", "back", "left", "right", "packaging"],
+        70,
+      ),
   },
 ];
 
@@ -145,6 +155,7 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     outbox: [],
     exceptions: [],
     officeOpen: false,
+    mainView: "capture",
     pendingMoveCount: null,
     erpWriteStatus: "idle",
     erpWriteDetail: null,
@@ -155,6 +166,7 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     offlineQueued: 0,
     undoReassign: null,
     idleStatusLine: "24-131, unit 2: 34 photos filed",
+    dentClaimReplyDrafted: false,
   };
 }
 

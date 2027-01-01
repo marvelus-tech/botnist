@@ -1,9 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { JobFolder, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
+import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
+import { TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
 import { CHECKLIST_VIEWS, QC_PHOTO_DEMO_STORAGE_KEY, QC_PRESENTER_KEY } from "@/lib/qc-photo-demo/constants";
-import { demoTodayLabel, formatDemoDateTime } from "@/lib/qc-photo-demo/dates";
+import {
+  QC_DENT_CLAIM_EMAIL_DATE,
+  QC_SHIP_DATE_LABEL,
+  demoTodayLabel,
+  formatDemoDateTime,
+} from "@/lib/qc-photo-demo/dates";
 import { buildInitialQcPhotoDemoState, jobById } from "@/lib/qc-photo-demo/fixtures";
 import {
   approveShareEmail,
@@ -12,17 +21,19 @@ import {
   commitErpPhotoNote,
   completeTagRead,
   confirmTagAndCapture,
-  draftShareGallery,
+  draftDentClaimReply,
   filteredJobs,
   manualPickJob,
   moveLastPhotosToUnit,
   nextUnit,
+  openDentClaimWalkthrough,
   openGallery,
   retryPhotoUpload,
   reassignPhoto,
+  setMainView,
   setSearch,
   shutterTag,
-  statusLine,
+  statusPanel,
   toggleOffice,
   undoReassign,
 } from "@/lib/qc-photo-demo/reducer";
@@ -69,8 +80,10 @@ export function QcPhotosShell() {
   }, [state.active?.phase, defaultTagJob]);
 
   const jobs = useMemo(() => filteredJobs(state), [state]);
-  const status = statusLine(state);
+  const panel = useMemo(() => statusPanel(state), [state]);
   const activeJob = state.active?.jobId ? jobById(state, state.active.jobId) : null;
+  const galleryJob = state.galleryJobId ? jobById(state, state.galleryJobId) : null;
+  const kesslerJob = jobById(state, "job-24-127");
 
   const resetDemo = useCallback(async () => {
     setResetting(true);
@@ -83,8 +96,6 @@ export function QcPhotosShell() {
       setResetting(false);
     }
   }, []);
-
-  const galleryJob = state.galleryJobId ? jobById(state, state.galleryJobId) : null;
 
   return (
     <div className="qc-demo-shell mx-auto max-w-[1440px] px-4 py-3 md:px-6" data-testid="qc-photos-page">
@@ -99,6 +110,14 @@ export function QcPhotosShell() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
+            data-testid="qc-dent-claim-open"
+            onClick={() => setState((s) => openDentClaimWalkthrough(s))}
+          >
+            Dent claim walkthrough
+          </button>
           <button
             type="button"
             className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
@@ -140,11 +159,9 @@ export function QcPhotosShell() {
         </div>
       )}
 
-      {state.banner && (
-        <DemoBanner banner={state.banner} />
-      )}
+      {state.banner && <DemoBanner banner={state.banner} />}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(280px,360px)_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(300px,390px)_1fr]">
         <PhoneCapture
           state={state}
           activeJob={activeJob}
@@ -152,39 +169,43 @@ export function QcPhotosShell() {
           onConfirmTag={() => setState((s) => confirmTagAndCapture(s))}
           onCapture={() => setState((s) => capturePhoto(s))}
           onNextUnit={() => setState((s) => nextUnit(s))}
-          onRetakeTag={() =>
-            setState((s) => ({ ...s, active: null, banner: null }))
-          }
+          onRetakeTag={() => setState((s) => ({ ...s, active: null, banner: null }))}
           onManualJob={() => setState((s) => manualPickJob(s, "job-24-127", 1))}
           onMovePhotos={(n) =>
             setState((s) => moveLastPhotosToUnit(s, n, (s.active?.unit ?? 1) + 1))
           }
         />
 
-        <div>
+        <div className="min-w-0">
           <input
             type="search"
-            placeholder="Find photos by customer or job number"
+            placeholder="Find photos by customer, job number, or serial"
             className="mb-3 w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm"
             value={state.searchQuery}
             onChange={(e) => setState((s) => setSearch(s, e.target.value))}
             data-testid="qc-search"
           />
 
-          <p className="mb-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-4 py-3 text-sm font-medium" data-testid="qc-status-line">
-            {status}
-          </p>
+          <StatusPanel panel={panel} checklist={state.active?.checklistDone} phase={state.active?.phase} />
 
-          <div className="mb-3 flex gap-2">
+          <div className="mb-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className={`rounded-lg px-3 py-1.5 text-sm ${state.officeOpen ? "demo-cta" : "demo-cta-secondary"}`}
-              onClick={() => setState((s) => toggleOffice(s, !s.officeOpen))}
+              className={`rounded-lg px-3 py-1.5 text-sm ${state.mainView === "capture" ? "demo-cta" : "demo-cta-secondary"}`}
+              onClick={() => setState((s) => setMainView(s, "capture"))}
+              data-testid="qc-view-capture"
+            >
+              Job folders
+            </button>
+            <button
+              type="button"
+              className={`rounded-lg px-3 py-1.5 text-sm ${state.mainView === "office" ? "demo-cta" : "demo-cta-secondary"}`}
+              onClick={() => setState((s) => toggleOffice(s, s.mainView !== "office"))}
               data-testid="qc-office-toggle"
             >
               Office review
             </button>
-            {state.undoReassign && (
+            {state.undoReassign && state.mainView === "office" && (
               <button
                 type="button"
                 className="text-sm underline"
@@ -196,53 +217,41 @@ export function QcPhotosShell() {
             )}
           </div>
 
-          {state.officeOpen && (
-            <OfficePanel
+          {state.mainView === "office" && (
+            <OfficeView
               state={state}
-              onReassign={(photoId, toJobId) =>
-                setState((s) => reassignPhoto(s, photoId, toJobId))
-              }
+              onBack={() => setState((s) => setMainView(s, "capture"))}
+              onReassign={(photoId, toJobId) => setState((s) => reassignPhoto(s, photoId, toJobId))}
               onRetry={(id) => setState((s) => retryPhotoUpload(s, id))}
             />
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="qc-job-grid">
-            {jobs.map((j) => (
-              <button
-                key={j.id}
-                type="button"
-                onClick={() => setState((s) => openGallery(s, j.id))}
-                className={`rounded-xl border p-3 text-left ${
-                  state.selectedJobId === j.id
-                    ? "border-[var(--color-success)] bg-white"
-                    : "border-[var(--color-border)] bg-white"
-                }`}
-                data-testid={`qc-job-card-${j.jobNumber}`}
-              >
-                <div className="font-mono-ui text-lg">{j.jobNumber}</div>
-                <div className="text-sm text-[var(--color-muted)]">{j.customerName}</div>
-                <div className="mt-2 font-mono-ui text-xs">
-                  {j.photos.length} photos{j.photos.length === 0 ? " · Empty" : ""}
-                </div>
-                {j.photos.length > 0 && (
-                  <div className="mt-2 flex gap-1">
-                    {j.photos.slice(-4).map((p) => (
-                      <img
-                        key={p.id}
-                        src={p.src}
-                        alt=""
-                        className="h-10 w-10 rounded object-cover"
-                      />
-                    ))}
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
+          {state.mainView === "dent-claim" && kesslerJob && (
+            <DentClaimView
+              job={kesslerJob}
+              state={state}
+              onBack={() => setState((s) => setMainView(s, "capture"))}
+              onDraftReply={() => setState((s) => draftDentClaimReply(s))}
+              onApprove={() => setState((s) => approveShareEmail(s))}
+            />
+          )}
+
+          {state.mainView === "capture" && (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="qc-job-grid">
+              {jobs.map((j) => (
+                <JobFolderCard
+                  key={j.id}
+                  job={j}
+                  selected={state.selectedJobId === j.id}
+                  onOpen={() => setState((s) => openGallery(s, j.id))}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {galleryJob && (
+      {galleryJob && state.mainView === "capture" && (
         <GalleryModal
           job={galleryJob}
           shareDraft={state.shareDraft}
@@ -250,8 +259,6 @@ export function QcPhotosShell() {
           erpDetail={state.erpWriteDetail}
           erpAt={state.erpLastWriteAt}
           onClose={() => setState((s) => closeGallery(s))}
-          onShare={() => setState((s) => draftShareGallery(s, galleryJob.id))}
-          onApproveShare={() => setState((s) => approveShareEmail(s))}
           onErp={() => setState((s) => commitErpPhotoNote(s, galleryJob.id))}
         />
       )}
@@ -259,40 +266,99 @@ export function QcPhotosShell() {
   );
 }
 
-function DailyStrip({ state }: { state: ReturnType<typeof buildInitialQcPhotoDemoState> }) {
+function StatusPanel({
+  panel,
+  checklist,
+  phase,
+}: {
+  panel: ReturnType<typeof statusPanel>;
+  checklist?: Partial<Record<ChecklistViewId, boolean>>;
+  phase?: string;
+}) {
   return (
     <div
-      className="mb-4 flex flex-wrap gap-4 rounded-xl border border-[var(--color-border)] bg-white px-4 py-2 text-sm"
-      data-testid="qc-daily-strip"
+      className="mb-4 rounded-2xl border border-[var(--color-border)] bg-white px-5 py-5"
+      data-testid="qc-status-panel"
     >
-      <span>
-        <strong>{state.photosFiledToday}</strong> photos filed today
-      </span>
-      <span>
-        <strong>{state.unitsCompletedToday}</strong> units completed
-      </span>
-      <span>
-        <strong>{state.exceptions.filter((e) => !e.resolved).length}</strong> waiting for review
-      </span>
-      {state.offlineQueued > 0 && (
-        <span className="text-[var(--color-muted)]">{state.offlineQueued} offline queued</span>
-      )}
+      <div className="flex items-start gap-3">
+        {panel.showCheck ? (
+          <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-success-soft)] text-[var(--color-success)]">
+            ✓
+          </span>
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <p
+            className={`font-display leading-tight ${panel.muted ? "text-2xl text-[var(--color-muted)]" : "text-2xl text-[var(--color-ink)]"}`}
+            data-testid="qc-status-line"
+          >
+            {panel.primary}
+          </p>
+          {panel.secondary ? (
+            <p className="mt-2 font-display text-xl text-[var(--color-muted)]">{panel.secondary}</p>
+          ) : null}
+        </div>
+      </div>
+      {phase === "capturing" && checklist ? (
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--color-border)] pt-3" data-testid="qc-checklist-status">
+          {CHECKLIST_VIEWS.map((v) => (
+            <span
+              key={v.id}
+              className={`rounded-full px-2 py-0.5 text-[10px] ${
+                checklist[v.id]
+                  ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
+                  : "bg-[var(--color-surface-soft)] text-[var(--color-muted)]"
+              }`}
+            >
+              {checklist[v.id] ? "✓ " : ""}
+              {v.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function DemoBanner({ banner }: { banner: NonNullable<ReturnType<typeof buildInitialQcPhotoDemoState>["banner"]> }) {
-  const cls =
-    banner.tone === "error"
-      ? "border-[var(--color-error)] bg-[var(--color-error-soft)]"
-      : banner.tone === "warn"
-        ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]"
-        : "border-[var(--color-border)] bg-[var(--color-surface-soft)]";
+function JobFolderCard({
+  job,
+  selected,
+  onOpen,
+}: {
+  job: JobFolder;
+  selected: boolean;
+  onOpen: () => void;
+}) {
   return (
-    <div className={`mb-3 rounded-xl border px-4 py-3 text-sm ${cls}`} data-testid="qc-banner">
-      <strong>{banner.title}</strong>
-      <p className="mt-1 text-[var(--color-muted)]">{banner.detail}</p>
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`relative rounded-xl border p-3 text-left ${selected ? "border-[var(--color-success)]" : "border-[var(--color-border)]"} bg-white`}
+      data-testid={`qc-job-card-${job.jobNumber}`}
+    >
+      <span className="absolute right-3 top-3 font-mono-ui text-xs text-[var(--color-muted)]">
+        {job.photos.length === 0 ? "Empty" : `${job.photos.length} photos`}
+      </span>
+      <div className="flex items-center gap-2">
+        <FolderGlyph className="h-5 w-5 text-[var(--color-gold)]" />
+        <span className="font-mono-ui text-lg">{job.jobNumber}</span>
+      </div>
+      <div className="mt-1 text-sm text-[var(--color-muted)]">{job.customerName}</div>
+      {job.photos.length > 0 ? (
+        <div className="mt-3 flex gap-1">
+          {job.photos.slice(-4).map((p) => (
+            <QcPhotoImg
+              key={p.id}
+              src={p.src}
+              variant={p.imageVariant}
+              packagingOverlay={p.packagingOverlay}
+              className="h-11 w-11 rounded"
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-[var(--color-muted)]">No photos filed yet</p>
+      )}
+    </button>
   );
 }
 
@@ -319,49 +385,91 @@ function PhoneCapture({
 }) {
   const act = state.active;
   const phase = act?.phase ?? "await_tag";
-  const showTag = !act || phase === "await_tag" || phase === "reading_tag" || phase === "tag_blocked";
+  const showTag =
+    !act || phase === "await_tag" || phase === "reading_tag" || phase === "tag_blocked";
   const checklist = act?.checklistDone ?? {};
+  const lastPhoto = activeJob?.photos.filter((p) => p.unit === (act?.unit ?? 1)).at(-1);
 
   return (
     <div
-      className="mx-auto w-full max-w-[340px] rounded-[2rem] border-4 border-[var(--color-ink)] bg-[var(--color-ink)] p-2 shadow-lg"
+      className="mx-auto flex w-full max-w-[390px] flex-col rounded-[2.25rem] border-[10px] border-neutral-900 bg-neutral-900 p-1.5 shadow-xl"
       data-testid="qc-phone-frame"
     >
-      <div className="rounded-[1.5rem] bg-white p-3">
-        <p className="text-center font-mono-ui text-xs font-medium uppercase tracking-wide">Job tag first</p>
-        <div className="relative mt-2 aspect-[3/4] overflow-hidden rounded-xl bg-[var(--color-surface-soft)]">
-          <div className="pointer-events-none absolute inset-4 border-2 border-dashed border-[var(--color-gold)]" />
+      <div className="flex flex-col rounded-[1.65rem] bg-white px-3 pb-3 pt-2">
+        <div className="flex justify-center py-1">
+          <div className="h-5 w-24 rounded-full bg-neutral-200" aria-hidden />
+        </div>
+        <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-medium">
+          <CameraGlyph className="h-4 w-4" />
+          Job tag first
+        </div>
+
+        <div className="relative mt-2 aspect-[9/16] max-h-[520px] w-full overflow-hidden rounded-2xl bg-neutral-900">
+          <ViewfinderCorners />
           {showTag && (
-            <TagPaper phase={phase} />
+            <QcPhotoImg
+              src={TAG_VIEWFINDER_SRC}
+              className="absolute inset-0 h-full w-full opacity-95"
+            />
           )}
           {!showTag && phase === "tag_confirmed" && activeJob && (
-            <div className="flex h-full flex-col items-center justify-center p-4 text-center text-sm" data-testid="qc-tag-confirmed">
-              <p className="font-medium">{activeJob.jobNumber}</p>
-              <p className="text-[var(--color-muted)]">{activeJob.customerName}</p>
-              <p className="mt-2 font-mono-ui text-xs text-[var(--color-success)]" data-testid="qc-folder-path">
+            <div
+              className="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900/90 p-4 text-center text-sm text-white"
+              data-testid="qc-tag-confirmed"
+            >
+              <p className="text-lg font-medium">{activeJob.jobNumber}</p>
+              <p className="text-white/70">{activeJob.customerName}</p>
+              <p className="mt-2 font-mono-ui text-xs text-emerald-300" data-testid="qc-folder-path">
                 {act?.folderPath}
               </p>
-              <button type="button" className="demo-cta mt-4 rounded-lg px-3 py-2 text-xs" onClick={onConfirmTag}>
+              <button
+                type="button"
+                className="demo-cta mt-4 rounded-lg px-3 py-2 text-xs text-[var(--color-ink)]"
+                onClick={onConfirmTag}
+              >
                 Start unit photos
               </button>
             </div>
           )}
-          {phase === "capturing" && (
-            <img
-              src={state.lastThumbnailSrc ?? activeJob?.photos.at(-1)?.src}
-              alt=""
-              className="h-full w-full object-cover opacity-90"
+          {phase === "capturing" && lastPhoto && (
+            <QcPhotoImg
+              src={lastPhoto.src}
+              variant={lastPhoto.imageVariant}
+              packagingOverlay={lastPhoto.packagingOverlay}
+              className="absolute inset-0 h-full w-full"
+            />
+          )}
+          {(state.lastThumbnailSrc || lastPhoto) && phase === "capturing" && (
+            <QcPhotoImg
+              src={state.lastThumbnailSrc ?? lastPhoto!.src}
+              variant={lastPhoto?.imageVariant}
+              className="absolute bottom-3 left-3 h-14 w-14 rounded-lg border-2 border-white shadow"
             />
           )}
         </div>
-        {state.lastThumbnailSrc && phase === "capturing" && (
-          <img src={state.lastThumbnailSrc} alt="" className="mt-2 h-12 w-12 rounded object-cover" />
+
+        {phase === "capturing" && (
+          <div className="mt-2 flex flex-wrap justify-center gap-1" data-testid="qc-checklist">
+            {CHECKLIST_VIEWS.map((v) => (
+              <span
+                key={v.id}
+                className={`rounded-full px-2 py-0.5 text-[10px] ${
+                  checklist[v.id]
+                    ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
+                    : "bg-[var(--color-surface-soft)] text-[var(--color-muted)]"
+                }`}
+              >
+                {v.label}
+              </span>
+            ))}
+          </div>
         )}
+
         <div className="mt-3 flex justify-center">
           {showTag || phase === "tag_confirmed" ? (
             <button
               type="button"
-              className="h-14 w-14 rounded-full border-4 border-[var(--color-ink)] bg-white"
+              className="h-16 w-16 rounded-full border-4 border-neutral-900 bg-white ring-4 ring-neutral-200"
               onClick={phase === "await_tag" || phase === "tag_blocked" ? onShutterTag : onConfirmTag}
               data-testid="qc-shutter"
               aria-label="Shutter"
@@ -369,45 +477,45 @@ function PhoneCapture({
           ) : (
             <button
               type="button"
-              className="h-14 w-14 rounded-full border-4 border-[var(--color-ink)] bg-[var(--color-gold-soft)]"
+              className="h-16 w-16 rounded-full border-4 border-neutral-900 bg-[var(--color-gold-soft)] ring-4 ring-[var(--color-gold)]/40"
               onClick={onCapture}
               data-testid="qc-shutter"
               aria-label="Capture photo"
             />
           )}
         </div>
+
         {phase === "reading_tag" && (
           <p className="mt-2 text-center text-sm text-[var(--color-muted)]" data-testid="qc-reading-tag">
             Reading tag…
           </p>
         )}
+
         {phase === "tag_blocked" && (
           <div className="mt-2 space-y-2">
             <button type="button" className="demo-cta-secondary w-full rounded-lg py-2 text-xs" onClick={onRetakeTag}>
               Retake tag
             </button>
-            <button type="button" className="demo-cta w-full rounded-lg py-2 text-xs" onClick={onManualJob} data-testid="qc-manual-job">
+            <button
+              type="button"
+              className="demo-cta w-full rounded-lg py-2 text-xs"
+              onClick={onManualJob}
+              data-testid="qc-manual-job"
+            >
               Pick job manually
             </button>
           </div>
         )}
-        {phase === "capturing" && (
-          <ul className="mt-3 space-y-1 text-xs" data-testid="qc-checklist">
-            {CHECKLIST_VIEWS.map((v) => (
-              <li key={v.id} className={checklist[v.id] ? "text-[var(--color-success)]" : "text-[var(--color-muted)]"}>
-                {checklist[v.id] ? "✓" : "○"} {v.label}
-              </li>
-            ))}
-          </ul>
-        )}
+
         <button
           type="button"
-          className="demo-cta-secondary mt-3 w-full rounded-lg py-2 text-sm"
+          className="demo-cta-secondary mt-3 w-full rounded-lg py-2.5 text-sm font-medium"
           onClick={onNextUnit}
           data-testid="qc-next-unit"
         >
           Next unit
         </button>
+
         {state.pendingMoveCount != null && (
           <button
             type="button"
@@ -423,56 +531,58 @@ function PhoneCapture({
   );
 }
 
-function TagPaper({ phase }: { phase: string }) {
+function ViewfinderCorners() {
+  const c = "pointer-events-none absolute h-8 w-8 border-white";
   return (
-    <div className="flex h-full items-center justify-center p-3" data-testid="qc-tag-view">
-      <div className="rotate-[-2deg] rounded border border-[var(--color-border)] bg-white p-3 text-[10px] leading-snug shadow-sm">
-        <div className="font-bold tracking-wide">OAKMERE INDUSTRIAL</div>
-        <div className="mt-1 border-y border-[var(--color-ink)] py-1 text-center font-bold">QC READY TO SHIP</div>
-        <div className="mt-2 font-mono-ui">JOB NO. 24-127</div>
-        <div>PART UC-4824-3</div>
-        <div>UNIT 1 of 1</div>
-        <div className="mt-2">QC BY D.R.</div>
-        <div>DATE 1/7</div>
-        <div className="mt-2 inline-block rounded border-2 border-[var(--color-success)] px-2 font-bold text-[var(--color-success)]">
-          QC PASSED
-        </div>
-      </div>
-      {phase === "reading_tag" && <span className="sr-only">reading</span>}
-    </div>
+    <>
+      <div className={`${c} left-4 top-4 border-l-2 border-t-2`} />
+      <div className={`${c} right-4 top-4 border-r-2 border-t-2`} />
+      <div className={`${c} bottom-4 left-4 border-b-2 border-l-2`} />
+      <div className={`${c} bottom-4 right-4 border-b-2 border-r-2`} />
+    </>
   );
 }
 
-function OfficePanel({
+function OfficeView({
   state,
+  onBack,
   onReassign,
   onRetry,
 }: {
   state: QcPhotoDemoState;
+  onBack: () => void;
   onReassign: (photoId: string, toJobId: string) => void;
   onRetry: (id: string) => void;
 }) {
   const open = state.exceptions.filter((e) => !e.resolved);
   return (
-    <div className="mb-3 rounded-xl border border-[var(--color-gold)] bg-[var(--color-gold-soft)]/40 p-3 text-sm" data-testid="qc-office-panel">
-      <p className="font-medium">Exceptions (office only)</p>
+    <div className="rounded-2xl border border-[var(--color-gold)] bg-[var(--color-gold-soft)]/30 p-4" data-testid="qc-office-panel">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-display text-xl">Office review</h2>
+        <button type="button" className="text-sm underline" onClick={onBack}>
+          Back to folders
+        </button>
+      </div>
+      <p className="text-sm text-[var(--color-muted)]">
+        Exceptions only — human checks for dents, colour, and completeness (not automated defect detection).
+      </p>
       {open.length === 0 ? (
-        <p className="mt-1 text-[var(--color-muted)]">No open exceptions — checklist: dents, colour, completeness (human review).</p>
+        <p className="mt-4 text-sm">No open exceptions in the queue.</p>
       ) : (
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-4 space-y-3">
           {open.map((e) => (
-            <li key={e.id} className="rounded-lg bg-white p-2">
+            <li key={e.id} className="rounded-xl bg-white p-3 text-sm shadow-sm">
               <strong>{e.title}</strong>
-              <p className="text-xs text-[var(--color-muted)]">{e.detail}</p>
+              <p className="mt-1 text-xs text-[var(--color-muted)]">{e.detail}</p>
               {e.kind === "failed_upload" && e.photoIds?.[0] && (
-                <button type="button" className="mt-1 text-xs underline" onClick={() => onRetry(e.photoIds![0]!)}>
+                <button type="button" className="mt-2 text-xs underline" onClick={() => onRetry(e.photoIds![0]!)}>
                   Retry upload
                 </button>
               )}
               {e.photoIds?.[0] && e.kind !== "failed_upload" && (
                 <button
                   type="button"
-                  className="mt-1 text-xs underline"
+                  className="mt-2 text-xs underline"
                   data-testid="qc-reassign-btn"
                   onClick={() => onReassign(e.photoIds![0]!, "job-24-131")}
                 >
@@ -487,6 +597,87 @@ function OfficePanel({
   );
 }
 
+function DentClaimView({
+  job,
+  state,
+  onBack,
+  onDraftReply,
+  onApprove,
+}: {
+  job: JobFolder;
+  state: QcPhotoDemoState;
+  onBack: () => void;
+  onDraftReply: () => void;
+  onApprove: () => void;
+}) {
+  const unitPhotos = job.photos.filter((p) => p.unit === 1);
+
+  return (
+    <div className="space-y-4" data-testid="qc-dent-claim-view">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-xl">Dent claim · Kessler-Dunn</h2>
+        <button type="button" className="text-sm underline" onClick={onBack}>
+          Back to capture
+        </button>
+      </div>
+
+      <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm" data-testid="qc-dent-inbound">
+        <p className="font-mono-ui text-xs text-[var(--color-muted)]">Inbound · {QC_DENT_CLAIM_EMAIL_DATE}</p>
+        <p className="mt-1 font-medium">From: claims@kessler-dunn.example</p>
+        <p className="mt-1 font-medium">Subject: Dent on utility cart · Job 24-127 · serial 24127-01</p>
+        <p className="mt-3 leading-relaxed text-[var(--color-muted)]">
+          We received cart UC-4824-3 last week and found a new dent on the left panel. Please send proof of
+          condition at ship or discuss credit.
+        </p>
+      </article>
+
+      <p className="text-sm text-[var(--color-muted)]">
+        Search result for <strong>24-127</strong> — at-ship photos ({QC_SHIP_DATE_LABEL})
+      </p>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="qc-dent-gallery">
+        {unitPhotos.map((p) => (
+          <PhotoThumb key={p.id} photo={p} />
+        ))}
+      </div>
+
+      {!state.shareDraft && (
+        <button type="button" className="demo-cta rounded-lg px-4 py-2 text-sm" onClick={onDraftReply} data-testid="qc-dent-draft-reply">
+          Draft reply with gallery link
+        </button>
+      )}
+
+      {state.shareDraft && !state.shareDraft.approved && (
+        <ShareDraftPanel draft={state.shareDraft} onApprove={onApprove} testId="qc-dent-reply-draft" />
+      )}
+
+      {state.shareDraft?.approved && (
+        <p className="text-sm text-[var(--color-success)]">
+          Approved — see{" "}
+          <Link href="/outbox" className="underline" data-testid="qc-dent-outbox-link">
+            Outbox
+          </Link>
+          .
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PhotoThumb({ photo }: { photo: QcPhoto }) {
+  return (
+    <div className="text-[10px]">
+      <QcPhotoImg
+        src={photo.src}
+        variant={photo.imageVariant}
+        packagingOverlay={photo.packagingOverlay}
+        className="aspect-square w-full rounded-lg"
+      />
+      <span className="mt-0.5 block font-mono-ui">{formatDemoDateTime(photo.capturedAtIso)}</span>
+    </div>
+  );
+}
+
 function GalleryModal({
   job,
   shareDraft,
@@ -494,8 +685,6 @@ function GalleryModal({
   erpDetail,
   erpAt,
   onClose,
-  onShare,
-  onApproveShare,
   onErp,
 }: {
   job: JobFolder;
@@ -504,13 +693,11 @@ function GalleryModal({
   erpDetail: string | null;
   erpAt: string | null;
   onClose: () => void;
-  onShare: () => void;
-  onApproveShare: () => void;
   onErp: () => void;
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="qc-gallery">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-xl bg-white p-4">
+      <Card>
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-display text-xl">
@@ -524,40 +711,83 @@ function GalleryModal({
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {job.photos.map((p) => (
-            <div key={p.id} className="text-xs">
-              <img src={p.src} alt="" className="aspect-square w-full rounded object-cover" />
-              <span className="font-mono-ui">{formatDemoDateTime(p.capturedAtIso).split("·")[1]?.trim()}</span>
-            </div>
+            <PhotoThumb key={p.id} photo={p} />
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="demo-cta-secondary rounded-lg px-3 py-2 text-sm" onClick={onShare} data-testid="qc-share-gallery">
-            Share gallery with customer
-          </button>
           <button type="button" className="demo-cta-secondary rounded-lg px-3 py-2 text-sm" onClick={onErp} data-testid="qc-erp-write">
             Write ERP photo note
           </button>
         </div>
-        {shareDraft && !shareDraft.approved && (
-          <ShareDraftPanel draft={shareDraft} onApprove={onApproveShare} />
-        )}
+        {shareDraft && !shareDraft.approved && <ShareDraftPanel draft={shareDraft} onApprove={() => {}} />}
         {(erpStatus === "success" || erpStatus === "timeout") && (
           <ErpNoteCard status={erpStatus} detail={erpDetail} at={erpAt} onRetry={onErp} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }
 
-function ShareDraftPanel({ draft, onApprove }: { draft: ShareEmailDraft; onApprove: () => void }) {
+function Card({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-4 rounded-xl border border-[var(--color-border)] p-3" data-testid="qc-share-draft">
-      <p className="text-xs text-[var(--color-muted)]">To {draft.to}</p>
-      <p className="text-sm font-medium">{draft.subject}</p>
-      <div className="mt-2 rounded bg-[var(--color-surface-soft)] p-3 text-sm" dangerouslySetInnerHTML={{ __html: draft.bodyHtml }} />
-      <button type="button" className="demo-cta mt-3 rounded-lg px-4 py-2 text-sm" onClick={onApprove} data-testid="qc-approve-share">
+    <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-xl bg-white p-4">{children}</div>
+  );
+}
+
+function ShareDraftPanel({
+  draft,
+  onApprove,
+  testId = "qc-share-draft",
+}: {
+  draft: ShareEmailDraft;
+  onApprove: () => void;
+  testId?: string;
+}) {
+  return (
+    <div className="mt-4 rounded-xl border border-[var(--color-border)] p-4" data-testid={testId}>
+      <p className="font-mono-ui text-xs text-[var(--color-muted)]">To: {draft.to}</p>
+      <p className="mt-1 text-sm font-medium">Subject: {draft.subject}</p>
+      <div
+        className="mt-3 rounded-lg bg-[var(--color-surface-soft)] p-4 text-sm leading-relaxed"
+        dangerouslySetInnerHTML={{ __html: draft.bodyHtml }}
+      />
+      <button type="button" className="demo-cta mt-4 rounded-lg px-4 py-2 text-sm" onClick={onApprove} data-testid="qc-approve-share">
         Approve email
       </button>
+    </div>
+  );
+}
+
+function DailyStrip({ state }: { state: QcPhotoDemoState }) {
+  return (
+    <div
+      className="mb-4 flex flex-wrap gap-4 rounded-xl border border-[var(--color-border)] bg-white px-4 py-2 text-sm"
+      data-testid="qc-daily-strip"
+    >
+      <span>
+        <strong>{state.photosFiledToday}</strong> photos filed today
+      </span>
+      <span>
+        <strong>{state.unitsCompletedToday}</strong> units completed
+      </span>
+      <span>
+        <strong>{state.exceptions.filter((e) => !e.resolved).length}</strong> waiting for review
+      </span>
+    </div>
+  );
+}
+
+function DemoBanner({ banner }: { banner: NonNullable<QcPhotoDemoState["banner"]> }) {
+  const cls =
+    banner.tone === "error"
+      ? "border-[var(--color-error)] bg-[var(--color-error-soft)]"
+      : banner.tone === "warn"
+        ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]"
+        : "border-[var(--color-border)] bg-[var(--color-surface-soft)]";
+  return (
+    <div className={`mb-3 rounded-xl border px-4 py-3 text-sm ${cls}`} data-testid="qc-banner">
+      <strong>{banner.title}</strong>
+      <p className="mt-1 text-[var(--color-muted)]">{banner.detail}</p>
     </div>
   );
 }
@@ -595,5 +825,21 @@ function ErpNoteCard({
         </div>
       )}
     </div>
+  );
+}
+
+function FolderGlyph({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+      <path d="M3 6a2 2 0 0 1 2-2h3.5l1.5 1.5H15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" />
+    </svg>
+  );
+}
+
+function CameraGlyph({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+      <path d="M3 4.5h2l1-1h4l1 1h2A1.5 1.5 0 0 1 14.5 6v6a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 2 12V6A1.5 1.5 0 0 1 3.5 4.5H3zm5 1.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+    </svg>
   );
 }

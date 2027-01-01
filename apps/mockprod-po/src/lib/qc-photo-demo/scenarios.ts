@@ -108,14 +108,17 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
         },
       ],
       officeOpen: true,
+      mainView: "office",
     };
   }
   if (id === "erp-timeout") {
     return {
       ...base,
+      mainView: "capture",
       galleryJobId: "job-24-131",
       selectedJobId: "job-24-131",
       erpSimulateTimeout: true,
+      shareDraft: null,
     };
   }
   if (id === "offline-queue") {
