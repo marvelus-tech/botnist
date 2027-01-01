@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extractPoFromPdf } from "@/lib/xai-extract";
+import { dateColumnValue } from "@/lib/db-dates";
 import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { validatePurchaseOrder, defaultEmailDraft } from "@/lib/validation";
 import { logActivity, logPipeline } from "@/lib/audit";
@@ -118,13 +119,13 @@ export async function POST(_request: Request, { params }: Params) {
     .update({
       status: "needs_review",
       po_number: extracted.po_number,
-      po_date: extracted.po_date,
+      po_date: dateColumnValue(extracted.po_date),
       customer_id: matchedCustomer?.id ?? null,
       buyer_name: extracted.buyer_name,
       buyer_email: extracted.buyer_email,
       bill_to: extracted.bill_to,
       ship_to: extracted.ship_to,
-      requested_ship_date: extracted.requested_ship_date,
+      requested_ship_date: dateColumnValue(extracted.requested_ship_date),
       subtotal: extracted.subtotal,
       tax: extracted.tax,
       freight: extracted.freight,

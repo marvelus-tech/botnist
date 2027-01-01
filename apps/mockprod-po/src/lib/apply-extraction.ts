@@ -7,6 +7,7 @@ import {
   isolateDemoValidationChips,
   shouldRunDuplicateCheck,
 } from "@/lib/demo-validation";
+import { dateColumnValue } from "@/lib/db-dates";
 import { filterDuplicatePoMatches } from "@/lib/duplicate-po-match";
 import { defaultEmailDraft, validatePurchaseOrder } from "@/lib/validation";
 
@@ -72,18 +73,18 @@ export async function applyExtractionToOrder(
 
   const aiReadMs = opts?.aiReadMs ?? 2400;
 
-  await admin
+  const { error: updateError } = await admin
     .from("purchase_orders")
     .update({
       status: "needs_review",
       po_number: extracted.po_number,
-      po_date: extracted.po_date,
+      po_date: dateColumnValue(extracted.po_date),
       customer_id: matchedCustomer?.id ?? null,
       buyer_name: extracted.buyer_name,
       buyer_email: extracted.buyer_email,
       bill_to: extracted.bill_to,
       ship_to: extracted.ship_to,
-      requested_ship_date: extracted.requested_ship_date,
+      requested_ship_date: dateColumnValue(extracted.requested_ship_date),
       subtotal: extracted.subtotal,
       tax: extracted.tax,
       freight: extracted.freight,
@@ -96,6 +97,9 @@ export async function applyExtractionToOrder(
       token_output: 0,
     })
     .eq("id", orderId);
+  if (updateError) {
+    throw new Error(updateError.message);
+  }
 
   await logPipeline(
     orderId,

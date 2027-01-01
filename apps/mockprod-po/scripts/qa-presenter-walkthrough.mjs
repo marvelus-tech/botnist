@@ -599,20 +599,30 @@ async function main() {
         blocked,
       },
     );
-    await page.getByTestId("review-queue-ship-date").fill("2026-12-20");
-    await page.getByTestId("review-queue-ship-zip").fill("97201");
-    await page.waitForTimeout(400);
-    await waitApproveEnabled(60_000);
-    const shipDateCls2 = await pillClass(shell, "Ship date");
-    const shipToCls2 = await pillClass(shell, "Ship-to");
-    await record(
-      "F",
-      "F-review-queue-resolved",
-      "Inline fixes turn Ship date and Ship-to green; Approve enabled",
-      shipDateCls2.includes("color-success") &&
-        shipToCls2.includes("color-success"),
-      { shipDateCls2, shipToCls2 },
-    );
+    if (banner && contentOk) {
+      await page.getByTestId("review-queue-ship-date").fill("2026-12-20");
+      await page.getByTestId("review-queue-ship-zip").fill("97201");
+      await page.waitForTimeout(400);
+      await waitApproveEnabled(60_000);
+      const shipDateCls2 = await pillClass(shell, "Ship date");
+      const shipToCls2 = await pillClass(shell, "Ship-to");
+      await record(
+        "F",
+        "F-review-queue-resolved",
+        "Inline fixes turn Ship date and Ship-to green; Approve enabled",
+        shipDateCls2.includes("color-success") &&
+          shipToCls2.includes("color-success"),
+        { shipDateCls2, shipToCls2 },
+      );
+    } else {
+      await record(
+        "F",
+        "F-review-queue-resolved",
+        "Inline fixes turn Ship date and Ship-to green; Approve enabled",
+        false,
+        "skipped: fixture did not load",
+      );
+    }
     await goHome();
     await ensurePresenterOn();
   }
