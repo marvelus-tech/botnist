@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+
+export const dynamic = "force-dynamic";
 import { CustomerPOsShell } from "@/components/customer-pos/CustomerPOsShell";
 import { estimateTokenCostUsd } from "@/lib/cost";
 import { fetchLatestOrder, fetchOrder, fetchPipelineLogs } from "@/lib/data";
