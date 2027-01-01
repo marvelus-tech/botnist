@@ -71,7 +71,10 @@ body {
 
 .demo-source-doc-root {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
+  align-items: stretch;
 }
 
 .demo-source-doc-root .po-source-paper,
@@ -80,8 +83,8 @@ body {
 .demo-source-doc-root .po-source-scan-wrap {
   width: 100%;
   max-width: none;
-  flex: 1;
-  min-height: min(72vh, 100%);
+  flex: 1 1 auto;
+  min-height: calc(100% - 0.5rem);
   margin-inline: auto;
 }
 

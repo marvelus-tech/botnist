@@ -416,22 +416,28 @@ export function ReviewClient({
                       </td>
                       <td className="p-2">{line.unit ?? "EA"}</td>
                       <td className="p-2 text-right">
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="w-20 bg-transparent text-right"
-                          value={line.unit_price}
-                          onChange={(e) =>
-                            patchForm((f) => {
-                              const lines = [...f.lines];
-                              lines[idx] = {
-                                ...line,
-                                unit_price: Number(e.target.value),
-                              };
-                              return { ...f, lines };
-                            })
-                          }
-                        />
+                        {demoMode ? (
+                          <span className="font-mono-ui">
+                            {money(line.unit_price)}
+                          </span>
+                        ) : (
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="w-20 bg-transparent text-right"
+                            value={line.unit_price}
+                            onChange={(e) =>
+                              patchForm((f) => {
+                                const lines = [...f.lines];
+                                lines[idx] = {
+                                  ...line,
+                                  unit_price: Number(e.target.value),
+                                };
+                                return { ...f, lines };
+                              })
+                            }
+                          />
+                        )}
                       </td>
                       <td className="p-2 text-right font-mono-ui">
                         {money(line.line_total)}
