@@ -8,6 +8,7 @@ import { vendorHighlightHtml } from "@/lib/vendor-demo/highlight";
 import { buildOutboundPo } from "@/lib/vendor-demo/outbound-po";
 import { buildOrderTimeline } from "@/lib/vendor-demo/timeline";
 import { sampleBatchQueue } from "@/lib/vendor-demo/batch-queue";
+import { OAKMERE_COLLEAGUE } from "@/lib/vendor-demo/operators";
 import { vendorById } from "@/lib/vendor-demo/vendors";
 import type {
   BatchPoDraft,
@@ -58,12 +59,12 @@ I'm following up on purchase order PO-45208 sent Mon, Jan 4 for powder coat on 1
 Could you confirm receipt and your promised ship date?
 
 Thank you,
-Alex Mercer
-Oakmere Industrial Supply`,
+Dana Reeves
+Oakmere Industrial`,
     bodyHtml: `<p>Hi Ray,</p>
 <p>I'm following up on purchase order ${vendorHighlightHtml("PO-45208")} sent ${vendorHighlightHtml("Mon, Jan 4")} for powder coat on 120 utility cart frames. We need finished parts back by ${vendorHighlightHtml("Fri, Jan 9")} to hold job ${vendorHighlightHtml("UC-120")} (production starts ${vendorHighlightHtml("Mon, Jan 11")}).</p>
 <p>Could you confirm receipt and your promised ship date?</p>
-<p>Thank you,<br/>Alex Mercer<br/>Oakmere Industrial Supply</p>`,
+<p>Thank you,<br/>Dana Reeves<br/>Oakmere Industrial</p>`,
   };
 }
 
@@ -116,13 +117,13 @@ export function vagueAckReply(poNumber: string): SupplierReplyEmail {
   };
 }
 
-export function tollandPartialReply(poNumber: string): SupplierReplyEmail {
+export function brackwellPartialReply(poNumber: string): SupplierReplyEmail {
   return {
-    id: "reply-partial-tolland",
+    id: "reply-partial-brackwell",
     subject: `Re: ${poNumber} — staggered release`,
-    from: "nina@tollandfastener.example",
+    from: "jordan@brackwellsteel.example",
     receivedAt: "2027-01-06T08:22:00-05:00",
-    bodyText: `Alex — we can do 400 of 500 this week on the first release; balance ships Monday, Jan 19.`,
+    bodyText: `Dana — we can do 400 of 500 this week on the first release; balance ships Monday, Jan 19.`,
     matchedPoNumber: poNumber,
     extracted: {
       promisedDispatchDate: "2027-01-09",
@@ -229,8 +230,9 @@ function baseOrders(): VendorOrder[] {
       followUpDraft: null,
       followedUpAt: null,
       draftCancelledNotice: null,
-      assignedToName: "Alex Mercer",
-      assignedToEmail: "alex@oakmere.example",
+      assignedToName: OAKMERE_COLLEAGUE.name,
+      assignedToEmail: OAKMERE_COLLEAGUE.email,
+      reassignedToDana: false,
       erpWriteStatus: "synced",
       erpConfirmedShipDate: "2027-01-12",
       erpLastWriteAt: erpWriteAt,
@@ -287,18 +289,19 @@ function baseOrders(): VendorOrder[] {
       followUpDraft: null,
       followedUpAt: null,
       draftCancelledNotice: null,
-      assignedToName: "Alex Mercer",
-      assignedToEmail: "alex@oakmere.example",
+      assignedToName: OAKMERE_COLLEAGUE.name,
+      assignedToEmail: OAKMERE_COLLEAGUE.email,
+      reassignedToDana: false,
       erpWriteStatus: "synced",
       erpConfirmedShipDate: "2027-01-08",
       erpLastWriteAt: "2027-01-05T10:12:00-05:00",
       reviewIssues: [],
     },
     {
-      id: "vo-tolland-45209",
-      vendorId: tolland.id,
+      id: "vo-brackwell-45209",
+      vendorId: vendorById("brackwell").id,
       poNumber: "PO-45209",
-      category: tolland.category,
+      category: vendorById("brackwell").category,
       sentDate: "2027-01-05",
       status: "needs_review",
       statusTile: "alert",
@@ -308,30 +311,31 @@ function baseOrders(): VendorOrder[] {
       quietDays: businessDaysBetween("2027-01-05"),
       job: {
         jobCode: "UC-120",
-        jobLabel: "Cart frame fasteners",
+        jobLabel: "Cart deck plates",
         needByDate: needBy,
-        impactSummary: "500 bolt sleeves",
+        impactSummary: "500 × 14ga deck blanks",
       },
-      orderEmailSubject: "PO-45209 — bolt sleeves",
-      orderEmailPreview: "PO-45209 attached for 500 sleeves…",
+      orderEmailSubject: "PO-45209 — deck plates UC-120",
+      orderEmailPreview: "PO-45209 attached for 500 deck blanks…",
       confirmationSnippet: null,
       outboundPo: buildOutboundPo(
-        [{ sku: "SLV-M10", description: "M10 bolt sleeve", qty: 500, unitPrice: 1.15 }],
+        [{ sku: "PLT-14GA", description: "14ga deck blank 24×36", qty: 500, unitPrice: 18.4 }],
         needBy,
       ),
       orderEmail: {
-        subject: "PO-45209 — bolt sleeves",
-        toEmail: tolland.contactEmail,
-        bodyPreview: "Nina — PO-45209 attached. Need full qty by Jan 11 if possible.",
-        attachmentName: "Oakmere-PO-45209-Tolland.pdf",
+        subject: "PO-45209 — deck plates UC-120",
+        toEmail: vendorById("brackwell").contactEmail,
+        bodyPreview: "Jordan — PO-45209 attached. Need full qty by Jan 11 if possible.",
+        attachmentName: "Oakmere-PO-45209-Brackwell.pdf",
       },
       timeline: [],
-      reply: tollandPartialReply("PO-45209"),
+      reply: brackwellPartialReply("PO-45209"),
       followUpDraft: null,
       followedUpAt: null,
       draftCancelledNotice: null,
-      assignedToName: "Alex Mercer",
-      assignedToEmail: "alex@oakmere.example",
+      assignedToName: OAKMERE_COLLEAGUE.name,
+      assignedToEmail: OAKMERE_COLLEAGUE.email,
+      reassignedToDana: false,
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
@@ -373,8 +377,9 @@ function baseOrders(): VendorOrder[] {
       followUpDraft: null,
       followedUpAt: null,
       draftCancelledNotice: null,
-      assignedToName: "Alex Mercer",
-      assignedToEmail: "alex@oakmere.example",
+      assignedToName: OAKMERE_COLLEAGUE.name,
+      assignedToEmail: OAKMERE_COLLEAGUE.email,
+      reassignedToDana: false,
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
@@ -417,8 +422,9 @@ function baseOrders(): VendorOrder[] {
       followUpDraft: followUpForFennimore(),
       followedUpAt: null,
       draftCancelledNotice: null,
-      assignedToName: "Alex Mercer",
-      assignedToEmail: "alex@oakmere.example",
+      assignedToName: OAKMERE_COLLEAGUE.name,
+      assignedToEmail: OAKMERE_COLLEAGUE.email,
+      reassignedToDana: false,
       erpWriteStatus: "idle",
       erpConfirmedShipDate: null,
       erpLastWriteAt: null,
@@ -432,18 +438,20 @@ function baseOrders(): VendorOrder[] {
 export function computeSummary(orders: VendorOrder[]) {
   let confirmed = 0;
   let waiting = 0;
+  let needsReview = 0;
   let quiet = 0;
   let overdue = 0;
   for (const o of orders) {
     if (o.status === "confirmed" || o.status === "followed_up") confirmed += 1;
     if (o.status === "waiting") waiting += 1;
+    if (o.status === "needs_review") needsReview += 1;
     if (o.status === "quiet") {
       quiet += 1;
       overdue += 1;
     }
     if (o.status === "needs_review" || o.status === "bounced") overdue += 1;
   }
-  return { confirmed, waiting, quiet, overdue };
+  return { confirmed, waiting, needsReview, quiet, overdue };
 }
 
 export function sortOrders(orders: VendorOrder[]): VendorOrder[] {

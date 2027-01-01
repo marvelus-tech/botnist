@@ -7,7 +7,10 @@ import { applyVendorScenario } from "@/lib/vendor-demo/scenarios";
 test("baseline summary matches header pills", () => {
   const s = buildInitialVendorDemoState();
   assert.equal(s.summary.confirmed, 2);
+  assert.equal(s.summary.waiting, 1);
+  assert.equal(s.summary.needsReview, 1);
   assert.equal(s.summary.quiet, 1);
+  assert.ok(s.orders.some((o) => o.vendorId === "brackwell"));
   assert.ok(s.orders.some((o) => o.poNumber === "PO-45208" && o.status === "quiet"));
 });
 

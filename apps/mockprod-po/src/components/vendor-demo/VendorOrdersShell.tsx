@@ -4,9 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { VendorBatchQueueSection } from "@/components/vendor-demo/VendorBatchQueueSection";
 import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
 import { VendorFolderTimeline } from "@/components/vendor-demo/VendorFolderTimeline";
-import { OrderEmailPreview } from "@/components/vendor-demo/OrderEmailPreview";
-import { SupplierPoPreview } from "@/components/vendor-demo/SupplierPoPreview";
 import { VENDOR_DEMO_STORAGE_KEY, VENDOR_PRESENTER_KEY } from "@/lib/vendor-demo/constants";
+import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import { demoTodayLabel, formatSentLabel } from "@/lib/vendor-demo/dates";
 import { buildInitialVendorDemoState } from "@/lib/vendor-demo/fixtures";
 import {
@@ -14,7 +13,8 @@ import {
   approveBatchRow,
   approveFollowUp,
   dismissUndo,
-  reassignOrder,
+  reassignOrderToDana,
+  undoReassignToDana,
   resolveReviewIssue,
   retryErp,
   selectOrder,
@@ -200,9 +200,15 @@ export function VendorOrdersShell() {
             {inboxLabel}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-testid="vendor-summary-pills">
           <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-1 font-mono-ui text-xs text-[var(--color-success)]">
             {state.summary.confirmed} confirmed
+          </span>
+          <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
+            {state.summary.waiting} waiting
+          </span>
+          <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
+            {state.summary.needsReview} needs review
           </span>
           <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
             {state.summary.quiet} quiet
@@ -351,70 +357,108 @@ export function VendorOrdersShell() {
                 </div>
               ) : null}
 
-              {selected.reviewIssues.length > 0 ? (
+              {selected.reviewIssues.includes("partial_quantity") ? (
+                <div
+                  data-testid="vendor-issue-banner"
+                  className="rounded-xl border border-[var(--color-gold)] bg-[var(--color-gold-soft)] px-4 py-3 text-sm"
+                >
+                  <p className="font-medium">{ISSUE_COPY.partial_quantity.title}</p>
+                  <p className="mt-1 text-[var(--color-muted)]">
+                    Jordan confirmed 400 of 500; balance ships Monday, Jan 19.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="demo-cta rounded-lg px-3 py-1.5 text-sm"
+                      data-testid="vendor-fix-accept-partial"
+                      onClick={() =>
+                        setState((s) =>
+                          resolveReviewIssue(s, selected.id, "accept-partial"),
+                        )
+                      }
+                    >
+                      Accept 400 now, balance Jan 19
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-[var(--color-line)] bg-white px-3 py-1.5 text-sm"
+                      data-testid="vendor-fix-hold-full"
+                      onClick={() =>
+                        setState((s) => resolveReviewIssue(s, selected.id, "hold-full"))
+                      }
+                    >
+                      Hold for full quantity
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {selected.reviewIssues.filter((i) => i !== "partial_quantity").length > 0 ? (
                 <div
                   data-testid="vendor-issue-banner"
                   className="rounded-xl border border-[var(--color-error)] bg-[var(--color-error-soft)] px-4 py-3 text-sm"
                 >
-                  {selected.reviewIssues.map((issue) => {
-                    const copy = ISSUE_COPY[issue];
-                    const border =
-                      copy.tone === "warn"
-                        ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]"
-                        : "border-[var(--color-error)] bg-[var(--color-error-soft)]";
-                    return (
-                      <div key={issue} className={`rounded-lg border px-3 py-2 ${border}`}>
-                        <p className="font-medium">{copy.title}</p>
-                        <p className="mt-1 text-[var(--color-muted)]">{copy.fix}</p>
-                        {issue === "wrong_po_match" ? (
-                          <button
-                            type="button"
-                            className="mt-2 text-sm underline"
-                            data-testid="vendor-fix-rematch"
-                            onClick={() =>
-                              setState((s) => resolveReviewIssue(s, selected.id, "rematch"))
-                            }
-                          >
-                            Re-link to {selected.poNumber}
-                          </button>
-                        ) : null}
-                        {issue === "date_past_job" || issue === "partial_quantity" ? (
-                          <button
-                            type="button"
-                            className="mt-2 text-sm underline"
-                            data-testid="vendor-fix-accept"
-                            onClick={() =>
-                              setState((s) => resolveReviewIssue(s, selected.id, "accept"))
-                            }
-                          >
-                            Accept and write ERP
-                          </button>
-                        ) : null}
-                        {issue === "bounced_email" ? (
-                          <button
-                            type="button"
-                            className="mt-2 text-sm underline"
-                            data-testid="vendor-fix-email"
-                            onClick={() =>
-                              setState((s) => resolveReviewIssue(s, selected.id, "fix-email"))
-                            }
-                          >
-                            Update contact
-                          </button>
-                        ) : null}
-                        {issue === "erp_timeout" ? (
-                          <button
-                            type="button"
-                            className="mt-2 text-sm underline"
-                            data-testid="vendor-erp-retry"
-                            onClick={() => setState((s) => retryErp(s, selected.id))}
-                          >
-                            Retry safely
-                          </button>
-                        ) : null}
-                      </div>
-                    );
-                  })}
+                  {selected.reviewIssues
+                    .filter((i) => i !== "partial_quantity")
+                    .map((issue) => {
+                      const copy = ISSUE_COPY[issue];
+                      return (
+                        <div key={issue}>
+                          <p className="font-medium">{copy.title}</p>
+                          <p className="mt-1 text-[var(--color-muted)]">{copy.fix}</p>
+                          {issue === "wrong_po_match" ? (
+                            <button
+                              type="button"
+                              className="mt-2 text-sm underline"
+                              data-testid="vendor-fix-rematch"
+                              onClick={() =>
+                                setState((s) =>
+                                  resolveReviewIssue(s, selected.id, "rematch"),
+                                )
+                              }
+                            >
+                              Re-link to {selected.poNumber}
+                            </button>
+                          ) : null}
+                          {issue === "date_past_job" ? (
+                            <button
+                              type="button"
+                              className="mt-2 text-sm underline"
+                              data-testid="vendor-fix-accept"
+                              onClick={() =>
+                                setState((s) => resolveReviewIssue(s, selected.id, "accept"))
+                              }
+                            >
+                              Accept and write ERP
+                            </button>
+                          ) : null}
+                          {issue === "bounced_email" ? (
+                            <button
+                              type="button"
+                              className="mt-2 text-sm underline"
+                              data-testid="vendor-fix-email"
+                              onClick={() =>
+                                setState((s) =>
+                                  resolveReviewIssue(s, selected.id, "fix-email"),
+                                )
+                              }
+                            >
+                              Update contact
+                            </button>
+                          ) : null}
+                          {issue === "erp_timeout" ? (
+                            <button
+                              type="button"
+                              className="mt-2 text-sm underline"
+                              data-testid="vendor-erp-retry"
+                              onClick={() => setState((s) => retryErp(s, selected.id))}
+                            >
+                              Retry safely
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                 </div>
               ) : null}
 
@@ -422,18 +466,30 @@ export function VendorOrdersShell() {
                 <span data-testid="vendor-assignment">
                   Assigned to {selected.assignedToName} ({selected.assignedToEmail})
                 </span>
-                <button
-                  type="button"
-                  className="underline"
-                  data-testid="vendor-reassign"
-                  onClick={() =>
-                    setState((s) =>
-                      reassignOrder(s, selected.id, "Dana Mercer", "dana@oakmere.example"),
-                    )
-                  }
-                >
-                  Alex is out today → reassign to Dana
-                </button>
+                {selected.reassignedToDana ? (
+                  <span data-testid="vendor-reassign-status">
+                    Reassigned to {OAKMERE_OPERATOR.name} ·{" "}
+                    <button
+                      type="button"
+                      className="underline"
+                      data-testid="vendor-reassign-undo"
+                      onClick={() =>
+                        setState((s) => undoReassignToDana(s, selected.id))
+                      }
+                    >
+                      Undo
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="underline"
+                    data-testid="vendor-reassign"
+                    onClick={() => setState((s) => reassignOrderToDana(s, selected.id))}
+                  >
+                    Alex is out today → reassign to Dana
+                  </button>
+                )}
               </div>
 
               {selected.followUpDraft ? (
@@ -561,12 +617,6 @@ export function VendorOrdersShell() {
                 </div>
               ) : null}
 
-              {openFolderId === selected.id ? (
-                <div className="space-y-3" data-testid="vendor-outbound-docs">
-                  <SupplierPoPreview draft={selected} />
-                  <OrderEmailPreview {...selected.orderEmail} />
-                </div>
-              ) : null}
 
               {selected.erpWriteStatus !== "idle" ||
               selected.status === "confirmed" ||

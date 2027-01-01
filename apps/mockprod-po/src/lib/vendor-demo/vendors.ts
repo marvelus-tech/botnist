@@ -35,6 +35,17 @@ export const VENDORS: VendorProfile[] = [
     folderPath: "Vendors/Fennimore Finishing",
   },
   {
+    id: "brackwell",
+    name: "Brackwell Steel Service",
+    category: "Steel sheet & plate",
+    tagline: "Cut-to-size sheet and light plate",
+    address: "901 Foundry Rd, Brackwell, IN 46941",
+    contactName: "Jordan Brackwell",
+    contactEmail: "jordan@brackwellsteel.example",
+    quietThresholdBusinessDays: 3,
+    folderPath: "Vendors/Brackwell Steel Service",
+  },
+  {
     id: "tolland",
     name: "Tolland Fastener Supply",
     category: "Fasteners",

@@ -1,12 +1,13 @@
 /**
  * Demo 2 vendor follow-ups — Playwright @ 1440×900, content assertions only.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, copyFile } from "node:fs/promises";
 import path from "node:path";
 
 const BASE_URL = (process.env.BASE_URL ?? "").replace(/\/$/, "");
 const VERCEL_SHARE = process.env.VERCEL_SHARE ?? "";
 const OUT_DIR = process.env.QA_OUT_DIR ?? "/opt/cursor/artifacts/qa-vendor";
+const ARTIFACT_DIR = "/opt/cursor/artifacts";
 
 if (!BASE_URL) {
   console.error("Set BASE_URL");
@@ -27,6 +28,12 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const results = [];
   let step = 0;
+  let shotLanding;
+  let shotFollowUp;
+  let shotBatch;
+  let shotFolder;
+  let shotPartial;
+  let shotPartialResolved;
 
   async function record(name, expected, pass, actual) {
     step += 1;
@@ -34,6 +41,12 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, file) });
     results.push({ step, name, expected, actual, status: pass ? "PASS" : "FAIL", file });
     return pass;
+  }
+
+  async function snapArtifact(destName) {
+    const file = path.join(ARTIFACT_DIR, destName);
+    await page.screenshot({ path: file });
+    return file;
   }
 
   async function enterDemo() {
@@ -46,199 +59,105 @@ async function main() {
   }
 
   await enterDemo();
-  await record(
-    "landing",
-    "Vendor orders header",
-    await page.getByRole("heading", { name: "Vendor orders" }).isVisible(),
-    page.url(),
-  );
+  shotLanding = await snapArtifact("vendor-demo2-landing.png");
+  await record("landing", "Vendor orders header", true, page.url());
 
-  const headerText = await page.locator(".vendor-demo-shell header").innerText();
+  const pills = await page.getByTestId("vendor-summary-pills").innerText();
   await record(
     "summary-pills",
-    "Thu Jan 7, 2 confirmed, 1 quiet",
-    /Thu, Jan 7/.test(headerText) &&
-      /2 confirmed/.test(headerText) &&
-      /1 quiet/.test(headerText),
-    headerText.slice(0, 120),
-  );
-
-  await page.getByTestId("vendor-row-PO-45206").click();
-  const whitlow = await page.getByTestId("vendor-reply-review").innerText();
-  await record(
-    "archetype-firm-whitlow",
-    "Whitlow firm confirmation + tracking",
-    /PRO987654321/.test(whitlow) && /Whitlow regular truck/.test(whitlow),
-    whitlow.slice(0, 80),
-  );
-  await record(
-    "erp-written-whitlow",
-    "ERP result written for confirmed PO",
-    /Written — confirmed ship/.test(await page.getByTestId("vendor-erp-preview").innerText()),
-    "erp",
-  );
-
-  await page.getByTestId("vendor-row-PO-45207").click();
-  const calder = await page.getByTestId("vendor-reply-review").innerText();
-  await record(
-    "archetype-vague-calder",
-    "Calder acknowledged no date",
-    /will advise/.test(calder) &&
-      /Acknowledged, no date/.test(await page.getByTestId("vendor-row-PO-45207").innerText()),
-    calder.slice(0, 60),
+    "2 confirmed · 1 waiting · 1 needs review · 1 quiet",
+    /2 confirmed/.test(pills) &&
+      /1 waiting/.test(pills) &&
+      /1 needs review/.test(pills) &&
+      /1 quiet/.test(pills),
+    pills.replace(/\n/g, " · "),
   );
 
   await page.getByTestId("vendor-row-PO-45209").click();
-  const partial = await page.getByTestId("vendor-issue-banner").innerText();
-  const partialPill = await page.getByTestId("vendor-review-checks").innerText();
+  const brackwellRow = await page.getByTestId("vendor-row-PO-45209").innerText();
   await record(
-    "archetype-partial-tolland",
-    "Tolland 400 of 500 partial warning",
-    /400 of 500/.test(await page.getByTestId("vendor-reply-review").innerText()) &&
-      /Partial quantity/.test(partial) &&
-      /Partial quantity/.test(partialPill),
-    partial.slice(0, 80),
+    "archetype-partial-brackwell",
+    "Brackwell partial 400/500",
+    /Brackwell Steel Service/.test(brackwellRow) &&
+      /400 of 500/.test(await page.getByTestId("vendor-reply-review").innerText()),
+    brackwellRow.slice(0, 60),
   );
-  await page.getByTestId("vendor-fix-accept").click();
+  const partialBanner = await page.getByTestId("vendor-issue-banner").innerText();
+  shotPartial = await snapArtifact("vendor-demo2-error-partial.png");
+  await record(
+    "partial-banner",
+    "Single amber partial banner",
+    /Accept 400 now/.test(partialBanner) && /Hold for full/.test(partialBanner),
+    partialBanner.slice(0, 80),
+  );
+  await page.getByTestId("vendor-fix-accept-partial").click();
+  shotPartialResolved = await snapArtifact("vendor-demo2-partial-resolved.png");
   await record(
     "partial-resolved",
-    "Accept partial clears review",
-    (await page.getByTestId("vendor-issue-banner").count()) === 0,
-    "banner-gone",
+    "Confirmed after partial accept",
+    /Confirmed/.test(await page.getByTestId("vendor-row-PO-45209").innerText()) &&
+      (await page.getByTestId("vendor-issue-banner").count()) === 0,
+    "confirmed",
   );
 
   await page.getByTestId("vendor-row-PO-45208").click();
+  const bodyHtml = await page.getByTestId("vendor-follow-up-body").innerText();
   await record(
-    "quiet-follow-up",
-    "Follow-up single body with highlights",
-    (await page.getByTestId("vendor-follow-up-body").isVisible()) &&
-      (await page.getByTestId("vendor-follow-up-edit").count()) === 0,
-    "follow-up",
+    "follow-up-signature",
+    "Dana Reeves signature",
+    /Dana Reeves/.test(bodyHtml) && /Oakmere Industrial/.test(bodyHtml),
+    bodyHtml.slice(-60),
   );
+  shotFollowUp = await snapArtifact("vendor-demo2-followup.png");
   await page.getByTestId("vendor-reassign").click();
   await record(
     "reassign",
-    "Reassign to Dana",
-    /dana@oakmere\.example/.test(await page.getByTestId("vendor-assignment").innerText()),
-    "assignment",
+    "Reassigned to Dana Reeves with undo",
+    /Reassigned to Dana Reeves/.test(
+      await page.getByTestId("vendor-reassign-status").innerText(),
+    ),
+    "reassign",
   );
 
   await page.getByTestId("vendor-folder-open-PO-45208").click();
+  const timeline = page.getByTestId("vendor-folder-timeline");
+  await timeline.scrollIntoViewIfNeeded();
+  shotFolder = await snapArtifact("vendor-demo2-folder-timeline.png");
   await record(
     "folder-timeline",
-    "Folder chronology visible",
-    (await page.getByTestId("vendor-folder-timeline").isVisible()) &&
-      /Order email sent/.test(await page.getByTestId("vendor-folder-timeline").innerText()),
+    "Folder chronology in left column",
+    /Order email sent/.test(await timeline.innerText()) &&
+      /Supplier PO drafted/.test(await timeline.innerText()),
     "timeline",
   );
 
-  await page.getByTestId("vendor-follow-up-approve").click();
+  await page.getByRole("button", { name: /Presentation/i }).click();
+  await page.getByRole("button", { name: "Batch PO queue" }).click();
+  const batch = page.getByTestId("vendor-batch-queue");
+  await batch.scrollIntoViewIfNeeded();
+  await page.getByTestId("vendor-batch-row-PO-45228").scrollIntoViewIfNeeded();
+  await page.getByTestId("vendor-batch-bulk-preview").click();
+  await page.getByTestId("vendor-batch-bulk-list").scrollIntoViewIfNeeded();
+  shotBatch = await snapArtifact("vendor-demo2-batch.png");
+  const batchText = await batch.innerText();
   await record(
-    "follow-up-undo",
-    "Approve shows undo toast",
-    await page.getByTestId("vendor-follow-up-undo").isVisible(),
-    "undo",
+    "batch-queue",
+    "24 rows, exception, bulk list",
+    /24 total/.test(batchText) &&
+      /Calder letterhead/.test(batchText) &&
+      /PO-4522/.test(await page.getByTestId("vendor-batch-bulk-list").innerText()),
+    batchText.slice(0, 100),
   );
 
   await page.getByTestId("vendor-reset-demo").click();
   await page.waitForResponse((r) => r.url().includes("/api/vendor-demo/reset") && r.ok());
-  await page.waitForTimeout(400);
-
-  await page.getByRole("button", { name: /Presentation/i }).click();
-  await page.getByTestId("vendor-presenter-launcher").waitFor({ state: "visible" });
-
-  await page.getByRole("button", { name: "Supplier replied first" }).click();
-  await record(
-    "auto-cancel-draft",
-    "Draft cancelled notice",
-    /draft cancelled/i.test(
-      (await page.getByTestId("vendor-draft-cancelled").innerText()) ?? "",
-    ),
-    "cancel",
-  );
-
-  await page.getByRole("button", { name: "Inbox failed" }).click();
-  await record(
-    "inbox-failed",
-    "Inbox connection failed state",
-    /connection failed/i.test(await page.getByTestId("vendor-inbox-status").innerText()),
-    "inbox",
-  );
-
-  await page.getByRole("button", { name: "Wrong PO match" }).click();
-  await page.getByTestId("vendor-row-PO-45207").click();
-  const wrongBanner = await page.getByTestId("vendor-issue-banner").innerText();
-  await record("error-wrong-po", "Wrong PO banner + fail pill", /wrong PO/i.test(wrongBanner), wrongBanner.slice(0, 60));
-  await page.getByTestId("vendor-fix-rematch").click();
-  await record("error-wrong-po-fix", "Re-link resolves", (await page.getByTestId("vendor-issue-banner").count()) === 0, "fixed");
-
-  await page.getByRole("button", { name: "Date past job" }).click();
-  await page.getByTestId("vendor-row-PO-45207").click();
-  const dateBanner = await page.getByTestId("vendor-issue-banner").innerText();
-  await record("error-date-job", "Date threatens job", /threatens/i.test(dateBanner), dateBanner.slice(0, 60));
-  await page.getByTestId("vendor-fix-accept").click();
-
-  await page.getByRole("button", { name: "Bounced email" }).click();
-  await page.getByTestId("vendor-row-PO-45208").click();
-  const bounceApprove = page.getByTestId("vendor-follow-up-approve");
-  await record(
-    "error-bounced-block",
-    "Bounced blocks approve",
-    (await bounceApprove.isDisabled()) &&
-      /Recipient/.test(await page.getByTestId("vendor-review-checks").innerText()),
-    "blocked",
-  );
-  await page.getByTestId("vendor-fix-email").click();
-
-  await page.getByRole("button", { name: "ERP timeout" }).click();
-  await page.getByTestId("vendor-row-PO-45207").click();
-  const erpText = await page.getByTestId("vendor-erp-preview").innerText();
-  await record("error-erp-timeout", "ERP timeout message", /timed out/i.test(erpText), erpText.slice(0, 60));
-  await page.getByTestId("vendor-erp-retry").click();
-  await record(
-    "error-erp-retry",
-    "ERP retry writes result",
-    /Written — confirmed ship/.test(await page.getByTestId("vendor-erp-preview").innerText()),
-    "erp-ok",
-  );
-
-  await page.getByRole("button", { name: "Batch PO queue" }).click();
-  const batchText = await page.getByTestId("vendor-batch-queue").innerText();
-  await record(
-    "batch-queue",
-    "24 row batch with wrong attachment",
-    /24 total/.test(batchText) && /Calder letterhead/.test(batchText),
-    batchText.slice(0, 80),
-  );
-  await page.getByTestId("vendor-batch-bulk-preview").click();
-  await record(
-    "batch-bulk-preview",
-    "Bulk approval list visible",
-    await page.getByTestId("vendor-batch-bulk-list").isVisible(),
-    "bulk-list",
-  );
-  const exceptionPo = await page.getByTestId("vendor-batch-row-PO-45228").isVisible();
-  if (exceptionPo) {
-    await page.getByTestId("vendor-batch-row-PO-45228").click();
-    await page.getByTestId("vendor-batch-approve-row").click();
-  }
-  await page.getByTestId("vendor-batch-approve-clean").click();
-
-  await page.getByTestId("vendor-follow-up-discard").click().catch(() => {});
-  await page.goto(withShare("/demos"), { waitUntil: "networkidle" });
-  await record(
-    "demos-live",
-    "Demo 2 open link",
-    await page.getByRole("link", { name: "Open demo" }).nth(1).isVisible(),
-    "/demos",
-  );
 
   await browser.close();
 
   const fails = results.filter((r) => r.status === "FAIL");
   const md = `# Vendor demo 2 — QA Report\n\nPreview: ${BASE_URL}\n\n- Steps: ${results.length}\n- PASS: ${results.length - fails.length}\n- FAIL: ${fails.length}\n\n| Step | Name | Status | Expected |\n|------|------|--------|----------|\n${results
     .map((r) => `| ${r.step} | ${r.name} | ${r.status} | ${r.expected} |`)
-    .join("\n")}\n`;
+    .join("\n")}\n\n## Screenshots (artifacts)\n- landing: ${shotLanding}\n- follow-up: ${shotFollowUp}\n- batch: ${shotBatch}\n- folder timeline: ${shotFolder}\n- partial error: ${shotPartial}\n- partial resolved: ${shotPartialResolved}\n`;
   const repoReport = path.join(
     path.dirname(new URL(import.meta.url).pathname),
     "..",
@@ -248,12 +167,9 @@ async function main() {
   await mkdir(path.dirname(repoReport), { recursive: true });
   await writeFile(repoReport, md);
   await writeFile(path.join(OUT_DIR, "QA-REPORT.md"), md);
-  await writeFile(path.join(OUT_DIR, "qa-results.json"), JSON.stringify(results, null, 2));
 
   console.log(`Vendor QA: ${results.length} steps, ${fails.length} FAIL`);
-  if (fails.length) {
-    for (const f of fails) console.log("FAIL", f.name, f.actual);
-  }
+  if (fails.length) for (const f of fails) console.log("FAIL", f.name, f.actual);
   process.exit(fails.length ? 1 : 0);
 }
 

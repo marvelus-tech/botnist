@@ -3,6 +3,7 @@ import {
   followUpForFennimore,
   sortOrders,
 } from "@/lib/vendor-demo/fixtures";
+import { OAKMERE_COLLEAGUE, OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import { buildOrderTimeline } from "@/lib/vendor-demo/timeline";
 import type { BatchPoDraft, VendorDemoState, VendorOrder } from "@/lib/vendor-demo/types";
 import { batchReadyCount } from "@/lib/vendor-demo/batch-queue";
@@ -15,14 +16,30 @@ export function selectOrder(state: VendorDemoState, orderId: string): VendorDemo
   return { ...state, selectedOrderId: orderId };
 }
 
-export function reassignOrder(
-  state: VendorDemoState,
-  orderId: string,
-  name: string,
-  email: string,
-): VendorDemoState {
+export function reassignOrderToDana(state: VendorDemoState, orderId: string): VendorDemoState {
   const orders = state.orders.map((o) =>
-    o.id === orderId ? { ...o, assignedToName: name, assignedToEmail: email } : o,
+    o.id === orderId
+      ? {
+          ...o,
+          assignedToName: OAKMERE_OPERATOR.name,
+          assignedToEmail: OAKMERE_OPERATOR.email,
+          reassignedToDana: true,
+        }
+      : o,
+  );
+  return { ...state, orders };
+}
+
+export function undoReassignToDana(state: VendorDemoState, orderId: string): VendorDemoState {
+  const orders = state.orders.map((o) =>
+    o.id === orderId
+      ? {
+          ...o,
+          assignedToName: OAKMERE_COLLEAGUE.name,
+          assignedToEmail: OAKMERE_COLLEAGUE.email,
+          reassignedToDana: false,
+        }
+      : o,
   );
   return { ...state, orders };
 }
@@ -163,7 +180,7 @@ export function retryErp(state: VendorDemoState, orderId: string): VendorDemoSta
 export function resolveReviewIssue(
   state: VendorDemoState,
   orderId: string,
-  fix: "rematch" | "accept" | "fix-email",
+  fix: "rematch" | "accept" | "accept-partial" | "hold-full" | "fix-email",
 ): VendorDemoState {
   const now = new Date().toISOString();
   const orders = refreshTimelines(
@@ -181,18 +198,32 @@ export function resolveReviewIssue(
             reply: { ...o.reply, matchedPoNumber: o.poNumber },
           };
         }
-        if (fix === "accept") {
+        if (fix === "accept" || fix === "accept-partial") {
+          const partial = o.reviewIssues.includes("partial_quantity");
           return {
             ...o,
             status: "confirmed" as const,
             statusTile: "check" as const,
             statusPrimary: "Confirmed",
-            statusSecondary: "Partial accepted",
+            statusSecondary: partial
+              ? "400 now · balance Jan 19"
+              : "Date accepted",
             reviewIssues: [],
             erpWriteStatus: "synced" as const,
             erpConfirmedShipDate:
               o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
             erpLastWriteAt: now,
+          };
+        }
+        if (fix === "hold-full") {
+          return {
+            ...o,
+            status: "waiting" as const,
+            statusTile: "clock" as const,
+            statusPrimary: "Waiting",
+            statusSecondary: "Holding for full qty",
+            reviewIssues: [],
+            middleText: "Holding for full 500 — no partial release accepted.",
           };
         }
         if (fix === "fix-email") {

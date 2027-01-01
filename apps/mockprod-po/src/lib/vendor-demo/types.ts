@@ -111,6 +111,8 @@ export interface VendorOrder {
   draftCancelledNotice: string | null;
   assignedToName: string;
   assignedToEmail: string;
+  /** True after operator reassigned this PO from Alex to Dana. */
+  reassignedToDana: boolean;
   erpWriteStatus: "idle" | "pending" | "synced" | "failed";
   erpConfirmedShipDate: string | null;
   erpLastWriteAt: string | null;
@@ -148,7 +150,13 @@ export interface VendorDemoState {
   inboxConnection: InboxConnectionState;
   orders: VendorOrder[];
   selectedOrderId: string | null;
-  summary: { confirmed: number; waiting: number; quiet: number; overdue: number };
+  summary: {
+    confirmed: number;
+    waiting: number;
+    needsReview: number;
+    quiet: number;
+    overdue: number;
+  };
   batchQueue: BatchPoDraft[] | null;
   undoFollowUpUntil: string | null;
 }
