@@ -1,6 +1,7 @@
 # QC photos demo — QA report (Demo 4)
 
-Run: `BASE_URL=<preview> npm run qa:qc` (optional `VERCEL_SHARE`).
+**Preview:** https://oakmere-gtvf6usm8-marvelus-projects-436fa53a.vercel.app/qc-photos  
+**Playwright:** 10/10 PASS @ 1440×900 and 390×844 (`npm run qa:qc` with `BASE_URL` + `VERCEL_SHARE`)
 
 | Step | Check | Status |
 |------|--------|--------|

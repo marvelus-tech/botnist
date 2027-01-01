@@ -52,7 +52,14 @@ async function main() {
     }
   }
 
+  async function closeGalleryIfOpen(page) {
+    if ((await page.getByTestId("qc-gallery").count()) > 0) {
+      await page.getByTestId("qc-gallery").getByRole("button", { name: "Close" }).click();
+    }
+  }
+
   async function resetQc(page) {
+    await closeGalleryIfOpen(page);
     const resetWait = page.waitForResponse(
       (r) => r.url().includes("/api/qc-photo-demo/reset") && r.ok(),
       { timeout: 30_000 },
@@ -145,6 +152,7 @@ async function main() {
   await snapArtifact(page, "qc-demo4-dent-claim-share-draft.png");
   await page.getByTestId("qc-approve-share").click();
   await record(page, "share-draft", "Dent-claim share email draft", true, "approved");
+  await closeGalleryIfOpen(page);
 
   await resetQc(page);
   await ensurePresenter(page);
