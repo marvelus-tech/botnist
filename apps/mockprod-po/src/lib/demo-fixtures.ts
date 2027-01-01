@@ -1,23 +1,26 @@
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
 import type { ExtractedPo, PoDemoMeta } from "@/lib/types";
 
+/** List prices match supabase/seed.sql formulas (cart + shelf series). */
 function baseMidwestPo(overrides: Partial<ExtractedPo> = {}): ExtractedPo {
+  const cartUnit = 450 + 4 * 12.5;
+  const shelfUnit = 280 + 56 * 8;
   const lines = [
     {
       part_number: "OC-CART-04",
       description: "Heavy-duty steel cart model 4",
       quantity: 6,
       unit: "EA",
-      unit_price: 500,
-      line_total: 3000,
+      unit_price: cartUnit,
+      line_total: cartUnit * 6,
     },
     {
       part_number: "OC-SHELF-56",
       description: 'Boltless shelving unit 56"',
       quantity: 4,
       unit: "EA",
-      unit_price: 376,
-      line_total: 1504,
+      unit_price: shelfUnit,
+      line_total: shelfUnit * 4,
     },
   ];
   const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
@@ -49,27 +52,39 @@ export function fixtureForScenario(
   switch (scenario) {
     case "happy":
       return {
-        extracted: baseMidwestPo(),
+        extracted: baseMidwestPo({ _demo: { scenario: "happy" } }),
         demoMeta: { scenario: "happy" },
       };
     case "missing-ship-to":
       return {
-        extracted: baseMidwestPo({ ship_to: "" }),
+        extracted: baseMidwestPo({
+          ship_to: "",
+          po_number: "7721-MST",
+          _demo: { scenario: "missing-ship-to" },
+        }),
         demoMeta: { scenario: "missing-ship-to" },
       };
     case "erp-failure":
       return {
-        extracted: baseMidwestPo({
-          po_number: "7721-ERP",
+        extracted: {
+          ...baseMidwestPo({
+            po_number: "7721-ERP",
+          }),
           _demo: { scenario: "erp-failure", simulateErpFail: true },
-        }),
+        },
         demoMeta: { scenario: "erp-failure", simulateErpFail: true },
       };
     case "low-confidence": {
-      const po = baseMidwestPo({ po_number: "7721-LC" });
+      const po = baseMidwestPo({
+        po_number: "7721-LC",
+        _demo: { scenario: "low-confidence" },
+      });
+      const cart05Unit = 450 + 5 * 12.5;
       po.lines[0] = {
         ...po.lines[0],
         part_number: "OC-CART-05",
+        unit_price: cart05Unit,
+        line_total: cart05Unit * po.lines[0].quantity,
         read_confidence: 0.41,
         part_alternatives: [
           { part_number: "OC-CART-05", label: "4850 on scan" },
@@ -84,7 +99,10 @@ export function fixtureForScenario(
     }
     case "duplicate-po":
       return {
-        extracted: baseMidwestPo({ po_number: "3310" }),
+        extracted: baseMidwestPo({
+          po_number: DUPLICATE_SEED_PO_NUMBER,
+          _demo: { scenario: "duplicate-po" },
+        }),
         demoMeta: { scenario: "duplicate-po" },
       };
     case "review-queue": {
@@ -93,6 +111,7 @@ export function fixtureForScenario(
         customer_name: "Nova Distributors",
         ship_to: "",
         requested_ship_date: "",
+        _demo: { scenario: "review-queue" },
       });
       bad.lines[0].line_total = 2999;
       return {

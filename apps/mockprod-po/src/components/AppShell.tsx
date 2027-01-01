@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NavLinks } from "@/components/NavLinks";
 import { SetupBanner } from "@/components/SetupBanner";
+import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
@@ -33,7 +34,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           <NavLinks />
           {user ? (
             <div className="flex items-center gap-3 text-sm text-[var(--color-muted)]">
-              <span className="font-mono-ui text-xs">{user.email}</span>
+              <span className="font-mono-ui text-xs">
+                {demoOperatorDisplayEmail(user.email)}
+              </span>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="hover:text-[var(--color-ink)]">
                   Sign out

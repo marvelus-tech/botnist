@@ -8,9 +8,9 @@ export function DemoStage({
   className?: string;
 }) {
   return (
-    <div className={`demo-stage relative ${className}`}>
+    <div className={`demo-stage relative isolate ${className}`}>
       <DemoInboxBackdrop />
-      <div className="demo-foreground relative z-10">{children}</div>
+      <div className="demo-foreground relative z-10 pt-2">{children}</div>
     </div>
   );
 }

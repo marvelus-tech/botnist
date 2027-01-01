@@ -2,6 +2,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logPipeline } from "@/lib/audit";
 import type { ExtractedPo } from "@/lib/types";
 import { DEMO_ORG_ID } from "@/lib/types";
+import type { DemoScenarioId } from "@/lib/demo-scenarios";
+import {
+  isolateDemoValidationChips,
+  shouldRunDuplicateCheck,
+} from "@/lib/demo-validation";
 import { defaultEmailDraft, validatePurchaseOrder } from "@/lib/validation";
 
 export async function applyExtractionToOrder(
@@ -10,24 +15,32 @@ export async function applyExtractionToOrder(
   opts?: { aiReadMs?: number; pipelineMessage?: string },
 ) {
   const admin = createAdminClient();
-  const [{ data: parts }, { data: customers }, { data: dupes }] =
-    await Promise.all([
-      admin
-        .from("parts")
-        .select("part_number, list_price")
-        .eq("org_id", DEMO_ORG_ID),
-      admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
-      admin
-        .from("purchase_orders")
-        .select("id, status")
-        .eq("org_id", DEMO_ORG_ID)
-        .eq("po_number", extracted.po_number)
-        .neq("id", orderId),
-    ]);
+  const scenario = extracted._demo?.scenario as DemoScenarioId | undefined;
 
-  const chips = validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {
-    duplicateMatches: dupes ?? [],
-  });
+  const [{ data: parts }, { data: customers }, dupesResult] = await Promise.all([
+    admin
+      .from("parts")
+      .select("part_number, list_price")
+      .eq("org_id", DEMO_ORG_ID),
+    admin.from("customers").select("id, name").eq("org_id", DEMO_ORG_ID),
+    shouldRunDuplicateCheck(scenario)
+      ? admin
+          .from("purchase_orders")
+          .select("id, status")
+          .eq("org_id", DEMO_ORG_ID)
+          .eq("po_number", extracted.po_number)
+          .neq("id", orderId)
+      : Promise.resolve({ data: [] as { id: string; status: string }[] }),
+  ]);
+
+  const dupes = dupesResult.data ?? [];
+
+  const chips = isolateDemoValidationChips(
+    validatePurchaseOrder(extracted, parts ?? [], customers ?? [], {
+      duplicateMatches: dupes,
+    }),
+    scenario,
+  );
 
   const matchedCustomer = (customers ?? []).find(
     (c) =>

@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { ExtractedPo, PoLine, PurchaseOrderRow, ValidationChip } from "@/lib/types";
 import { ValidationChips } from "@/components/ValidationChips";
+import type { DemoScenarioId } from "@/lib/demo-scenarios";
+import {
+  isolateDemoValidationChips,
+  shouldRunDuplicateCheck,
+} from "@/lib/demo-validation";
 import {
   approvalBlocked,
   humanReviewRequired,
@@ -35,14 +40,20 @@ export function ReviewClient({
   const [error, setError] = useState<string | null>(null);
   const [erpHeld, setErpHeld] = useState(order.status === "failed");
 
+  const scenario = form._demo?.scenario as DemoScenarioId | undefined;
+
   const chips = useMemo(() => {
-    const dupes = duplicateOfId
-      ? [{ id: duplicateOfId, status: "done" }]
-      : [];
-    return validatePurchaseOrder(form, parts, customers, {
-      duplicateMatches: dupes,
-    }) as ValidationChip[];
-  }, [form, parts, customers, duplicateOfId]);
+    const dupes =
+      duplicateOfId && shouldRunDuplicateCheck(scenario)
+        ? [{ id: duplicateOfId, status: "done" }]
+        : [];
+    return isolateDemoValidationChips(
+      validatePurchaseOrder(form, parts, customers, {
+        duplicateMatches: dupes,
+      }) as ValidationChip[],
+      scenario,
+    );
+  }, [form, parts, customers, duplicateOfId, scenario]);
 
   const blocked = approvalBlocked(chips);
   const heldForReview = humanReviewRequired(chips) || erpHeld;
@@ -98,16 +109,14 @@ export function ReviewClient({
   const content = (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,44%)_minmax(0,56%)]">
       <div
-        className={`min-h-[60vh] rounded-2xl border bg-[var(--color-surface)] p-2 ${
-          demoMode
-            ? "border-[var(--color-line)] opacity-90 shadow-inner"
-            : "border-[var(--color-line)]"
+        className={`demo-source-panel min-h-[60vh] rounded-2xl border bg-[var(--color-surface)] p-2 ${
+          demoMode ? "border-[var(--color-line)]" : "border-[var(--color-line)]"
         }`}
       >
         <iframe
           title="Purchase order PDF"
           src={`/api/orders/${order.id}/pdf`}
-          className="h-[70vh] w-full rounded-xl"
+          className="h-[70vh] w-full rounded-xl bg-white"
         />
       </div>
       <div className="space-y-6">
