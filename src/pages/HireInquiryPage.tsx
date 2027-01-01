@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { HireInquiryForm } from '../components/forms/HireInquiryForm'
-import { FooterSection } from '../components/sections/FooterSection'
 import { DataHandlingSection, ErpFitSection } from '../components/sections/TrustContentBlocks'
+import { SiteChromeWidth } from '../components/layout/SiteChromeWidth'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteShell } from '../components/layout/SiteShell'
 import { JsonLd } from '../components/seo/JsonLd'
 import { hire, seo } from '../config/site'
@@ -15,7 +16,8 @@ export function HireInquiryPage() {
     <SiteShell showSideNav={false}>
       <JsonLd data={webPageJsonLd(seo.hire.path, seo.hire.title, seo.hire.description)} />
       <div className="flex flex-1 flex-col">
-      <article className="max-w-xl flex-1 py-8">
+        <SiteChromeWidth className="flex-1">
+          <article className="max-w-xl py-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Book a chat</p>
         <h1 className="font-display mt-3 text-4xl text-balance">{hire.headline}</h1>
         <p className="mt-4 leading-relaxed text-muted">{hire.subline}</p>
@@ -31,8 +33,9 @@ export function HireInquiryPage() {
         >
           Back to home
         </Link>
-      </article>
-      <FooterSection />
+          </article>
+        </SiteChromeWidth>
+        <SiteFooter />
       </div>
     </SiteShell>
   )

@@ -14,7 +14,7 @@ import {
   WhoYouWorkWithSection,
 } from '../components/sections/TrustContentBlocks'
 import { SiteShell } from '../components/layout/SiteShell'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { JsonLd } from '../components/seo/JsonLd'
 import { seo } from '../config/site'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -53,9 +53,7 @@ export function StaffAssessmentPage() {
       <AssessmentPricing />
       <AssessmentFaqs />
       <AssessmentFinalCta />
-      <div className="mt-auto mx-auto max-w-[var(--max-content)] px-[var(--space-page)]">
-        <FooterSection showTopBorder={false} />
-      </div>
+      <SiteFooter showTopBorder={false} />
     </SiteShell>
   )
 }

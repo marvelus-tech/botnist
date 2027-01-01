@@ -1,5 +1,5 @@
 import { DollarMathsTeaserSection } from '../components/sections/DollarMathsTeaserSection'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { HeroSection } from '../components/sections/HeroSection'
 import { HonestProofTeaserSection } from '../components/sections/HonestProofTeaserSection'
 import { HowWeWorkSection } from '../components/sections/HowWeWorkSection'
@@ -23,7 +23,7 @@ export function HomePage() {
       <JsonLd data={[organizationJsonLd(), webSiteJsonLd(), homeFaqJsonLd()]} />
       <HeroSection />
       <div
-        className="mx-auto flex flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
+        className="mx-auto flex w-full flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10 pt-10"
         style={{ maxWidth: 'var(--max-content)' }}
       >
         <HowWeWorkSection />
@@ -34,7 +34,7 @@ export function HomePage() {
       <IndustryShowcaseSection />
       <IndustryContextFaqSection />
       <div
-        className="mx-auto flex flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10"
+        className="mx-auto flex w-full flex-1 flex-col max-w-[var(--max-content)] px-[var(--space-page)] pb-10"
         style={{ maxWidth: 'var(--max-content)' }}
       >
         <div id="contact">
@@ -45,8 +45,8 @@ export function HomePage() {
           <WhoYouWorkWithSection tone="default" variant="brief" />
         </div>
         <FaqSection />
-        <FooterSection />
       </div>
+      <SiteFooter />
     </SiteShell>
   )
 }

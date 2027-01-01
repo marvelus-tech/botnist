@@ -3,7 +3,7 @@ import { BrandLockup } from '../brand/BrandLockup'
 import { InstagramIcon, XLogoIcon } from '../icons/SocialBrandIcons'
 import { site, social } from '../../config/site'
 
-type FooterSectionProps = {
+export type FooterSectionProps = {
   /** When false, omits the top hairline (e.g. directly under a full-bleed CTA on /assessment). */
   showTopBorder?: boolean
 }

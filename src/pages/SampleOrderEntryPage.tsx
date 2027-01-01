@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { FooterSection } from '../components/sections/FooterSection'
+import { SiteFooter } from '../components/layout/SiteFooter'
 import { SampleOrderEntryBookingForm } from '../components/forms/SampleOrderEntryBookingForm'
 import { SiteShell } from '../components/layout/SiteShell'
 import { OrderEntryWorkflow } from '../components/sampleOrderEntry/OrderEntryWorkflow'
@@ -108,7 +108,7 @@ export function SampleOrderEntryPage() {
           <SampleOrderEntryBookingForm />
         </section>
       </article>
-      <FooterSection />
+      <SiteFooter />
     </SiteShell>
   )
 }
