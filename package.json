@@ -9,7 +9,8 @@
     "verify:seo": "node scripts/verify-prerender-seo.mjs",
     "indexnow": "node scripts/submit-indexnow.mjs",
     "lint": "eslint . && npm run check:copy && node scripts/check-assessment-assets.mjs && node scripts/check-seo-copy.mjs",
-    "test": "node --import tsx --test tests/mcp-tools.test.ts",
+    "test": "node --import tsx --test tests/mcp-tools.test.ts && playwright test",
+    "test:e2e": "playwright test",
     "package:plugin": "node scripts/package-plugin.mjs",
     "check:copy": "node scripts/check-currency-copy.mjs",
     "preview": "vite preview"
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

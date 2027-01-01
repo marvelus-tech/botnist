@@ -38,6 +38,12 @@ export function DollarMathsTeaserSection() {
         >
           Hours calculator
         </Link>
+        <Link
+          to="/back-office-audit"
+          className="font-mono text-xs uppercase tracking-widest underline decoration-1 underline-offset-4"
+        >
+          Back-Office Audit
+        </Link>
       </div>
     </section>
   )
