@@ -12,13 +12,13 @@ Ships in a **separate PR** after footer/nav width (Part A) merges.
 
 Industry, order-entry, ERP, and field-notes guides: photo heroes (in column), 1–2 inline photos, caption pills / photo cards; light theme; WebP, alt, lazy-load; no new marketing copy beyond short captions from existing text.
 
-Inspo: `design/guide-inspo` → `docs/design/guide-imagery-inspo/` (reference JPGs).
+Reference layouts live on the private `design/guide-inspo` branch only (never commit inspiration captures to this repo).
 
 ## Implementation notes
 
 - `GuidePhoto` + `src/content/guideImagery.ts` map heroes and inline slots per path.
-- WebPs live in `public/guides/` (max width 1280). Initial set is cropped from `docs/design/guide-imagery-inspo/` reference JPGs; swap files in place without renaming to replace art.
-- Slot manifest: every path in `guideImageryByPath` plus `erp-*-inline.webp` files listed in `scripts/check-guide-assets.mjs`.
+- WebPs live in `public/guides/` (16:9, WebP, max width 1280). Replace by pushing the same filenames; do not ship third-party site screenshots.
+- Slot manifest: every path in `guideImageryByPath` plus files listed in `scripts/check-guide-assets.mjs`.
 
 ## QA screenshots when Part B ships
 
