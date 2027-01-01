@@ -6,6 +6,7 @@ const SOLO_FAIL: Partial<Record<DemoScenarioId, string | null>> = {
   "low-confidence": "CONFIDENCE",
   "duplicate-po": "DUPLICATE",
   "erp-failure": null,
+  "total-discrepancy": "MATH",
 };
 
 /** One failing chip per isolated error demo; review-queue keeps every real result. */

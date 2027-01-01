@@ -7,16 +7,51 @@ export function money(n: number) {
   return `$${n.toFixed(2)}`;
 }
 
+export function computedRollup(
+  po: Pick<ExtractedPo, "lines" | "freight" | "tax_rate">,
+): {
+  subtotal: number;
+  tax: number;
+  freight: number;
+  total: number;
+} {
+  const rate = po.tax_rate ?? DEFAULT_TAX_RATE;
+  const lineTotals = po.lines.map((l) =>
+    Math.round(l.quantity * l.unit_price * 100) / 100,
+  );
+  const subtotal =
+    Math.round(lineTotals.reduce((s, line_total) => s + line_total, 0) * 100) /
+    100;
+  const tax = Math.round(subtotal * rate * 100) / 100;
+  const freight = po.freight ?? 0;
+  const total = Math.round((subtotal + tax + freight) * 100) / 100;
+  return { subtotal, tax, freight, total };
+}
+
+/** ERP / writes always use live line math, never a stale PO total. */
+export function erpOrderTotal(po: ExtractedPo) {
+  return computedRollup(po).total;
+}
+
+export function totalDiscrepancy(po: ExtractedPo): number | null {
+  const { total: computed } = computedRollup(po);
+  if (Math.abs(computed - po.total) <= 0.02) return null;
+  return Math.round((po.total - computed) * 100) / 100;
+}
+
 export function recalculatePoTotals(po: ExtractedPo): ExtractedPo {
   const rate = po.tax_rate ?? DEFAULT_TAX_RATE;
   const lines = po.lines.map((l) => {
     const line_total = Math.round(l.quantity * l.unit_price * 100) / 100;
     return { ...l, line_total };
   });
-  const subtotal = Math.round(lines.reduce((s, l) => s + l.line_total, 0) * 100) / 100;
-  const tax = Math.round(subtotal * rate * 100) / 100;
-  const freight = po.freight ?? 0;
-  const total = Math.round((subtotal + tax + freight) * 100) / 100;
+  const { subtotal, tax, freight, total: computed } = computedRollup({
+    lines,
+    tax_rate: rate,
+    freight: po.freight,
+  });
+  const keepMismatch = Boolean(po._demo?.declaredTotalMismatch);
+  const total = keepMismatch ? po.total : computed;
   return {
     ...po,
     lines,
@@ -27,6 +62,14 @@ export function recalculatePoTotals(po: ExtractedPo): ExtractedPo {
     tax_rate: rate,
     tax_label: po.tax_label ?? DEFAULT_TAX_LABEL,
   };
+}
+
+export function fixDeclaredTotal(po: ExtractedPo): ExtractedPo {
+  const next = recalculatePoTotals({
+    ...po,
+    _demo: { ...po._demo, declaredTotalMismatch: false },
+  });
+  return { ...next, total: computedRollup(next).total };
 }
 
 export function defaultTaxMeta(sampleId?: string) {

@@ -5,7 +5,8 @@ export type DemoScenarioId =
   | "erp-failure"
   | "low-confidence"
   | "duplicate-po"
-  | "review-queue";
+  | "review-queue"
+  | "total-discrepancy";
 
 export interface DemoScenarioMeta {
   id: DemoScenarioId;
@@ -56,6 +57,12 @@ export const DEMO_SCENARIOS: DemoScenarioMeta[] = [
     id: "review-queue",
     label: "Held for review",
     blurb: "Several checks failed. The order waits in the queue until a person resolves them.",
+    isErrorDemo: true,
+  },
+  {
+    id: "total-discrepancy",
+    label: "Total mismatch",
+    blurb: "PO header total does not match lines. Fix before approve.",
     isErrorDemo: true,
   },
 ];

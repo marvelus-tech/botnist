@@ -28,7 +28,22 @@ import {
   type IntegrationWriteState,
 } from "@/lib/integration-preview";
 import { getSampleById } from "@/lib/demo-samples";
-import { money, recalculatePoTotals } from "@/lib/po-totals";
+import {
+  money,
+  recalculatePoTotals,
+  computedRollup,
+  totalDiscrepancy,
+  fixDeclaredTotal,
+  erpOrderTotal,
+} from "@/lib/po-totals";
+import { parseShipTo, formatShipTo } from "@/lib/ship-to";
+import { CheckPillsRow } from "@/components/review/CheckPillsRow";
+import { GoesToChips, FieldDestTags } from "@/components/review/GoesToChips";
+import { DiscrepancyBanner } from "@/components/review/DiscrepancyBanner";
+import {
+  ReviewStickyFooter,
+  footerTotalDisplay,
+} from "@/components/review/ReviewStickyFooter";
 import {
   PoSourceDocument,
   chipToSourceFields,
@@ -189,7 +204,305 @@ export function ReviewClient({
     if (saved) patchForm({ ship_to: saved });
   }
 
-  const content = (
+  const knownCustomer =
+    chips.find((c) => c.id === "CUSTOMER")?.status === "pass";
+  const discrepancy = totalDiscrepancy(form);
+  const rollup = computedRollup(form);
+  const shipParts = parseShipTo(form.ship_to);
+
+  function updateShipPart(patch: Partial<typeof shipParts>) {
+    patchForm({ ship_to: formatShipTo({ ...shipParts, ...patch }) });
+  }
+
+  const content = demoMode ? (
+    <div className="flex min-h-[82vh] flex-col gap-4">
+      <div>
+        <h1 className="font-display text-3xl">Review purchase order</h1>
+        <CheckPillsRow chips={chips} />
+      </div>
+      {discrepancy != null ? (
+        <DiscrepancyBanner
+          delta={discrepancy}
+          computedTotal={rollup.total}
+          onFix={() => patchForm(fixDeclaredTotal(form))}
+        />
+      ) : null}
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
+        <div
+          className={`demo-source-panel min-h-[70vh] rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3`}
+        >
+          {sourceFormat ? (
+            <p className="mb-2 font-mono-ui text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
+              Source: {sourceFormat}
+            </p>
+          ) : null}
+          <div className="max-h-[76vh] overflow-y-auto rounded-xl bg-[#e8e6e0] p-3">
+            <PoSourceDocument
+              po={form}
+              highlightField={highlightField}
+              errorFields={errorFields}
+            />
+          </div>
+        </div>
+        <div className="flex min-h-[70vh] flex-col gap-4 overflow-y-auto pb-24">
+          <GoesToChips form={form} knownCustomer={knownCustomer} />
+          <IntegrationWritePreview
+            erp={buildErpPreview(form, integrationState)}
+            crm={buildCrmPreview(form, integrationState)}
+            state={integrationState}
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="PO number">
+              <input
+                className="field-input w-full"
+                value={form.po_number}
+                onChange={(e) => patchForm({ po_number: e.target.value })}
+                {...link("po_number")}
+              />
+              <FieldDestTags targets={["SHEET", "ERP", "FOLDER"]} />
+            </Field>
+            <Field label="PO date">
+              <input
+                type="date"
+                className="field-input w-full"
+                value={form.po_date?.slice(0, 10) ?? ""}
+                onChange={(e) => patchForm({ po_date: e.target.value })}
+                {...link("po_date")}
+              />
+            </Field>
+            <Field label="Requested ship date">
+              <input
+                type="date"
+                className="field-input w-full"
+                value={form.requested_ship_date?.slice(0, 10) ?? ""}
+                onChange={(e) =>
+                  patchForm({ requested_ship_date: e.target.value })
+                }
+                {...link("requested_ship_date")}
+              />
+              <FieldDestTags targets={["ERP"]} />
+            </Field>
+            <Field label="Payment terms">
+              <input
+                className="field-input w-full"
+                value={form.payment_terms ?? ""}
+                onChange={(e) => patchForm({ payment_terms: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Ship-to name">
+            <input
+              className="field-input w-full"
+              value={shipParts.name}
+              onChange={(e) => updateShipPart({ name: e.target.value })}
+              {...link("ship_to")}
+            />
+          </Field>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field label="Street">
+              <input
+                className="field-input w-full"
+                value={shipParts.street}
+                onChange={(e) => updateShipPart({ street: e.target.value })}
+                {...link("ship_to")}
+              />
+            </Field>
+            <Field label="City">
+              <input
+                className="field-input w-full"
+                value={shipParts.city}
+                onChange={(e) => updateShipPart({ city: e.target.value })}
+              />
+            </Field>
+            <Field label="State">
+              <input
+                className="field-input w-full"
+                value={shipParts.state}
+                onChange={(e) => updateShipPart({ state: e.target.value })}
+              />
+            </Field>
+            <Field label="ZIP">
+              <input
+                className="field-input w-full"
+                value={shipParts.zip}
+                onChange={(e) => updateShipPart({ zip: e.target.value })}
+              />
+              <FieldDestTags targets={["CRM", "ERP", "FOLDER"]} />
+            </Field>
+          </div>
+          {!form.ship_to?.trim() ? (
+            <button
+              type="button"
+              className="text-sm underline"
+              onClick={() => applyCustomerShipTo(form.customer_name)}
+            >
+              Use saved address for {form.customer_name || "customer"}
+            </button>
+          ) : null}
+          <div className="overflow-x-auto rounded-xl border border-[var(--color-line)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--color-surface)]">
+                <tr>
+                  <th className="p-2">#</th>
+                  <th className="p-2">Part</th>
+                  <th className="p-2">Description</th>
+                  <th className="p-2 text-right">Qty</th>
+                  <th className="p-2">Unit</th>
+                  <th className="p-2 text-right">Unit $</th>
+                  <th className="p-2 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {form.lines.map((line, idx) => {
+                  const inCatalog = parts.some(
+                    (p) =>
+                      p.part_number.toUpperCase() ===
+                      line.part_number.toUpperCase(),
+                  );
+                  return (
+                    <tr key={idx} className="border-t border-[var(--color-line)]">
+                      <td className="p-2">{idx + 1}</td>
+                      <td className="p-2 font-mono-ui">
+                        {inCatalog ? "✓ " : ""}
+                        <input
+                          className="w-24 bg-transparent"
+                          value={line.part_number}
+                          onChange={(e) =>
+                            patchForm((f) => {
+                              const lines = [...f.lines];
+                              lines[idx] = {
+                                ...line,
+                                part_number: e.target.value,
+                              };
+                              return { ...f, lines };
+                            })
+                          }
+                          {...link(`line-${idx}-part` as SourceFieldKey)}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          className="min-w-[120px] bg-transparent"
+                          value={line.description ?? ""}
+                          onChange={(e) =>
+                            patchForm((f) => {
+                              const lines = [...f.lines];
+                              lines[idx] = {
+                                ...line,
+                                description: e.target.value,
+                              };
+                              return { ...f, lines };
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="p-2 text-right">
+                        <input
+                          type="number"
+                          className="w-14 bg-transparent text-right"
+                          value={line.quantity}
+                          onChange={(e) =>
+                            patchForm((f) => {
+                              const lines = [...f.lines];
+                              lines[idx] = {
+                                ...line,
+                                quantity: Number(e.target.value),
+                              };
+                              return { ...f, lines };
+                            })
+                          }
+                          {...link(`line-${idx}-qty` as SourceFieldKey)}
+                        />
+                      </td>
+                      <td className="p-2">{line.unit ?? "EA"}</td>
+                      <td className="p-2 text-right">
+                        <input
+                          type="number"
+                          step="0.01"
+                          className="w-20 bg-transparent text-right"
+                          value={line.unit_price}
+                          onChange={(e) =>
+                            patchForm((f) => {
+                              const lines = [...f.lines];
+                              lines[idx] = {
+                                ...line,
+                                unit_price: Number(e.target.value),
+                              };
+                              return { ...f, lines };
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="p-2 text-right font-mono-ui">
+                        {money(line.line_total)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-1 text-sm">
+            <p className="flex justify-between">
+              <span>Subtotal ({form.lines.length} lines)</span>
+              <span className="font-mono-ui">{money(form.subtotal)}</span>
+            </p>
+            <p className="flex justify-between">
+              <span>Freight</span>
+              <span className="font-mono-ui">{money(form.freight)}</span>
+            </p>
+            <p className="flex justify-between">
+              <span>{form.tax_label ?? "Tax"}</span>
+              <span className="font-mono-ui">{money(form.tax)}</span>
+            </p>
+            <p className="flex justify-between border-t border-[var(--color-line)] pt-2 font-medium">
+              <span>Total</span>
+              <span className="font-mono-ui">{money(form.total)}</span>
+            </p>
+          </div>
+          <Field label="Note on the PO">
+            <textarea
+              className="field-input min-h-[72px] w-full"
+              value={form.po_note ?? ""}
+              onChange={(e) => patchForm({ po_note: e.target.value })}
+            />
+            <FieldDestTags targets={["FOLDER"]} />
+          </Field>
+          {erpHeld && erpDestinations ? (
+            <WriteDestinationsPanel
+              rows={erpDestinations}
+              orderId={order.id}
+              demoMode
+            />
+          ) : null}
+          {error ? (
+            <p className="text-sm text-[var(--color-error)]">{error}</p>
+          ) : null}
+        </div>
+      </div>
+      <ReviewStickyFooter
+        lineCount={form.lines.length}
+        totalLabel={footerTotalDisplay(
+          form.total,
+          erpOrderTotal(form),
+          discrepancy != null,
+        )}
+        onCancel={() => router.push("/sample-order-entry")}
+        onApprove={() => void approve(erpHeld)}
+        approveDisabled={
+          blocked || (order.status !== "needs_review" && !erpHeld)
+        }
+        approveLabel={
+          erpHeld
+            ? "Retry ERP save"
+            : blocked
+              ? "Approve (fix checks first)"
+              : "Approve"
+        }
+        busy={busy}
+      />
+    </div>
+  ) : (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,44%)_minmax(0,56%)]">
       <div
         className={`demo-source-panel min-h-[60vh] rounded-2xl border bg-[var(--color-surface)] p-2 border-[var(--color-line)]`}

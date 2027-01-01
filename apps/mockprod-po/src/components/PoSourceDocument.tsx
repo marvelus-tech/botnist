@@ -27,6 +27,7 @@ export function chipToSourceFields(chip: string): SourceFieldKey[] {
     CUSTOMER: ["customer_name"],
     SHIP_TO: ["ship_to"],
     PRICE: ["line-0-total", "line-1-total", "total"],
+    MATH: ["total", "subtotal"],
     PART: ["line-0-part", "line-1-part"],
     DUPLICATE: ["po_number"],
   };
@@ -82,6 +83,16 @@ export function PoSourceDocument({
   const h = (id: SourceFieldKey) => highlightField === id;
   const err = (id: SourceFieldKey) => errorFields.has(id);
 
+  if (format === "legacy-text") {
+    return (
+      <LegacyTextSource
+        po={po}
+        h={h}
+        err={err}
+        paymentTerms={sample?.paymentTerms ?? po.payment_terms ?? "Net 30"}
+      />
+    );
+  }
   if (format === "email-body") {
     return (
       <EmailSource
@@ -92,13 +103,14 @@ export function PoSourceDocument({
       />
     );
   }
-  if (format === "scan-pdf") {
+  if (format === "serif-pdf" || format === "scan-pdf") {
     return (
-      <ScanSource
+      <SerifBwSource
         po={po}
         h={h}
         err={err}
         paymentTerms={sample?.paymentTerms ?? po.payment_terms ?? "Net 45"}
+        scanned={format === "scan-pdf"}
       />
     );
   }
@@ -357,27 +369,35 @@ function CleanPdfSource({
   );
 }
 
-function ScanSource({
+function SerifBwSource({
   po,
   h,
   err,
   paymentTerms,
+  scanned,
 }: {
   po: ExtractedPo;
   h: (id: SourceFieldKey) => boolean;
   err: (id: SourceFieldKey) => boolean;
   paymentTerms: string;
+  scanned?: boolean;
 }) {
   return (
     <div className="po-source-scan-wrap flex justify-center p-4">
-      <div className="po-source-scan relative -rotate-[1.2deg] max-w-[480px] bg-[#f4f1e8] p-6 shadow-xl">
-        <div className="pointer-events-none absolute right-6 top-10 z-10 rotate-12 rounded border-4 border-[#8b2e2e]/70 px-3 py-1 font-mono-ui text-sm font-bold uppercase text-[#8b2e2e]/80">
-          Received
-          <br />
-          WH-3
-        </div>
-        <header className="border-b border-dashed border-[#333]/40 pb-3">
-          <p className="font-display text-lg text-[#222]">Harbor Logistics Inc</p>
+      <div
+        className={`relative max-w-[480px] bg-white p-6 font-serif text-[#111] shadow-xl ${
+          scanned ? "po-source-scan -rotate-[1.2deg] bg-[#f4f1e8]" : ""
+        }`}
+      >
+        {scanned ? (
+          <div className="pointer-events-none absolute right-6 top-10 z-10 rotate-12 rounded border-4 border-[#8b2e2e]/70 px-3 py-1 font-mono-ui text-sm font-bold uppercase text-[#8b2e2e]/80">
+            Received
+            <br />
+            WH-3
+          </div>
+        ) : null}
+        <header className="border-b border-[#111] pb-3">
+          <p className="text-lg font-bold">{po.customer_name}</p>
           <p className="font-mono-ui text-xs">88 Dock St · Baltimore, MD 21202</p>
           <p className="mt-2 font-mono-ui text-sm font-bold">
             PO{" "}
@@ -514,6 +534,86 @@ Thanks,
           </Src>
         </div>
       </div>
+    </div>
+  );
+}
+
+function LegacyTextSource({
+  po,
+  h,
+  err,
+  paymentTerms,
+}: {
+  po: ExtractedPo;
+  h: (id: SourceFieldKey) => boolean;
+  err: (id: SourceFieldKey) => boolean;
+  paymentTerms: string;
+}) {
+  return (
+    <div className="mx-auto max-w-[520px] bg-[#f5f5f0] p-6 font-mono-ui text-[11px] leading-snug text-[#111] shadow-lg">
+      <pre className="whitespace-pre-wrap">
+        {`===============================================================================
+                        RIDGE CAST INDUSTRIES
+                     PURCHASE ORDER (PLAIN TEXT)
+===============================================================================
+PO NUMBER: `}
+        <Src fieldId="po_number" highlight={h("po_number")} error={err("po_number")}>
+          {po.po_number}
+        </Src>
+        {`          DATE: `}
+        <Src fieldId="po_date" highlight={h("po_date")} error={err("po_date")}>
+          {po.po_date}
+        </Src>
+        {`
+VENDOR: Oakmere Components / MockProd
+SHIP VIA: ${po.ship_via ?? "Ground"}
+TERMS: ${paymentTerms}
+-------------------------------------------------------------------------------
+SHIP TO:
+`}
+        <Src fieldId="ship_to" highlight={h("ship_to")} error={err("ship_to")}>
+          {po.ship_to}
+        </Src>
+        {`
+-------------------------------------------------------------------------------
+LN  BUYER#     OUR PART#    QTY  UOM  UNIT PRICE    EXTENSION
+--  --------   ----------   ---  ---  ----------    ----------`}
+        {po.lines.map((l, i) => (
+          <span key={i}>
+            {"\n"}
+            {String(i + 1).padStart(2, " ")}{" "}
+            {(l.buyer_item_number ?? "—").padEnd(10)}{" "}
+            <Src
+              fieldId={`line-${i}-part`}
+              highlight={h(`line-${i}-part`)}
+              error={err(`line-${i}-part`)}
+            >
+              {l.part_number.padEnd(10)}
+            </Src>{" "}
+            <Src
+              fieldId={`line-${i}-qty`}
+              highlight={h(`line-${i}-qty`)}
+              error={err(`line-${i}-qty`)}
+            >
+              {String(l.quantity).padStart(3, " ")}
+            </Src>{" "}
+            EA {money(l.unit_price).padStart(10)}{" "}
+            {money(l.line_total).padStart(10)}
+          </span>
+        ))}
+        {`
+-------------------------------------------------------------------------------
+SUBTOTAL: ${money(po.subtotal).padStart(12)}
+FREIGHT:  ${money(po.freight).padStart(12)}
+${(po.tax_label ?? "TAX").toUpperCase()}: ${money(po.tax).padStart(12)}
+TOTAL:    `}
+        <Src fieldId="total" highlight={h("total")} error={err("total")}>
+          {money(po.total)}
+        </Src>
+        {`
+NOTE: ${po.po_note ?? ""}
+===============================================================================`}
+      </pre>
     </div>
   );
 }

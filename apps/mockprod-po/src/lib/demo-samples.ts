@@ -21,7 +21,7 @@ export const DEMO_SAMPLE_POS: DemoSampleDefinition[] = [
     title: "Midwest Fabrication LLC",
     customer: "Midwest Fabrication LLC",
     format: "clean-pdf",
-    formatLabel: "Clean PDF purchase order",
+    formatLabel: "Modern branded PO (PDF)",
     description:
       "Typeset PO on letterhead with line table, Net 30 terms, and receiving dock ship-to.",
     storageFile: "mockprod-midwest-fabrication-po-7721.pdf",
@@ -32,7 +32,7 @@ export const DEMO_SAMPLE_POS: DemoSampleDefinition[] = [
     title: "Harbor Logistics Inc",
     customer: "Harbor Logistics Inc",
     format: "scan-pdf",
-    formatLabel: "Scanned PO (photo copy)",
+    formatLabel: "Traditional serif PO (PDF)",
     description:
       "Faxed-style scan with skew and warehouse stamp. Common for distributors.",
     storageFile: "mockprod-harbor-logistics-po-4418-scan.pdf",
@@ -48,6 +48,17 @@ export const DEMO_SAMPLE_POS: DemoSampleDefinition[] = [
       "Buyer pasted line items into email instead of attaching a formal PO.",
     storageFile: "mockprod-test-company-b-po-10482-email.pdf",
     paymentTerms: "Net 30",
+  },
+  {
+    id: "ridge-legacy",
+    title: "Ridge Cast Industries",
+    customer: "Ridge Cast Industries",
+    format: "clean-pdf",
+    formatLabel: "Legacy plain-text printout",
+    description:
+      "Monospaced dot-matrix style PO with buyer item numbers and ship-via block.",
+    storageFile: "mockprod-midwest-fabrication-po-7721.pdf",
+    paymentTerms: "2% 10 Net 30",
   },
 ];
 
@@ -94,7 +105,9 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         total,
         ...taxMeta,
         payment_terms: "Net 30",
-        _demo: { scenario: "happy", sampleId, sourceFormat: "clean-pdf" },
+        ship_via: "Oakmere Truck",
+        po_note: "Deliver to receiving; call 30 min ahead.",
+        _demo: { scenario: "happy", sampleId, sourceFormat: "modern-pdf" },
       });
     }
     case "harbor-scan": {
@@ -121,7 +134,47 @@ export function extractedForSample(sampleId: string): ExtractedPo | null {
         total,
         ...taxMeta,
         payment_terms: "Net 45",
-        _demo: { scenario: "happy", sampleId, sourceFormat: "scan-pdf" },
+        ship_via: "FedEx Freight",
+        _demo: { scenario: "happy", sampleId, sourceFormat: "serif-pdf" },
+      });
+    }
+    case "ridge-legacy": {
+      const lines: PoLine[] = [
+        {
+          ...line("OC-BENCH-04", "Assembly bench 4", 2),
+          buyer_item_number: "RC-BNCH-04",
+        },
+        {
+          ...line("OC-SHELF-48", 'Shelving 48"', 5),
+          buyer_item_number: "RC-SHF-48",
+        },
+        {
+          ...line("OC-CART-12", "Cart model 12", 3),
+          buyer_item_number: "RC-CRT-12",
+        },
+      ];
+      const freight = 165;
+      const taxMeta = defaultTaxMeta("midwest-clean");
+      const { subtotal, tax, total } = rollupTotals(lines, freight, taxMeta.tax_rate);
+      return recalculatePoTotals({
+        po_number: "RCI-9033",
+        po_date: "2026-10-14",
+        customer_name: "Ridge Cast Industries",
+        buyer_name: "Pat Nguyen",
+        buyer_email: "orders@ridgecast.example",
+        bill_to: "400 Foundry Ln, Erie, PA 16501",
+        ship_to: "400 Foundry Ln, Bay 2, Erie, PA 16501",
+        requested_ship_date: "2026-11-08",
+        lines,
+        subtotal,
+        tax,
+        freight,
+        total,
+        ...taxMeta,
+        payment_terms: "2% 10 Net 30",
+        ship_via: "Will call",
+        po_note: "CONFIDENTIAL PRICING — internal use only",
+        _demo: { scenario: "happy", sampleId: "ridge-legacy", sourceFormat: "legacy-text" },
       });
     }
     case "tcb-email": {

@@ -1,3 +1,4 @@
+import { erpOrderTotal } from "@/lib/po-totals";
 import type { ExtractedPo } from "@/lib/types";
 
 export type IntegrationWriteState =
@@ -55,7 +56,7 @@ export function buildErpPreview(
     orderNumber: `SO-${data.po_number}`,
     customer: data.customer_name,
     shipTo: data.ship_to || "—",
-    terms: "Net 30",
+    terms: data.payment_terms ?? "Net 30",
     requestedShip: data.requested_ship_date || "—",
     currency: "USD",
     lines: data.lines.map((l, i) => ({
@@ -65,7 +66,7 @@ export function buildErpPreview(
       unitPrice: l.unit_price,
       extended: l.line_total,
     })),
-    orderTotal: data.total,
+    orderTotal: erpOrderTotal(data),
     statusLabel,
   };
 }

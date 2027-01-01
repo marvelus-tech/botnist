@@ -181,22 +181,34 @@ export function OrderPipeline({
                 {cost != null ? `$${cost.toFixed(4)}` : "n/a"}
               </li>
             </ul>
-            {order.customer_id ? (
-              <div className="mt-4 flex flex-wrap gap-3 text-xs">
-                <Link href="/erp" className="underline">
-                  ERP
+            <div className="mt-4 flex flex-wrap gap-3 text-xs">
+              {demoMode ? (
+                <Link href="/outbox" className="font-medium underline">
+                  Confirmation email is in the Outbox. Open it
                 </Link>
-                <Link href="/crm" className="underline">
-                  CRM
+              ) : null}
+              {order.customer_id ? (
+                <>
+                  <Link href="/erp" className="underline">
+                    Open in ERP
+                  </Link>
+                  <Link href="/crm" className="underline">
+                    Open in CRM
+                  </Link>
+                  <Link
+                    href={`/customers/${order.customer_id}/folder`}
+                    className="underline"
+                  >
+                    Open in customer folder
+                  </Link>
+                </>
+              ) : null}
+              {demoMode ? (
+                <Link href="/order-log" className="underline">
+                  Open order log
                 </Link>
-                <Link
-                  href={`/customers/${order.customer_id}/folder`}
-                  className="underline"
-                >
-                  Customer folder
-                </Link>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </div>
         ) : null}
       </div>

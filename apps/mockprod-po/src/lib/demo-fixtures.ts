@@ -1,5 +1,5 @@
 import type { DemoScenarioId } from "@/lib/demo-scenarios";
-import { defaultTaxMeta, recalculatePoTotals } from "@/lib/po-totals";
+import { computedRollup, defaultTaxMeta, recalculatePoTotals } from "@/lib/po-totals";
 import type { ExtractedPo, PoDemoMeta } from "@/lib/types";
 
 /** List prices match supabase/seed.sql formulas (cart + shelf series). */
@@ -117,6 +117,30 @@ export function fixtureForScenario(
         }),
         demoMeta: { scenario: "duplicate-po" },
       };
+    case "total-discrepancy": {
+      const po = recalculatePoTotals(
+        baseMidwestPo({
+          po_number: "NG-5520",
+          customer_name: "Northgrid Supply",
+          buyer_name: "Alex Kim",
+          buyer_email: "ap@northgrid.example",
+          _demo: {
+            scenario: "total-discrepancy",
+            declaredTotalMismatch: true,
+            sourceFormat: "serif-pdf",
+            sampleId: "midwest-clean",
+          },
+        }),
+      );
+      const computed = computedRollup(po).total;
+      return {
+        extracted: {
+          ...po,
+          total: Math.round((computed + 900) * 100) / 100,
+        },
+        demoMeta: { scenario: "total-discrepancy" },
+      };
+    }
     case "review-queue": {
       const bad = baseMidwestPo({
         po_number: "7721-RQ",

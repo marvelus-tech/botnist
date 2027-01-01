@@ -22,14 +22,23 @@ export interface PoLine {
   read_confidence?: number;
   part_alternatives?: PartAlternative[];
   source_text?: string;
+  buyer_item_number?: string;
 }
 
 export interface PoDemoMeta {
   scenario?: string;
   sampleId?: string;
-  sourceFormat?: "clean-pdf" | "scan-pdf" | "email-body";
+  sourceFormat?:
+    | "clean-pdf"
+    | "scan-pdf"
+    | "email-body"
+    | "modern-pdf"
+    | "serif-pdf"
+    | "legacy-text";
   simulateErpFail?: boolean;
   erpFailConsumed?: boolean;
+  /** PO prints a total that does not match line rollup until operator fixes */
+  declaredTotalMismatch?: boolean;
 }
 
 export interface ExtractedPo {
@@ -49,6 +58,8 @@ export interface ExtractedPo {
   tax_rate?: number;
   tax_label?: string;
   payment_terms?: string;
+  ship_via?: string;
+  po_note?: string;
   _demo?: PoDemoMeta;
 }
 

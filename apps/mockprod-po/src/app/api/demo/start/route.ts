@@ -19,6 +19,7 @@ const SCENARIOS: DemoScenarioId[] = [
   "low-confidence",
   "duplicate-po",
   "review-queue",
+  "total-discrepancy",
 ];
 
 export async function POST(request: Request) {

@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const nav = [
-  { href: "/demos", label: "Demos" },
   { href: "/", label: "Pipeline" },
   { href: "/queue", label: "Queue" },
-  { href: "/order-log", label: "Order log" },
-  { href: "/outbox", label: "Outbox" },
-  { href: "/activity", label: "Activity" },
   { href: "/erp", label: "ERP" },
   { href: "/crm", label: "CRM" },
+  { href: "/folders", label: "Customer folders" },
+  { href: "/order-log", label: "Order log" },
+  { href: "/outbox", label: "Outbox" },
+  { href: "/activity", label: "Activity log" },
+  { href: "/demos", label: "Demos" },
 ];
 
 export function NavLinks() {

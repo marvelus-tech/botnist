@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NavLinks } from "@/components/NavLinks";
+import { DemoToolbar } from "@/components/DemoToolbar";
 import { SetupBanner } from "@/components/SetupBanner";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
@@ -31,7 +32,10 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
               Demo data — MockProd (fictional)
             </span>
           </div>
-          <NavLinks />
+          <div className="flex flex-1 flex-wrap items-center justify-center gap-4">
+            <NavLinks />
+          </div>
+          <DemoToolbar />
           {user ? (
             <div className="flex items-center gap-3 text-sm text-[var(--color-muted)]">
               <span className="font-mono-ui text-xs">
