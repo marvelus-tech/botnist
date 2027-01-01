@@ -538,6 +538,22 @@ export function ReviewClient({
               <FieldDestTags targets={["CRM"]} />
             </Field>
           </div>
+          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Confirmation email
+          </h2>
+          <EmailDraftPreview
+            draft={confirmation}
+            editableBody={emailDraft}
+            onBodyChange={setEmailDraft}
+          />
+          {clarification ? (
+            <div className="mt-4">
+              <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+                Clarification request (ship-to missing)
+              </h2>
+              <EmailDraftPreview draft={clarification} sendsAfterApproval={false} />
+            </div>
+          ) : null}
           {erpHeld && erpDestinations ? (
             <WriteDestinationsPanel
               rows={erpDestinations}
