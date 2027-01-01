@@ -1,6 +1,6 @@
 # Shipping demo 3 — QA Report
 
-Preview: https://oakmere-80q388zrc-marvelus-projects-436fa53a.vercel.app
+Preview: https://oakmere-2yjrize5l-marvelus-projects-436fa53a.vercel.app
 
 - Steps: 9
 - PASS: 9
