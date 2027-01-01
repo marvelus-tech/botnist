@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ReviewClient } from "@/components/ReviewClient";
 import type { PurchaseOrderRow } from "@/lib/types";
+import type { DuplicateContext } from "@/components/review/DuplicateBanner";
 
 export function ReviewPOModal({
   orderId,
@@ -18,6 +19,7 @@ export function ReviewPOModal({
     parts: { part_number: string; list_price: number }[];
     customers: { name: string }[];
     duplicateOfId: string | null;
+    duplicateContext: DuplicateContext | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +68,7 @@ export function ReviewPOModal({
               customers={bundle.customers}
               demoMode
               duplicateOfId={bundle.duplicateOfId}
+              duplicateContext={bundle.duplicateContext}
               pipelineHome
               footerElevated
               onPipelineClose={onClose}

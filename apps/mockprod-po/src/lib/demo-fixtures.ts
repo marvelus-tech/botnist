@@ -105,7 +105,7 @@ export function fixtureForScenario(
         read_confidence: 0.41,
         part_alternatives: [
           { part_number: "OC-CART-05", label: "4850 on scan" },
-          { part_number: "OC-CART-06", label: "4858 on scan" },
+          { part_number: "OC-CART-04", label: "4848 on scan" },
         ],
         source_text: "Qty 6  Part 4850/4858  Steel cart",
       };

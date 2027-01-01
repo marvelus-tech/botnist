@@ -41,6 +41,14 @@ import { CheckPillsRow } from "@/components/review/CheckPillsRow";
 import { GoesToChips, FieldDestTags } from "@/components/review/GoesToChips";
 import { DiscrepancyBanner } from "@/components/review/DiscrepancyBanner";
 import {
+  ConfidenceBanner,
+  findUncertainLineIndex,
+} from "@/components/review/ConfidenceBanner";
+import {
+  DuplicateBanner,
+  type DuplicateContext,
+} from "@/components/review/DuplicateBanner";
+import {
   ReviewStickyFooter,
   footerTotalDisplay,
 } from "@/components/review/ReviewStickyFooter";
@@ -58,6 +66,7 @@ export function ReviewClient({
   customers,
   demoMode = false,
   duplicateOfId,
+  duplicateContext = null,
   pipelineHome = false,
   footerElevated = false,
   onApproved,
@@ -68,6 +77,7 @@ export function ReviewClient({
   customers: { name: string }[];
   demoMode?: boolean;
   duplicateOfId?: string | null;
+  duplicateContext?: DuplicateContext | null;
   pipelineHome?: boolean;
   footerElevated?: boolean;
   onApproved?: (orderId: string) => void;
@@ -113,7 +123,23 @@ export function ReviewClient({
     );
   }, [form, parts, customers, duplicateOfId, scenario]);
 
-  const blocked = approvalBlocked(chips);
+  const duplicateOverrideReason = form._demo?.duplicateOverrideReason?.trim() ?? "";
+  const chipsForApprove = useMemo(
+    () =>
+      duplicateOverrideReason
+        ? chips.map((c) =>
+            c.id === "DUPLICATE"
+              ? { ...c, status: "pass" as const, detail: duplicateOverrideReason }
+              : c,
+          )
+        : chips,
+    [chips, duplicateOverrideReason],
+  );
+
+  const blocked = approvalBlocked(chipsForApprove);
+  const duplicateChip = chips.find((c) => c.id === "DUPLICATE");
+  const confidenceChip = chips.find((c) => c.id === "CONFIDENCE");
+  const uncertainLineIdx = findUncertainLineIndex(form.lines);
   const heldForReview = humanReviewRequired(chips) || erpHeld;
 
   const highlightField = hoverField ?? focusField;
@@ -258,6 +284,60 @@ export function ReviewClient({
           delta={discrepancy}
           computedTotal={rollup.total}
           onFix={() => patchForm(fixDeclaredTotal(form))}
+        />
+      ) : null}
+      {duplicateChip?.status === "fail" &&
+      (duplicateContext ??
+        (duplicateOfId
+          ? {
+              existingOrderId: duplicateOfId,
+              poNumber: form.po_number,
+              customerName: form.customer_name,
+              salesOrderNumber: `SO-${form.po_number}`,
+              enteredAt: null,
+            }
+          : null)) ? (
+        <DuplicateBanner
+          context={
+            duplicateContext ?? {
+              existingOrderId: duplicateOfId!,
+              poNumber: form.po_number,
+              customerName: form.customer_name,
+              salesOrderNumber: `SO-${form.po_number}`,
+              enteredAt: null,
+            }
+          }
+          overridden={Boolean(duplicateOverrideReason)}
+          overrideReason={duplicateOverrideReason}
+          onOverride={(reason) =>
+            patchForm((f) => ({
+              ...f,
+              _demo: { ...f._demo, duplicateOverrideReason: reason },
+            }))
+          }
+        />
+      ) : null}
+      {confidenceChip?.status !== "pass" && uncertainLineIdx >= 0 ? (
+        <ConfidenceBanner
+          lineIndex={uncertainLineIdx}
+          line={form.lines[uncertainLineIdx]!}
+          parts={parts}
+          onPick={(partNumber, unitPrice) =>
+            patchForm((f) => {
+              const lines = [...f.lines];
+              const line = lines[uncertainLineIdx]!;
+              const qty = line.quantity;
+              lines[uncertainLineIdx] = {
+                ...line,
+                part_number: partNumber,
+                unit_price: unitPrice,
+                line_total: Math.round(unitPrice * qty * 100) / 100,
+                read_confidence: 1,
+                part_alternatives: undefined,
+              };
+              return { ...f, lines };
+            })
+          }
         />
       ) : null}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">

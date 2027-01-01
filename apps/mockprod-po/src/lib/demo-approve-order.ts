@@ -61,12 +61,22 @@ export async function approvePurchaseOrder(
       : Promise.resolve({ data: [] as { id: string; status: string }[] }),
   ]);
 
-  const chips = isolateDemoValidationChips(
+  let chips = isolateDemoValidationChips(
     validatePurchaseOrder(approved, parts ?? [], customers ?? [], {
       duplicateMatches: dupesResult.data ?? [],
     }),
     scenario,
   );
+
+  const duplicateOverrideReason = approved._demo?.duplicateOverrideReason?.trim();
+  if (duplicateOverrideReason) {
+    chips = chips.map((c) =>
+      c.id === "DUPLICATE" ? { ...c, status: "pass" as const, detail: duplicateOverrideReason } : c,
+    );
+    await logActivity(userId, "duplicate_override", "purchase_order", id, {
+      reason: duplicateOverrideReason,
+    });
+  }
 
   if (!retryErp && approvalBlocked(chips)) {
     return {

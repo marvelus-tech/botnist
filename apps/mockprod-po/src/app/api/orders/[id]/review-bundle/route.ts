@@ -35,10 +35,44 @@ export async function GET(
         : Promise.resolve({ data: null }),
     ]);
 
+  const duplicateOfId = dupes?.[0]?.id ?? null;
+  let duplicateContext: {
+    existingOrderId: string;
+    poNumber: string;
+    customerName: string;
+    salesOrderNumber: string;
+    enteredAt: string | null;
+  } | null = null;
+
+  if (duplicateOfId) {
+    const { data: existingPo } = await admin
+      .from("purchase_orders")
+      .select("po_number, approved_at, extracted_json, approved_json")
+      .eq("id", duplicateOfId)
+      .maybeSingle();
+    const { data: so } = await admin
+      .from("sales_orders")
+      .select("order_number")
+      .eq("purchase_order_id", duplicateOfId)
+      .maybeSingle();
+    const ex = (existingPo?.approved_json ??
+      existingPo?.extracted_json) as ExtractedPo | null;
+    duplicateContext = {
+      existingOrderId: duplicateOfId,
+      poNumber: existingPo?.po_number ?? extracted?.po_number ?? "—",
+      customerName:
+        ex?.customer_name ?? extracted?.customer_name ?? "Customer",
+      salesOrderNumber:
+        so?.order_number ?? `SO-${existingPo?.po_number ?? ""}`,
+      enteredAt: existingPo?.approved_at ?? null,
+    };
+  }
+
   return NextResponse.json({
     order,
     parts: parts ?? [],
     customers: customers ?? [],
-    duplicateOfId: dupes?.[0]?.id ?? null,
+    duplicateOfId,
+    duplicateContext,
   });
 }

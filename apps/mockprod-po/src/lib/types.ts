@@ -40,6 +40,8 @@ export interface PoDemoMeta {
   /** PO prints a total that does not match line rollup until operator fixes */
   declaredTotalMismatch?: boolean;
   showcase?: boolean;
+  /** Logged when operator overrides duplicate PO block */
+  duplicateOverrideReason?: string;
 }
 
 export interface ExtractedPo {

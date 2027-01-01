@@ -36,6 +36,7 @@ export function chipToSourceFields(chip: string): SourceFieldKey[] {
     MATH: ["total", "subtotal"],
     PART: ["line-0-part", "line-1-part"],
     DUPLICATE: ["po_number"],
+    CONFIDENCE: ["line-0-part", "line-1-part"],
   };
   return m[chip] ?? [];
 }

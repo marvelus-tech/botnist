@@ -126,12 +126,21 @@ export function validatePurchaseOrder(
       l.read_confidence < 0.75 &&
       (l.part_alternatives?.length ?? 0) > 1,
   );
+  const uncertainIdx = lowConfidenceLines.length
+    ? data.lines.indexOf(lowConfidenceLines[0])
+    : -1;
+  const altLabels =
+    uncertainIdx >= 0
+      ? (lowConfidenceLines[0].part_alternatives ?? [])
+          .map((a) => a.part_number)
+          .join(" or ")
+      : "";
   chips.push({
     id: "CONFIDENCE",
     label: "Part numbers clear",
     status: lowConfidenceLines.length ? "warn" : "pass",
     detail: lowConfidenceLines.length
-      ? `Line ${data.lines.indexOf(lowConfidenceLines[0]) + 1}: part number is uncertain. Pick a catalog match.`
+      ? `Line ${uncertainIdx + 1} part number is unclear${altLabels ? `: ${altLabels}` : ""}. Pick a catalog match.`
       : "All line part numbers are above the confidence threshold.",
   });
 

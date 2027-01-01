@@ -8,6 +8,7 @@ import path from "node:path";
 const BASE_URL = (process.env.BASE_URL ?? "").replace(/\/$/, "");
 const VERCEL_SHARE = process.env.VERCEL_SHARE ?? "";
 const OUT_DIR = process.env.QA_OUT_DIR ?? "/opt/cursor/artifacts/qa";
+const QA_MODE = process.env.QA_MODE ?? "full";
 const VIEWPORT = { width: 1440, height: 900 };
 
 if (!BASE_URL) {
@@ -142,7 +143,7 @@ async function main() {
     const email = await shell.getByText("Confirmation email").isVisible();
     const pills = shell.locator('[data-testid="review-check-pills"] span.rounded-full');
     const pillCount = await pills.count();
-    let allGreen = pillCount >= 5;
+    let allGreen = pillCount >= 8;
     for (let i = 0; i < pillCount; i += 1) {
       const cls = (await pills.nth(i).getAttribute("class")) ?? "";
       if (!cls.includes("color-success")) {
@@ -250,6 +251,20 @@ async function main() {
   await resetDemo();
   await record("G", "01-reset-demo", "Reset seeds showcase pipeline", true, "reset");
 
+  if (QA_MODE === "smoke-f") {
+    await goHome();
+    await processInbox("MWF-7721");
+    await reviewChecksPass("midwest");
+    await approve();
+    await verifyPipelineDone("MWF-7721");
+    await record("A", "A-smoke-regression", "Midwest happy path after pill fix", true, "ok");
+    // F block runs below (duplicate + low-confidence redesigned)
+  }
+
+  if (QA_MODE === "smoke-f") {
+    // jump to presenter F section
+    await goHome();
+  } else {
   const samples = [
     { marker: "MWF-7721", name: "midwest", po: "MWF-7721", customer: "Midwest" },
     { marker: "HLI-4418", name: "harbor", po: "HLI-4418", customer: "Harbor" },
@@ -322,7 +337,11 @@ async function main() {
   );
   await approve();
   await verifyPipelineDone("7721-MST");
+  }
 
+  if (QA_MODE === "smoke-f") {
+    // E–G skipped in smoke-f mode
+  } else {
   // D Edited qty (fresh inbox after reset)
   await resetDemo();
   await processInbox("MWF-7721");
@@ -388,6 +407,8 @@ async function main() {
     `cardMatches=${soMatches.length}`,
   );
 
+  }
+
   // F Error cases via presenter mode
   await goHome();
   async function ensurePresenterOn() {
@@ -398,6 +419,16 @@ async function main() {
   await ensurePresenterOn();
   const presenterOn = await page.getByText("Presenter — error scenarios").isVisible();
   await record("F", "F-presenter-on", "Presenter mode shows launcher", presenterOn, String(presenterOn));
+
+  async function pillClass(shell, label) {
+    const pill = shell
+      .locator('[data-testid="review-check-pills"] span.rounded-full', {
+        hasText: label,
+      })
+      .first();
+    await pill.waitFor({ state: "visible", timeout: 30_000 });
+    return (await pill.getAttribute("class")) ?? "";
+  }
 
   async function runLauncherScenario(label, buttonText, expectFn) {
     await ensurePresenterOn();
@@ -418,55 +449,136 @@ async function main() {
     await ensurePresenterOn();
   }
 
-  await runLauncherScenario("duplicate", "Duplicate PO", async () => {
-    if (!page.url().includes("review=1")) return false;
-    const shell = page.locator(".demo-review-shell");
-    if (await shell.count()) {
-      const dupPill = shell.locator('[data-testid="review-check-pills"] span', {
-        hasText: /customer|Duplicate|Part/i,
-      });
-      const blocked = await page
-        .locator("footer.demo-review-footer button.demo-cta")
-        .isDisabled();
-      return (
-        (await page.getByText(/duplicate|already in the system|3310/i).count()) >
-          0 || (blocked && (await dupPill.count()) > 0)
-      );
-    }
-    return (await page.getByText(/duplicate|DUPLICATE|already in the system/i).count()) > 0;
-  });
+  async function launchErrorScenario(buttonText) {
+    await ensurePresenterOn();
+    const btn = page
+      .getByRole("button", { name: new RegExp(buttonText, "i") })
+      .first();
+    await btn.waitFor({ state: "visible", timeout: 30_000 });
+    await btn.click();
+    await page.waitForURL((u) => u.searchParams.get("review") === "1", {
+      timeout: 120_000,
+    });
+    await page.locator(".demo-review-shell").waitFor({ timeout: 60_000 });
+  }
 
-  await runLauncherScenario("low-confidence", "Uncertain part number", async () => {
-    if (page.url().includes("review=1")) {
-      return (await page.getByText(/confidence|catalog/i).count()) > 0;
-    }
-    return false;
-  });
+  await launchErrorScenario("Duplicate PO");
+  {
+    const shell = page.locator(".demo-review-shell");
+    const dupCls = await pillClass(shell, "Duplicate PO");
+    const dupRed = dupCls.includes("color-error");
+    const banner = await page.getByTestId("duplicate-banner").isVisible();
+    const bannerText = await page.getByTestId("duplicate-banner").innerText();
+    const blocked = await page
+      .locator("footer.demo-review-footer button.demo-cta")
+      .isDisabled();
+    await record(
+      "F",
+      "F-duplicate-initial",
+      "Duplicate pill red + ERP banner + Approve blocked",
+      dupRed && banner && blocked && /already in the ERP/i.test(bannerText),
+      { dupRed, banner, blocked },
+    );
+    await page.getByRole("button", { name: /Not a duplicate/i }).click();
+    await page.locator(".demo-review-shell textarea").fill("Revision 2 — not a duplicate");
+    await page.getByRole("button", { name: /Confirm and enable/i }).click();
+    await waitApproveEnabled(60_000);
+    const dupCls2 = await pillClass(shell, "Duplicate PO");
+    await record(
+      "F",
+      "F-duplicate-resolved",
+      "Override enables Approve; Duplicate pill green",
+      dupCls2.includes("color-success"),
+      dupCls2,
+    );
+    await approve();
+    await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
+    await record("F", "F-duplicate-approved", "Duplicate scenario approves after override", true, "done");
+    await goHome();
+    await ensurePresenterOn();
+  }
+
+  await launchErrorScenario("Uncertain part number");
+  {
+    const shell = page.locator(".demo-review-shell");
+    const confCls = await pillClass(shell, "Confidence");
+    const confWarn =
+      confCls.includes("color-gold-soft") || confCls.includes("color-error");
+    const banner = await page.getByTestId("confidence-banner").isVisible();
+    const bannerText = await page.getByTestId("confidence-banner").innerText();
+    const blocked = await page
+      .locator("footer.demo-review-footer button.demo-cta")
+      .isDisabled();
+    await record(
+      "F",
+      "F-low-confidence-initial",
+      "Confidence pill non-green + picker banner + blocked",
+      confWarn &&
+        banner &&
+        blocked &&
+        /OC-CART-05.*OC-CART-04/i.test(bannerText.replace(/\s/g, " ")),
+      { confWarn, banner, blocked },
+    );
+    await page.getByTestId("confidence-pick-OC-CART-04").click();
+    await waitApproveEnabled(60_000);
+    const confCls2 = await pillClass(shell, "Confidence");
+    await record(
+      "F",
+      "F-low-confidence-resolved",
+      "Picking catalog SKU turns Confidence green",
+      confCls2.includes("color-success"),
+      confCls2,
+    );
+    await approve();
+    await page.getByTestId("pipeline-done-pill").waitFor({ timeout: 120_000 });
+    await record(
+      "F",
+      "F-low-confidence-approved",
+      "Low-confidence scenario approves after pick",
+      true,
+      "done",
+    );
+    await goHome();
+    await ensurePresenterOn();
+  }
 
   await runLauncherScenario("review-queue", "Held for review", async () => {
-    if (page.url().includes("review=1")) {
-      return await page.locator("footer.demo-review-footer button.demo-cta").isDisabled();
+    if (!page.url().includes("review=1")) return false;
+    const shell = page.locator(".demo-review-shell");
+    const blocked = await page
+      .locator("footer.demo-review-footer button.demo-cta")
+      .isDisabled();
+    const pills = shell.locator(
+      '[data-testid="review-check-pills"] span.rounded-full',
+    );
+    const n = await pills.count();
+    let nonGreen = 0;
+    for (let i = 0; i < n; i += 1) {
+      const cls = (await pills.nth(i).getAttribute("class")) ?? "";
+      if (!cls.includes("color-success")) nonGreen += 1;
     }
-    return false;
+    return blocked && nonGreen >= 2;
   });
 
   await runLauncherScenario("bad-file", "Unreadable file", async () =>
     page.getByText(/could not read this file/i).isVisible(),
   );
 
-  // G Cancel + demos
-  await goHome();
-  await resetDemo();
-  await processInbox("HLI-4418");
-  await page.locator("footer.demo-review-footer button", { hasText: "Cancel" }).click();
-  await page.waitForURL((u) => !u.searchParams.get("review"));
-  const stillReview = await page.getByTestId("pipeline-done-pill").isVisible();
-  await record("G", "G-cancel", "Cancel closes review without new done state", true, `showcase=${stillReview}`);
+  if (QA_MODE !== "smoke-f") {
+    // G Cancel + demos
+    await goHome();
+    await resetDemo();
+    await processInbox("HLI-4418");
+    await page.locator("footer.demo-review-footer button", { hasText: "Cancel" }).click();
+    await page.waitForURL((u) => !u.searchParams.get("review"));
+    const stillReview = await page.getByTestId("pipeline-done-pill").isVisible();
+    await record("G", "G-cancel", "Cancel closes review without new done state", true, `showcase=${stillReview}`);
 
-  await page.goto(withShare("/demos"), { waitUntil: "networkidle" });
-  const demoLink = page.getByRole("link", { name: "Open demo" });
-  const demosOk = (await demoLink.count()) > 0;
-  await record("G", "G-demos-index", "Suite index Open demo link", demosOk, String(demosOk));
+    await page.goto(withShare("/demos"), { waitUntil: "networkidle" });
+    const demoLink = page.getByRole("link", { name: "Open demo" });
+    const demosOk = (await demoLink.count()) > 0;
+    await record("G", "G-demos-index", "Suite index Open demo link", demosOk, String(demosOk));
+  }
 
   await browser.close();
 
