@@ -8,8 +8,9 @@ export type GuidePhotoProps = {
   aspectClassName?: string
 }
 
-const defaultHeroAspect = 'aspect-[16/10] md:aspect-[16/9]'
-const defaultInlineAspect = 'aspect-[4/3] md:aspect-[3/2]'
+/** Assets are 16:9; inline slots may use 3:2. object-cover avoids letterboxing. */
+const defaultHeroAspect = 'aspect-video'
+const defaultInlineAspect = 'aspect-[3/2]'
 
 /** Column-width guide photo with card-consistent radius (no full-bleed). */
 export function GuidePhoto({
