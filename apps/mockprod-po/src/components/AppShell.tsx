@@ -18,26 +18,25 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <header className="border-b border-[var(--color-line)] bg-[var(--color-paper)]">
         <div
-          className="mx-auto flex max-w-[var(--max-content)] flex-wrap items-center justify-between gap-4 px-[var(--space-page)] py-4"
+          className="mx-auto flex max-w-[var(--max-content)] flex-nowrap items-center gap-3 overflow-x-auto px-[var(--space-page)] py-3"
           style={{ maxWidth: "var(--max-content)" }}
         >
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
               className="font-mono-ui text-sm tracking-[0.1em] text-[var(--color-ink)]"
             >
               BOTNIST
             </Link>
-            <span className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 font-mono-ui text-xs text-[var(--color-muted)]">
-              Demo data — MockProd (fictional)
+            <span className="hidden rounded-full border border-[var(--color-line)] bg-white px-2 py-0.5 font-mono-ui text-[10px] text-[var(--color-muted)] sm:inline">
+              MockProd demo
             </span>
           </div>
-          <div className="flex flex-1 flex-wrap items-center justify-center gap-4">
-            <NavLinks />
-          </div>
+          <NavLinks />
+          <div className="min-w-2 flex-1" aria-hidden />
           <DemoToolbar />
           {user ? (
-            <div className="flex items-center gap-3 text-sm text-[var(--color-muted)]">
+            <div className="flex shrink-0 items-center gap-2 text-sm text-[var(--color-muted)]">
               <span className="font-mono-ui text-xs">
                 {demoOperatorDisplayEmail(user.email)}
               </span>

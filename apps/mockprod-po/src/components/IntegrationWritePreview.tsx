@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { money } from "@/lib/po-totals";
 import type {
   CrmUpdatePreview,
   ErpSalesOrderPreview,
@@ -66,13 +67,13 @@ function ErpCard({
             <tr key={l.line} className="border-t border-[var(--color-line)]">
               <td className="py-1 font-mono-ui">{l.part}</td>
               <td className="py-1">{l.qty}</td>
-              <td className="py-1 text-right">${l.extended.toFixed(2)}</td>
+              <td className="py-1 text-right">{money(l.extended)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-2 text-right font-mono-ui text-sm">
-        Total ${erp.orderTotal.toFixed(2)} {erp.currency}
+        Total {money(erp.orderTotal)} {erp.currency}
       </p>
     </DemoCard>
   );

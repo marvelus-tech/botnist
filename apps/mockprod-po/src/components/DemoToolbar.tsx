@@ -41,14 +41,12 @@ export function DemoToolbar() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 font-mono-ui text-xs text-[var(--color-muted)]">
-      <span>
-        Uploads this hour: {uploads} of 50
-      </span>
+    <div className="flex shrink-0 flex-nowrap items-center gap-2 font-mono-ui text-[10px] text-[var(--color-muted)]">
+      <span className="hidden lg:inline">Uploads {uploads}/50</span>
       <button
         type="button"
         onClick={togglePresenter}
-        className={`rounded-full border px-3 py-1 ${
+        className={`rounded-full border px-2 py-0.5 ${
           presenter
             ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)] text-[var(--color-ink)]"
             : "border-[var(--color-line)] bg-white"
@@ -60,7 +58,7 @@ export function DemoToolbar() {
         type="button"
         disabled={resetting}
         onClick={() => void resetDemo()}
-        className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 hover:text-[var(--color-ink)]"
+        className="rounded-full border border-[var(--color-line)] bg-white px-2 py-0.5 hover:text-[var(--color-ink)]"
       >
         {resetting ? "Resetting…" : "Reset demo"}
       </button>

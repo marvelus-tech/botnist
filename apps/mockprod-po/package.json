@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "generate:sample-pos": "node scripts/generate-sample-pos.mjs",
-    "test": "node --import tsx --test src/lib/integration-preview.test.ts"
+    "test": "node --import tsx --test src/lib/integration-preview.test.ts src/lib/ship-to.test.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

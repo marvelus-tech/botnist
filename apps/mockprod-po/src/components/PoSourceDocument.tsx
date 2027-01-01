@@ -271,7 +271,7 @@ function CleanPdfSource({
   paymentTerms: string;
 }) {
   return (
-    <div className="po-source-paper mx-auto max-w-[520px] bg-white p-8 shadow-lg">
+    <div className="po-source-paper mx-auto w-full max-w-none bg-white p-8 shadow-lg">
       <header className="flex items-start justify-between border-b-2 border-[#1e3a2f] pb-4">
         <div>
           <p className="font-display text-xl font-semibold text-[#1e3a2f]">
@@ -451,7 +451,7 @@ function EmailSource({
   paymentTerms: string;
 }) {
   return (
-    <div className="po-source-email mx-auto max-w-[520px] overflow-hidden rounded-xl border border-[var(--color-line)] bg-white shadow-lg">
+    <div className="po-source-email mx-auto w-full max-w-none overflow-hidden rounded-xl border border-[var(--color-line)] bg-white shadow-lg">
       <div className="flex items-center gap-2 border-b border-[var(--color-line)] bg-[#f0f2f5] px-4 py-2">
         <span className="h-2.5 w-2.5 rounded-full bg-[#e0443e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#ffc107]" />
@@ -550,7 +550,7 @@ function LegacyTextSource({
   paymentTerms: string;
 }) {
   return (
-    <div className="mx-auto max-w-[520px] bg-[#f5f5f0] p-6 font-mono-ui text-[11px] leading-snug text-[#111] shadow-lg">
+    <div className="po-source-legacy mx-auto w-full max-w-none bg-[#f5f5f0] p-6 font-mono-ui text-[11px] leading-snug text-[#111] shadow-lg">
       <pre className="whitespace-pre-wrap">
         {`===============================================================================
                         RIDGE CAST INDUSTRIES

@@ -63,13 +63,40 @@ body {
   opacity: 1;
 }
 
-.demo-source-panel .po-source-paper,
-.demo-source-panel .po-source-email {
-  min-height: 62vh;
+.demo-source-panel-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 10rem);
+}
+
+.demo-source-doc-root {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-source-doc-root .po-source-paper,
+.demo-source-doc-root .po-source-email,
+.demo-source-doc-root .po-source-legacy,
+.demo-source-doc-root .po-source-scan-wrap {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  min-height: min(72vh, 100%);
+  margin-inline: auto;
+}
+
+.demo-source-doc-root .po-source-scan-wrap {
+  align-items: stretch;
+}
+
+.demo-source-doc-root .po-source-scan {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
 }
 
 .po-source-scan-wrap {
-  min-height: 62vh;
+  min-height: 48vh;
   align-items: center;
 }
 

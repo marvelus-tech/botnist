@@ -208,14 +208,16 @@ export function ReviewClient({
     chips.find((c) => c.id === "CUSTOMER")?.status === "pass";
   const discrepancy = totalDiscrepancy(form);
   const rollup = computedRollup(form);
-  const shipParts = parseShipTo(form.ship_to);
+  const shipParts = parseShipTo(form.ship_to, {
+    siteName: form.customer_name,
+  });
 
   function updateShipPart(patch: Partial<typeof shipParts>) {
     patchForm({ ship_to: formatShipTo({ ...shipParts, ...patch }) });
   }
 
   const content = demoMode ? (
-    <div className="flex min-h-[82vh] flex-col gap-4">
+    <div className="demo-review-shell flex min-h-[calc(100vh-7rem)] flex-col gap-4 pb-20">
       <div>
         <h1 className="font-display text-3xl">Review purchase order</h1>
         <CheckPillsRow chips={chips} />
@@ -228,15 +230,13 @@ export function ReviewClient({
         />
       ) : null}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
-        <div
-          className={`demo-source-panel min-h-[70vh] rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3`}
-        >
+        <div className="demo-source-panel demo-source-panel-fill rounded-2xl border border-[var(--color-line)] p-3">
           {sourceFormat ? (
-            <p className="mb-2 font-mono-ui text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
+            <p className="mb-2 shrink-0 font-mono-ui text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
               Source: {sourceFormat}
             </p>
           ) : null}
-          <div className="max-h-[76vh] overflow-y-auto rounded-xl bg-[#e8e6e0] p-3">
+          <div className="demo-source-doc-root min-h-0 flex-1 overflow-y-auto rounded-xl bg-[#e8e6e0] p-4">
             <PoSourceDocument
               po={form}
               highlightField={highlightField}
@@ -244,7 +244,7 @@ export function ReviewClient({
             />
           </div>
         </div>
-        <div className="flex min-h-[70vh] flex-col gap-4 overflow-y-auto pb-24">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto pb-28">
           <GoesToChips form={form} knownCustomer={knownCustomer} />
           <IntegrationWritePreview
             erp={buildErpPreview(form, integrationState)}

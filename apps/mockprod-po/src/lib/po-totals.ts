@@ -3,8 +3,15 @@ import type { ExtractedPo } from "@/lib/types";
 const DEFAULT_TAX_RATE = 0.07;
 const DEFAULT_TAX_LABEL = "Sales tax (7.0%)";
 
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export function money(n: number) {
-  return `$${n.toFixed(2)}`;
+  return usd.format(n);
 }
 
 export function computedRollup(

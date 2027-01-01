@@ -10,6 +10,7 @@ import {
   buildErpPreview,
   type IntegrationWriteState,
 } from "@/lib/integration-preview";
+import { DemoPipelineFlow } from "@/components/DemoPipelineFlow";
 import { WriteDestinationsPanel } from "@/components/WriteDestinationsPanel";
 import { buildWriteDestinations } from "@/lib/write-destinations";
 const WRITE_LABELS = [
@@ -60,6 +61,33 @@ export function OrderPipeline({
       ? new Date(order.approved_at).getTime() -
         new Date(order.uploaded_at).getTime()
       : null;
+
+  if (demoMode && order.status === "done") {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
+        <DemoPipelineFlow
+          order={order}
+          logs={logs}
+          chips={(order.validation_json ?? []) as ValidationChip[]}
+        />
+        <aside className="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+          <h3 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Run log
+          </h3>
+          <ul className="mt-3 max-h-[480px] space-y-2 overflow-y-auto text-xs">
+            {logs.map((l, i) => (
+              <li key={i} className="border-b border-[var(--color-line)] pb-2">
+                <span className="font-mono-ui text-[var(--color-muted)]">
+                  {new Date(l.started_at).toLocaleTimeString()}
+                </span>
+                <p>{l.message ?? l.step}</p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_280px]">

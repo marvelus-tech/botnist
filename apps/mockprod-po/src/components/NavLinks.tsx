@@ -18,7 +18,7 @@ const nav = [
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-wrap items-center gap-4 text-sm">
+    <nav className="flex shrink-0 flex-nowrap items-center gap-2.5 text-xs whitespace-nowrap">
       {nav.map((item) => {
         const active =
           pathname === item.href ||
