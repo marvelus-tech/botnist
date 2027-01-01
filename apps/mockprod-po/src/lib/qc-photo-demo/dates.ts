@@ -6,8 +6,11 @@ export {
   formatDemoDateTime,
 } from "@/lib/shipping-demo/dates";
 
-/** Thu, Jan 7, 2027 — QC dock shoot window (2:05–2:11 PM Chicago). */
-const SHOOT_START = new Date("2027-01-07T14:05:00-06:00");
+/** Thu, Jan 7, 2027 — QC dock shoot (~2:38–2:47 PM Chicago). */
+const SHOOT_START = new Date("2027-01-07T14:38:00-06:00");
+
+/** ERP write after the dock shoot finishes. */
+export const QC_ERP_WRITE_AT = "2027-01-07T14:48:00-06:00";
 
 export function qcShootTimestamp(index: number): string {
   const d = new Date(SHOOT_START.getTime() + index * 45_000);

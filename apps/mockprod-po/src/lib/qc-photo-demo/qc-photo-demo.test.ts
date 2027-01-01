@@ -45,6 +45,7 @@ test("dent claim reply approves to outbox", () => {
   s = approveShareEmail(s);
   assert.equal(s.outbox.length, 1);
   assert.match(s.outbox[0]!.subject, /Dent|24-127/i);
+  assert.match(s.outbox[0]!.to, /claims@kessler-dunn/i);
 });
 
 test("erp timeout then retry succeeds", () => {

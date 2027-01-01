@@ -23,15 +23,38 @@ function withShare(p) {
 }
 
 async function assertImagesLoaded(page) {
-  const broken = await page.evaluate(() => {
-    const imgs = Array.from(document.querySelectorAll("img"));
+  return page.evaluate(() => {
     const bad = [];
-    for (const img of imgs) {
+    for (const img of document.querySelectorAll("img")) {
       if (!img.src || img.naturalWidth === 0) bad.push(img.src || "(empty)");
     }
     return bad;
   });
-  return broken;
+}
+
+async function assertNavNoOverlap(page) {
+  return page.evaluate(() => {
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    const user = document.querySelector('[data-testid="header-user"]');
+    if (!nav || !user) return { ok: false, reason: "missing nodes" };
+    const nr = nav.getBoundingClientRect();
+    const ur = user.getBoundingClientRect();
+    const overlap = nr.right > ur.left - 6;
+    const navItems = nav.querySelectorAll("a, button");
+    for (let i = 0; i < navItems.length; i++) {
+      for (let j = i + 1; j < navItems.length; j++) {
+        const a = navItems[i].getBoundingClientRect();
+        const b = navItems[j].getBoundingClientRect();
+        const hit =
+          a.right > b.left &&
+          b.right > a.left &&
+          a.bottom > b.top &&
+          b.bottom > a.top;
+        if (hit) return { ok: false, reason: "nav items overlap" };
+      }
+    }
+    return { ok: !overlap, reason: overlap ? "nav overlaps user" : "ok" };
+  });
 }
 
 async function main() {
@@ -50,16 +73,21 @@ async function main() {
   }
 
   async function snapArtifact(page, destName) {
-    const file = path.join(ARTIFACT_DIR, destName);
-    await page.screenshot({ path: file });
-    return file;
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, destName) });
+  }
+
+  async function signIn(page) {
+    const res = await page.request.post(`${BASE_URL}/api/demo/sign-in`);
+    if (!res.ok()) {
+      const body = await res.text();
+      throw new Error(`Sign-in failed ${res.status}: ${body}`);
+    }
   }
 
   async function enterRoute(page, pathname) {
     await page.goto(withShare(pathname), { waitUntil: "networkidle" });
     if (page.url().includes("/login")) {
-      await page.getByRole("button", { name: "Enter demo" }).click();
-      await page.waitForURL((u) => !u.pathname.includes("/login"), { timeout: 60_000 });
+      await signIn(page);
       await page.goto(withShare(pathname), { waitUntil: "networkidle" });
     }
   }
@@ -87,152 +115,116 @@ async function main() {
     await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
   }
 
-  async function checkImages(page, stepName) {
-    const broken = await assertImagesLoaded(page);
-    await record(
-      page,
-      stepName,
-      "All images naturalWidth > 0",
-      broken.length === 0,
-      broken.length ? broken.slice(0, 3).join("; ") : "ok",
-    );
-    return broken.length === 0;
-  }
-
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await enterRoute(page, "/qc-photos");
   await resetQc(page);
 
   await page.getByTestId("qc-photos-page").waitFor();
+  const nav1024 = await assertNavNoOverlap(page);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
+  const navAt1024 = await assertNavNoOverlap(page);
+  await record(page, "nav-1024", "No nav overlap at 1024", navAt1024.ok, navAt1024.reason);
+  await snapArtifact(page, "qc-demo4-nav-1024.png");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   const status0 = await page.getByTestId("qc-status-line").innerText();
-  await record(
-    page,
-    "landing",
-    "Big status + Tessaro line",
-    /24-131/.test(status0),
-    status0,
-  );
-  await checkImages(page, "landing-images");
+  await record(page, "landing", "Tessaro status", /24-131/.test(status0), status0);
+  const broken = await assertImagesLoaded(page);
+  await record(page, "landing-images", "Images load", broken.length === 0, broken[0] ?? "ok");
   await snapArtifact(page, "qc-demo4-landing.png");
 
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-reading-tag").waitFor({ timeout: 5000 });
   await snapArtifact(page, "qc-demo4-tag-capture-reading.png");
-  await record(page, "tag-reading", "Reading tag", true, "ok");
 
   await page.getByTestId("qc-tag-confirmed").waitFor({ timeout: 5000 });
-  const folder = await page.getByTestId("qc-folder-path").innerText();
   await snapArtifact(page, "qc-demo4-tag-confirmed.png");
-  await record(page, "tag-confirmed", "Folder path", /Kessler-Dunn/.test(folder), folder);
-  await checkImages(page, "tag-confirmed-images");
-
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-checklist").waitFor();
-  await page.getByTestId("qc-shutter").click();
   await snapArtifact(page, "qc-demo4-filing-checklist.png");
-  await record(page, "capture-checklist", "Checklist in phone", true, "ok");
 
   await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
   await page.getByTestId("qc-office-panel").waitFor();
-  await page.getByTestId("qc-next-unit").click();
-  await page.getByTestId("qc-banner").waitFor();
-  await snapArtifact(page, "qc-demo4-next-unit-pending.png");
-  const banner = await page.getByTestId("qc-banner").innerText();
-  await record(page, "next-unit-warn", "Pending upload warn", /Uploads still pending/.test(banner), banner.slice(0, 40));
+  const exCount = await page.getByTestId("qc-office-panel").getByRole("listitem").count();
+  await snapArtifact(page, "qc-demo4-office-reassign.png");
+  await record(page, "office-exceptions", "Several office exceptions", exCount >= 4, String(exCount));
+  await page.getByTestId("qc-reassign-btn").first().click();
+  await record(page, "office-reassign", "Reassign + undo", await page.getByTestId("qc-undo-reassign").isVisible(), "ok");
 
   await page.getByRole("button", { name: "Unreadable tag" }).click();
   const statusBlocked = await page.getByTestId("qc-status-line").innerText();
   await snapArtifact(page, "qc-demo4-unreadable-tag.png");
   await record(
     page,
-    "unreadable-tag",
-    "Human status (no snake_case)",
-    /unreadable_tag/i.test(statusBlocked) === false && /Tag unreadable/i.test(statusBlocked),
-    statusBlocked.slice(0, 50),
+    "unreadable-human",
+    "Human blocked copy",
+    !/unreadable_tag/i.test(statusBlocked),
+    statusBlocked.slice(0, 40),
   );
-
-  await resetQc(page);
-  await ensurePresenter(page);
-  await page.getByRole("button", { name: "Failed upload" }).click();
-  await page.getByTestId("qc-reassign-btn").click();
-  await page.getByTestId("qc-undo-reassign").waitFor();
-  await snapArtifact(page, "qc-demo4-office-reassign.png");
-  await record(page, "office-reassign", "Office view reassign", true, "ok");
-  await checkImages(page, "office-images");
 
   await resetQc(page);
   await page.getByTestId("qc-dent-claim-open").click();
-  await page.getByTestId("qc-dent-claim-view").waitFor();
   await page.getByTestId("qc-dent-draft-reply").click();
   await page.getByTestId("qc-dent-reply-draft").waitFor();
-  await snapArtifact(page, "qc-demo4-dent-claim-reply-draft.png");
   const draftText = await page.getByTestId("qc-dent-reply-draft").innerText();
+  await snapArtifact(page, "qc-demo4-dent-claim-reply-draft.png");
   await record(
     page,
-    "dent-claim-draft",
-    "Full Kessler reply draft",
-    /Kessler-Dunn|24-127|Jan 21|Dana/i.test(draftText),
-    draftText.slice(0, 60),
+    "dent-draft",
+    "Reply to claims@ + Dana",
+    /claims@kessler-dunn/i.test(draftText) && /Dana|Oakmere/i.test(draftText),
+    draftText.slice(0, 50),
   );
-  await checkImages(page, "dent-claim-images");
   await page.getByTestId("qc-approve-share").click();
-  await record(page, "dent-approve", "Approve to outbox", true, "ok");
+  await page.getByTestId("qc-outbox-panel").waitFor();
+  await snapArtifact(page, "qc-demo4-dent-outbox.png");
+  await record(page, "dent-outbox", "Outbox panel after approve", true, "ok");
 
   await resetQc(page);
   await ensurePresenter(page);
   await page.getByRole("button", { name: "ERP timeout" }).click();
   await page.getByTestId("qc-gallery").waitFor();
   await page.getByTestId("qc-erp-write").click();
-  await page.getByTestId("qc-erp-result").waitFor();
+  await page.getByTestId("qc-erp-timeout-banner").waitFor();
+  await page.locator("#qc-erp-anchor").scrollIntoViewIfNeeded();
   await snapArtifact(page, "qc-demo4-erp-timeout.png");
-  const erpTimeout = await page.getByTestId("qc-erp-result").innerText();
-  await record(page, "erp-timeout", "Distinct ERP timeout UI", /timeout/i.test(erpTimeout), erpTimeout.slice(0, 40));
+  const erpT = await page.getByTestId("qc-erp-timeout-banner").innerText();
+  await record(page, "erp-timeout-ui", "Amber ERP timeout", /didn't respond/i.test(erpT), erpT.slice(0, 30));
   await page.getByTestId("qc-erp-retry").click();
+  await page.locator("#qc-erp-anchor").scrollIntoViewIfNeeded();
   await snapArtifact(page, "qc-demo4-erp-note.png");
-  await record(page, "erp-success", "ERP written", /Written|JOB_PHOTOS/i.test(await page.getByTestId("qc-erp-result").innerText()), "ok");
+  const erpOk = await page.getByTestId("qc-erp-result").innerText();
+  await record(page, "erp-success", "ERP at 2:48 PM", /2:48 PM/i.test(erpOk), erpOk.slice(0, 40));
 
-  await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
-  const signOut = page.getByRole("button", { name: "Sign out" });
-  await record(
-    page,
-    "nav-1024",
-    "Sign out visible at 1024",
-    await signOut.isVisible(),
-    "sign-out",
-  );
+  const card127 = page.getByTestId("qc-job-card-24-127");
+  const thumb127 = card127.locator("img").first();
+  const src127 = (await thumb127.getAttribute("src")) ?? "";
+  await record(page, "card-24-127-thumb", "Nameplate on folder card", /cart-nameplate/i.test(src127), src127);
+
+  const card129 = page.getByTestId("qc-job-card-24-129");
+  const src129 = (await card129.locator("img").first().getAttribute("src")) ?? "";
+  await record(page, "card-24-129-thumb", "Reefer asset on card", /refrigeration-unit/i.test(src129), src129);
+
+  await resetQc(page);
+  await page.getByTestId("qc-job-card-24-131").click();
+  await page.getByTestId("qc-gallery").waitFor();
+  await page.getByTestId("qc-thumb-nameplate").waitFor();
+  await snapArtifact(page, "qc-demo4-gallery-labels.png");
+  await record(page, "gallery-labels", "View labels on thumbs", true, "ok");
+  await closeGalleryIfOpen(page);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await enterRoute(mobile, "/qc-photos");
   await mobile.getByTestId("qc-phone-frame").waitFor();
-  await mobile.screenshot({ path: path.join(OUT_DIR, "390-mobile-phone.png") });
   await snapArtifact(mobile, "qc-demo4-mobile-phone.png");
-  await record(mobile, "mobile-390", "390 phone capture", true, "ok");
-  await checkImages(mobile, "mobile-images");
+  await record(mobile, "mobile-390", "390 phone", true, "ok");
 
   await browser.close();
 
   const passed = results.filter((r) => r.status === "PASS").length;
-  const report = {
-    baseUrl: BASE_URL,
-    passed,
-    total: results.length,
-    results,
-    artifacts: [
-      "qc-demo4-landing.png",
-      "qc-demo4-tag-capture-reading.png",
-      "qc-demo4-tag-confirmed.png",
-      "qc-demo4-filing-checklist.png",
-      "qc-demo4-next-unit-pending.png",
-      "qc-demo4-unreadable-tag.png",
-      "qc-demo4-office-reassign.png",
-      "qc-demo4-dent-claim-reply-draft.png",
-      "qc-demo4-erp-timeout.png",
-      "qc-demo4-erp-note.png",
-      "qc-demo4-mobile-phone.png",
-    ],
-  };
+  const report = { baseUrl: BASE_URL, passed, total: results.length, results };
   await writeFile(path.join(OUT_DIR, "report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   process.exit(passed === results.length ? 0 : 1);

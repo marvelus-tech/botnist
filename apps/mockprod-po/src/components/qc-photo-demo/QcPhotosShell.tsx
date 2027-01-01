@@ -6,14 +6,19 @@ import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
 import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
 import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
 import { TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
-import { CHECKLIST_VIEWS, QC_PHOTO_DEMO_STORAGE_KEY, QC_PRESENTER_KEY } from "@/lib/qc-photo-demo/constants";
+import {
+  CHECKLIST_VIEWS,
+  QC_PHOTO_DEMO_STORAGE_KEY,
+  QC_PRESENTER_KEY,
+  VIEW_LABEL,
+} from "@/lib/qc-photo-demo/constants";
 import {
   QC_DENT_CLAIM_EMAIL_DATE,
   QC_SHIP_DATE_LABEL,
   demoTodayLabel,
   formatDemoDateTime,
 } from "@/lib/qc-photo-demo/dates";
-import { buildInitialQcPhotoDemoState, jobById } from "@/lib/qc-photo-demo/fixtures";
+import { buildInitialQcPhotoDemoState, folderCardThumbnails, jobById } from "@/lib/qc-photo-demo/fixtures";
 import {
   approveShareEmail,
   capturePhoto,
@@ -345,13 +350,14 @@ function JobFolderCard({
       <div className="mt-1 text-sm text-[var(--color-muted)]">{job.customerName}</div>
       {job.photos.length > 0 ? (
         <div className="mt-3 flex gap-1">
-          {job.photos.slice(-4).map((p) => (
+          {folderCardThumbnails(job).map((p) => (
             <QcPhotoImg
               key={p.id}
               src={p.src}
               variant={p.imageVariant}
               packagingOverlay={p.packagingOverlay}
               className="h-11 w-11 rounded"
+              alt=""
             />
           ))}
         </div>
@@ -651,14 +657,26 @@ function DentClaimView({
         <ShareDraftPanel draft={state.shareDraft} onApprove={onApprove} testId="qc-dent-reply-draft" />
       )}
 
-      {state.shareDraft?.approved && (
-        <p className="text-sm text-[var(--color-success)]">
-          Approved — see{" "}
-          <Link href="/outbox" className="underline" data-testid="qc-dent-outbox-link">
-            Outbox
-          </Link>
-          .
-        </p>
+      {state.outbox.length > 0 && (
+        <div className="rounded-xl border border-[var(--color-border)] bg-white p-4" data-testid="qc-outbox-panel">
+          <h3 className="font-display text-lg">Outbox</h3>
+          <p className="text-xs text-[var(--color-muted)]">Approved sends (demo queue)</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {state.outbox.map((e) => (
+              <li
+                key={e.id}
+                className="rounded-lg border border-[var(--color-border)] px-3 py-2"
+                data-testid="qc-outbox-row"
+              >
+                <span className="font-mono-ui text-xs text-[var(--color-muted)]">To {e.to}</span>
+                <p className="font-medium">{e.subject}</p>
+                <p className="text-xs text-[var(--color-muted)]">
+                  Approved by {e.approvedBy} · {formatDemoDateTime(e.approvedAtIso)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
@@ -666,14 +684,18 @@ function DentClaimView({
 
 function PhotoThumb({ photo }: { photo: QcPhoto }) {
   return (
-    <div className="text-[10px]">
+    <div className="text-[10px]" data-testid={`qc-thumb-${photo.view}`}>
       <QcPhotoImg
         src={photo.src}
         variant={photo.imageVariant}
         packagingOverlay={photo.packagingOverlay}
         className="aspect-square w-full rounded-lg"
+        alt={VIEW_LABEL[photo.view]}
       />
-      <span className="mt-0.5 block font-mono-ui">{formatDemoDateTime(photo.capturedAtIso)}</span>
+      <span className="mt-0.5 block font-medium">{VIEW_LABEL[photo.view]}</span>
+      <span className="block font-mono-ui text-[var(--color-muted)]">
+        {formatDemoDateTime(photo.capturedAtIso)}
+      </span>
     </div>
   );
 }
@@ -709,10 +731,20 @@ function GalleryModal({
             Close
           </button>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {job.photos.map((p) => (
-            <PhotoThumb key={p.id} photo={p} />
-          ))}
+        <div className="mt-3 space-y-4">
+          {[...new Set(job.photos.map((p) => p.unit))].sort().map((unit) => {
+            const unitPhotos = job.photos.filter((p) => p.unit === unit);
+            return (
+              <div key={unit}>
+                <p className="mb-2 font-mono-ui text-xs text-[var(--color-muted)]">Unit {unit}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {unitPhotos.map((p) => (
+                    <PhotoThumb key={p.id} photo={p} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className="demo-cta-secondary rounded-lg px-3 py-2 text-sm" onClick={onErp} data-testid="qc-erp-write">
@@ -805,7 +837,8 @@ function ErpNoteCard({
 }) {
   return (
     <div
-      className={`mt-4 rounded-xl border p-3 text-sm ${status === "timeout" ? "border-[var(--color-error)] bg-[var(--color-error-soft)]/40" : "border-[var(--color-border)]"}`}
+      id="qc-erp-anchor"
+      className={`mt-4 rounded-xl border p-3 text-sm ${status === "timeout" ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]/30" : "border-[var(--color-border)]"}`}
       data-testid="qc-erp-result"
     >
       <p className="font-mono-ui text-xs uppercase text-[var(--color-muted)]">ERP job update</p>
@@ -817,9 +850,18 @@ function ErpNoteCard({
         </p>
       )}
       {status === "timeout" && (
-        <div className="mt-2">
-          <p className="text-[var(--color-error)]">Not saved — ERP timeout (retry available)</p>
-          <button type="button" className="demo-cta-secondary mt-2 rounded-lg px-3 py-1.5 text-xs" onClick={onRetry} data-testid="qc-erp-retry">
+        <div
+          className="mt-2 rounded-lg border border-[var(--color-gold)] bg-[var(--color-gold-soft)] px-3 py-2"
+          data-testid="qc-erp-timeout-banner"
+        >
+          <p className="font-medium text-[var(--color-ink)]">ERP didn&apos;t respond</p>
+          <p className="text-sm text-[var(--color-muted)]">Photo note was not saved to Global Shop yet.</p>
+          <button
+            type="button"
+            className="demo-cta-secondary mt-2 rounded-lg px-3 py-1.5 text-xs"
+            onClick={onRetry}
+            data-testid="qc-erp-retry"
+          >
             Retry ERP write
           </button>
         </div>

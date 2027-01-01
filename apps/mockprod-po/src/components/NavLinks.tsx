@@ -4,16 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-const primaryNav = [
+const xlNav = [
   { href: "/", label: "Pipeline", icon: PipelineIcon },
   { href: "/vendor-follow-ups", label: "Vendor follow-ups", icon: TruckIcon },
   { href: "/shipping-quotes", label: "Shipping quotes", icon: ShipIcon },
   { href: "/qc-photos", label: "QC photos", icon: CameraIcon },
   { href: "/queue", label: "Queue", icon: QueueIcon },
   { href: "/outbox", label: "Outbox", icon: MailIcon },
-];
-
-const moreNav = [
   { href: "/erp", label: "ERP", icon: BoxIcon },
   { href: "/crm", label: "CRM", icon: UsersIcon },
   { href: "/folders", label: "Customer folders", icon: FolderIcon },
@@ -21,19 +18,26 @@ const moreNav = [
   { href: "/activity", label: "Activity log", icon: PulseIcon },
 ];
 
+/** Always visible below xl; the rest live in More. */
+const coreNav = [
+  { href: "/qc-photos", label: "QC photos", icon: CameraIcon },
+  { href: "/outbox", label: "Outbox", icon: MailIcon },
+];
+
 function NavItem({
   item,
   active,
-  compact,
+  showLabel,
 }: {
-  item: (typeof primaryNav)[number];
+  item: (typeof xlNav)[number];
   active: boolean;
-  compact?: boolean;
+  showLabel: boolean;
 }) {
   const Icon = item.icon;
   return (
     <Link
       href={item.href}
+      title={item.label}
       className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap ${
         active
           ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
@@ -41,7 +45,7 @@ function NavItem({
       }`}
     >
       <Icon className="h-3.5 w-3.5 opacity-70" />
-      <span className={compact ? "hidden min-[1100px]:inline" : undefined}>{item.label}</span>
+      {showLabel ? <span>{item.label}</span> : <span className="sr-only">{item.label}</span>}
     </Link>
   );
 }
@@ -53,40 +57,48 @@ export function NavLinks() {
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
+  const moreItems = xlNav.filter((i) => !coreNav.some((c) => c.href === i.href));
+
   return (
-    <nav className="flex min-w-0 flex-1 items-center gap-2 text-xs lg:gap-3" data-testid="app-nav">
-      {primaryNav.map((item) => (
-        <NavItem key={item.href} item={item} active={isActive(item.href)} compact />
-      ))}
-      <div className="relative min-[1100px]:hidden">
-        <button
-          type="button"
-          className="rounded-md border border-[var(--color-line)] px-2 py-1 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-          onClick={() => setMoreOpen((o) => !o)}
-          aria-expanded={moreOpen}
-          data-testid="nav-more-toggle"
-        >
-          More
-        </button>
-        {moreOpen && (
-          <div className="absolute left-0 top-full z-40 mt-1 flex min-w-[11rem] flex-col rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
-            {moreNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-3 py-2 hover:bg-[var(--color-surface-soft)]"
-                onClick={() => setMoreOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="hidden min-[1100px]:flex items-center gap-3">
-        {moreNav.map((item) => (
-          <NavItem key={item.href} item={item} active={isActive(item.href)} />
+    <nav
+      className="flex min-w-0 max-w-full flex-1 items-center gap-2 overflow-hidden text-xs xl:gap-3"
+      data-testid="app-nav"
+    >
+      <div className="hidden flex-wrap items-center gap-2 xl:flex xl:gap-3">
+        {xlNav.map((item) => (
+          <NavItem key={item.href} item={item} active={isActive(item.href)} showLabel />
         ))}
+      </div>
+
+      <div className="flex min-w-0 items-center gap-2 xl:hidden">
+        {coreNav.map((item) => (
+          <NavItem key={item.href} item={item} active={isActive(item.href)} showLabel={false} />
+        ))}
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            className="rounded-md border border-[var(--color-line)] px-2 py-1 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-expanded={moreOpen}
+            data-testid="nav-more-toggle"
+          >
+            More
+          </button>
+          {moreOpen && (
+            <div className="absolute left-0 top-full z-40 mt-1 max-h-[70vh] w-52 overflow-auto rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+              {moreItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="block px-3 py-2 hover:bg-[var(--color-surface-soft)]"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </nav>
   );

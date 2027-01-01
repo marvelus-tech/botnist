@@ -1,7 +1,7 @@
 import { CHECKLIST_VIEWS, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
 import {
   formatDemoDate,
-  QC_DEMO_ERP_WRITE_AT,
+  QC_ERP_WRITE_AT,
   QC_DENT_CLAIM_EMAIL_DATE,
   QC_SHIP_DATE_LABEL,
   qcShootTimestamp,
@@ -384,7 +384,7 @@ export function draftShareGallery(
       shareDraft: {
         id: "share-dent",
         jobId,
-        to: "procurement@kessler-dunn.example",
+        to: "claims@kessler-dunn.example",
         subject: `Re: Dent on utility cart · Job ${job.jobNumber} · shipped ${QC_SHIP_DATE_LABEL}`,
         bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
 <p>Hi Kessler-Dunn team,</p>
@@ -429,7 +429,7 @@ export function approveShareEmail(state: QcPhotoDemoState): QcPhotoDemoState {
         subject: d.subject,
         approvedBy: OAKMERE_OPERATOR.name,
         bodyHtml: d.bodyHtml,
-        approvedAtIso: QC_DEMO_ERP_WRITE_AT,
+        approvedAtIso: QC_ERP_WRITE_AT,
       },
     ],
   };
@@ -453,7 +453,7 @@ export function commitErpPhotoNote(state: QcPhotoDemoState, jobId: string): QcPh
     ...state,
     erpWriteStatus: "success",
     erpWriteDetail: detail,
-    erpLastWriteAt: QC_DEMO_ERP_WRITE_AT,
+    erpLastWriteAt: QC_ERP_WRITE_AT,
     jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
   };
 }
@@ -467,7 +467,7 @@ export function retryErp(state: QcPhotoDemoState, jobId: string): QcPhotoDemoSta
     ...state,
     erpWriteStatus: "success",
     erpWriteDetail: `JOB_PHOTOS ${job.jobNumber} · COUNT ${count} · LINK ${path}`,
-    erpLastWriteAt: QC_DEMO_ERP_WRITE_AT,
+    erpLastWriteAt: QC_ERP_WRITE_AT,
     jobs: state.jobs.map((j) => (j.id === jobId ? { ...j, erpNoteWritten: true } : j)),
   };
 }

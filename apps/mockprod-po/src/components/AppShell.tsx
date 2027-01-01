@@ -37,11 +37,14 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           <div className="min-w-2 flex-1" aria-hidden />
           <DemoToolbarSlot />
           {user ? (
-            <div className="flex shrink-0 items-center gap-2 text-sm text-[var(--color-muted)]">
+            <div
+              className="flex shrink-0 items-center gap-2 text-sm text-[var(--color-muted)]"
+              data-testid="header-user"
+            >
               <OperatorAvatar
                 label={demoOperatorDisplayEmail(user.email).slice(0, 1).toUpperCase()}
               />
-              <span className="hidden font-mono-ui text-xs sm:inline">
+              <span className="hidden max-w-[10rem] truncate font-mono-ui text-xs xl:inline">
                 {demoOperatorDisplayEmail(user.email)}
               </span>
               <form action="/auth/signout" method="post">

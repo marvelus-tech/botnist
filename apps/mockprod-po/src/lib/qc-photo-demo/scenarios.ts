@@ -71,6 +71,9 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
   if (id === "failed-upload") {
     const j = base.jobs.find((x) => x.id === "job-24-127")!;
     const last = j.photos[j.photos.length - 1];
+    const p0 = j.photos[0];
+    const p1 = j.photos[1];
+    const p2 = j.photos[2];
     if (!last) return base;
     return {
       ...base,
@@ -103,8 +106,22 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
           id: "ex-blur-demo",
           kind: "blur",
           title: "Blurry photo flagged",
-          detail: "Office reassign if filed to the wrong job (human review, not AI inspection).",
-          photoIds: [j.photos[0]?.id ?? last.id],
+          detail: "Human review — reassign if this landed on the wrong job.",
+          photoIds: [p0?.id ?? last.id],
+        },
+        {
+          id: "ex-dup-demo",
+          kind: "duplicate",
+          title: "Duplicate shutter press",
+          detail: "Two nearly identical left-side shots — keep one or reassign.",
+          photoIds: [p1?.id ?? last.id],
+        },
+        {
+          id: "ex-wrong-unit",
+          kind: "blur",
+          title: "Photos on wrong unit",
+          detail: "Unit 2 cart photos may belong on Unit 1 — reassign before closing the job.",
+          photoIds: [p2?.id ?? last.id],
         },
       ],
       officeOpen: true,
@@ -119,6 +136,7 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
       selectedJobId: "job-24-131",
       erpSimulateTimeout: true,
       shareDraft: null,
+      erpWriteStatus: "idle",
     };
   }
   if (id === "offline-queue") {

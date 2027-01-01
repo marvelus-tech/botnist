@@ -19,14 +19,16 @@ export function QcPhotoImg({
       ? "object-[center_30%]"
       : variant === "crop-right"
         ? "object-[70%_center]"
-        : "object-center";
+        : variant === "crop-tight"
+          ? "object-[50%_35%] scale-125"
+          : "object-center";
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <img
         src={src}
         alt={alt}
-        className={`h-full w-full object-cover ${pos} ${flip ? "-scale-x-100" : ""}`}
+        className={`h-full w-full object-cover ${pos} ${flip ? "-scale-x-100" : ""} ${variant === "crop-tight" ? "origin-center" : ""}`}
         loading="eager"
         decoding="async"
       />

@@ -51,17 +51,36 @@ const VIEWS_ALL = CHECKLIST_VIEWS.map((v) => v.id);
 
 function tessaroPhotos(): QcPhoto[] {
   const job = { id: "job-24-131", jobNumber: "24-131" };
-  const views: ChecklistViewId[] = ["front", "back", "left", "right", "top", "nameplate", "packaging"];
+  const views = VIEWS_ALL;
   const photos: QcPhoto[] = [];
   let idx = 20;
-  for (let unit = 1; unit <= 5; unit++) {
+  for (let unit = 1; unit <= 4; unit++) {
     for (const v of views) {
       photos.push(makePhoto(job, unit, v, idx++));
     }
-    if (photos.length < 37) photos.push(makePhoto(job, unit, "front", idx++));
-    if (photos.length < 37) photos.push(makePhoto(job, unit, "left", idx++));
   }
-  return photos.slice(0, 37);
+  return photos;
+}
+
+/** Card strip: real photos, nameplate first when present. */
+export function folderCardThumbnails(job: JobFolder): QcPhoto[] {
+  const order: ChecklistViewId[] = [
+    "nameplate",
+    "front",
+    "back",
+    "left",
+    "packaging",
+    "right",
+    "top",
+    "drawer",
+  ];
+  const picked: QcPhoto[] = [];
+  for (const v of order) {
+    const p = job.photos.find((ph) => ph.view === v);
+    if (p) picked.push(p);
+    if (picked.length >= 4) break;
+  }
+  return picked.length > 0 ? picked : job.photos.slice(-4);
 }
 
 const JOB_DEFS = [
@@ -161,7 +180,7 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     erpWriteDetail: null,
     erpLastWriteAt: null,
     banner: null,
-    photosFiledToday: 51,
+    photosFiledToday: 46,
     unitsCompletedToday: 6,
     offlineQueued: 0,
     undoReassign: null,
