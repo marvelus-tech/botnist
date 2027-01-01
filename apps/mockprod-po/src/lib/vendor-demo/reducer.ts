@@ -3,16 +3,36 @@ import {
   followUpForFennimore,
   sortOrders,
 } from "@/lib/vendor-demo/fixtures";
-import type { VendorDemoState, VendorOrder } from "@/lib/vendor-demo/types";
+import { buildOrderTimeline } from "@/lib/vendor-demo/timeline";
+import type { BatchPoDraft, VendorDemoState, VendorOrder } from "@/lib/vendor-demo/types";
+import { batchReadyCount } from "@/lib/vendor-demo/batch-queue";
+
+function refreshTimelines(orders: VendorOrder[]): VendorOrder[] {
+  return orders.map((o) => ({ ...o, timeline: buildOrderTimeline(o) }));
+}
 
 export function selectOrder(state: VendorDemoState, orderId: string): VendorDemoState {
   return { ...state, selectedOrderId: orderId };
 }
 
+export function reassignOrder(
+  state: VendorDemoState,
+  orderId: string,
+  name: string,
+  email: string,
+): VendorDemoState {
+  const orders = state.orders.map((o) =>
+    o.id === orderId ? { ...o, assignedToName: name, assignedToEmail: email } : o,
+  );
+  return { ...state, orders };
+}
+
 export function approveFollowUp(state: VendorDemoState): VendorDemoState {
   const order = state.orders.find((o) => o.id === state.selectedOrderId);
   if (!order?.followUpDraft) return state;
-  const blocked = order.followUpDraft.checks.some((c) => c.status === "fail");
+  const blocked =
+    order.followUpDraft.checks.some((c) => c.status === "fail") ||
+    order.reviewIssues.length > 0;
   if (blocked) return state;
   const now = new Date().toISOString();
   const orders = state.orders.map((o) =>
@@ -32,11 +52,12 @@ export function approveFollowUp(state: VendorDemoState): VendorDemoState {
         }
       : o,
   );
+  const sorted = refreshTimelines(sortOrders(orders));
   const undo = new Date(Date.now() + 8000).toISOString();
   return {
     ...state,
-    orders: sortOrders(orders),
-    summary: computeSummary(orders),
+    orders: sorted,
+    summary: computeSummary(sorted),
     undoFollowUpUntil: undo,
   };
 }
@@ -48,22 +69,26 @@ export function undoFollowUp(state: VendorDemoState): VendorDemoState {
     (o) => o.followedUpAt && o.poNumber === "PO-45208",
   );
   if (!order) return state;
-  const orders = state.orders.map((o) =>
-    o.id === order.id
-      ? {
-          ...o,
-          status: "quiet" as const,
-          statusTile: "alert" as const,
-          statusPrimary: "Quiet 3 days",
-          statusSecondary: "No answer",
-          followedUpAt: null,
-          followUpDraft: followUpForFennimore(),
-        }
-      : o,
+  const orders = refreshTimelines(
+    sortOrders(
+      state.orders.map((o) =>
+        o.id === order.id
+          ? {
+              ...o,
+              status: "quiet" as const,
+              statusTile: "alert" as const,
+              statusPrimary: "Quiet 3 days",
+              statusSecondary: "No answer",
+              followedUpAt: null,
+              followUpDraft: followUpForFennimore(),
+            }
+          : o,
+      ),
+    ),
   );
   return {
     ...state,
-    orders: sortOrders(orders),
+    orders,
     summary: computeSummary(orders),
     undoFollowUpUntil: null,
   };
@@ -73,28 +98,64 @@ export function dismissUndo(state: VendorDemoState): VendorDemoState {
   return { ...state, undoFollowUpUntil: null };
 }
 
-export function supplierRepliedFirst(state: VendorDemoState): VendorDemoState {
-  const order = state.orders.find((o) => o.status === "quiet");
-  if (!order) return state;
-  const orders = state.orders.map((o) =>
-    o.id === order.id
-      ? { ...o, followUpDraft: null, status: "waiting" as const }
-      : o,
+export function supplierRepliedCancelDraft(state: VendorDemoState): VendorDemoState {
+  const order = state.orders.find((o) => o.poNumber === "PO-45208");
+  if (!order?.followUpDraft) return state;
+  const orders = refreshTimelines(
+    sortOrders(
+      state.orders.map((o) =>
+        o.id === order.id
+          ? {
+              ...o,
+              followUpDraft: null,
+              status: "waiting" as const,
+              statusTile: "clock" as const,
+              statusPrimary: "Waiting",
+              statusSecondary: "Acknowledged, no date",
+              draftCancelledNotice: "Ray replied at 10:42 a.m., draft cancelled.",
+              reply: {
+                id: "reply-ray-ack",
+                subject: "Re: PO-45208",
+                from: "orders@fennimorefinish.example",
+                receivedAt: "2027-01-07T10:42:00-05:00",
+                bodyText: "Got your PO — scheduling coat line for next week. Will confirm ship date Monday.",
+                matchedPoNumber: "PO-45208",
+                extracted: {
+                  promisedDispatchDate: null,
+                  promisedDeliveryDate: null,
+                  carrier: null,
+                  tracking: null,
+                  quantityConfirmed: null,
+                  quantityOrdered: 120,
+                  interpretation: "acknowledgement_only",
+                },
+                rawAmbiguous: true,
+              },
+              middleText:
+                "Got your PO — scheduling coat line for next week.",
+            }
+          : o,
+      ),
+    ),
   );
   return { ...state, orders, summary: computeSummary(orders) };
 }
 
 export function retryErp(state: VendorDemoState, orderId: string): VendorDemoState {
-  const orders = state.orders.map((o) =>
-    o.id === orderId
-      ? {
-          ...o,
-          erpWriteStatus: "synced" as const,
-          reviewIssues: o.reviewIssues.filter((x) => x !== "erp_timeout"),
-          erpConfirmedShipDate:
-            o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
-        }
-      : o,
+  const now = new Date().toISOString();
+  const orders = refreshTimelines(
+    state.orders.map((o) =>
+      o.id === orderId
+        ? {
+            ...o,
+            erpWriteStatus: "synced" as const,
+            reviewIssues: o.reviewIssues.filter((x) => x !== "erp_timeout"),
+            erpConfirmedShipDate:
+              o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
+            erpLastWriteAt: now,
+          }
+        : o,
+    ),
   );
   return { ...state, orders };
 }
@@ -104,36 +165,93 @@ export function resolveReviewIssue(
   orderId: string,
   fix: "rematch" | "accept" | "fix-email",
 ): VendorDemoState {
-  const orders = state.orders.map((o) => {
-    if (o.id !== orderId) return o;
-    if (fix === "rematch" && o.reply) {
-      return {
-        ...o,
-        status: "waiting" as const,
-        reviewIssues: [] as VendorOrder["reviewIssues"],
-        reply: { ...o.reply, matchedPoNumber: o.poNumber },
-      };
-    }
-    if (fix === "accept") {
-      return {
-        ...o,
-        status: "confirmed" as const,
-        reviewIssues: [],
-        erpWriteStatus: "synced" as const,
-      };
-    }
-    if (fix === "fix-email") {
-      return {
-        ...o,
-        status: "quiet" as const,
-        reviewIssues: [],
-      };
-    }
-    return o;
-  });
+  const now = new Date().toISOString();
+  const orders = refreshTimelines(
+    sortOrders(
+      state.orders.map((o) => {
+        if (o.id !== orderId) return o;
+        if (fix === "rematch" && o.reply) {
+          return {
+            ...o,
+            status: "waiting" as const,
+            statusTile: "clock" as const,
+            statusPrimary: "Waiting",
+            statusSecondary: "Acknowledged, no date",
+            reviewIssues: [] as VendorOrder["reviewIssues"],
+            reply: { ...o.reply, matchedPoNumber: o.poNumber },
+          };
+        }
+        if (fix === "accept") {
+          return {
+            ...o,
+            status: "confirmed" as const,
+            statusTile: "check" as const,
+            statusPrimary: "Confirmed",
+            statusSecondary: "Partial accepted",
+            reviewIssues: [],
+            erpWriteStatus: "synced" as const,
+            erpConfirmedShipDate:
+              o.reply?.extracted.promisedDispatchDate ?? o.erpConfirmedShipDate,
+            erpLastWriteAt: now,
+          };
+        }
+        if (fix === "fix-email") {
+          return {
+            ...o,
+            status: "quiet" as const,
+            statusTile: "alert" as const,
+            statusPrimary: "Quiet 3 days",
+            statusSecondary: "No answer",
+            reviewIssues: [],
+            followUpDraft: followUpForFennimore(),
+          };
+        }
+        return o;
+      }),
+    ),
+  );
   return {
     ...state,
-    orders: sortOrders(orders),
+    orders,
     summary: computeSummary(orders),
   };
+}
+
+export function approveBatchRow(state: VendorDemoState, rowId: string): VendorDemoState {
+  if (!state.batchQueue) return state;
+  const queue = state.batchQueue.map((b) =>
+    b.id === rowId
+      ? {
+          ...b,
+          checksPass: true,
+          attachmentOk: true,
+          approved: true,
+          exceptionReason: undefined,
+        }
+      : b,
+  );
+  return { ...state, batchQueue: queue };
+}
+
+export function approveBatchClean(state: VendorDemoState): VendorDemoState {
+  if (!state.batchQueue) return state;
+  const queue = state.batchQueue.map((b) =>
+    b.checksPass ? { ...b, approved: true } : b,
+  );
+  const remaining = queue.filter((b) => !b.approved);
+  return { ...state, batchQueue: remaining.length ? remaining : null };
+}
+
+export function batchBulkApprovePreviewCount(state: VendorDemoState): number {
+  if (!state.batchQueue) return 0;
+  return batchReadyCount(state.batchQueue);
+}
+
+export function markBatchApproved(state: VendorDemoState, ids: string[]): VendorDemoState {
+  if (!state.batchQueue) return state;
+  const set = new Set(ids);
+  const queue = state.batchQueue.map((b) =>
+    set.has(b.id) ? { ...b, approved: true } : b,
+  );
+  return { ...state, batchQueue: queue };
 }

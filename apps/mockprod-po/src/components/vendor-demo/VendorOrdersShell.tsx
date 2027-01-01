@@ -1,47 +1,75 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { demoTodayLabel, formatSentLabel } from "@/lib/vendor-demo/dates";
+import { VendorBatchQueueSection } from "@/components/vendor-demo/VendorBatchQueueSection";
+import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
+import { VendorFolderTimeline } from "@/components/vendor-demo/VendorFolderTimeline";
+import { OrderEmailPreview } from "@/components/vendor-demo/OrderEmailPreview";
+import { SupplierPoPreview } from "@/components/vendor-demo/SupplierPoPreview";
 import { VENDOR_DEMO_STORAGE_KEY, VENDOR_PRESENTER_KEY } from "@/lib/vendor-demo/constants";
+import { demoTodayLabel, formatSentLabel } from "@/lib/vendor-demo/dates";
 import { buildInitialVendorDemoState } from "@/lib/vendor-demo/fixtures";
 import {
+  approveBatchClean,
+  approveBatchRow,
   approveFollowUp,
   dismissUndo,
+  reassignOrder,
   resolveReviewIssue,
   retryErp,
   selectOrder,
   undoFollowUp,
 } from "@/lib/vendor-demo/reducer";
+import { approveBlocked, mergeReviewChips } from "@/lib/vendor-demo/review-checks";
 import {
   applyVendorScenario,
   type VendorPresenterScenario,
 } from "@/lib/vendor-demo/scenarios";
-import { vendorById } from "@/lib/vendor-demo/vendors";
 import type { VendorDemoState, VendorOrder } from "@/lib/vendor-demo/types";
-import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
+import { vendorById } from "@/lib/vendor-demo/vendors";
 
-const ISSUE_COPY: Record<string, { title: string; fix: string }> = {
+const ISSUE_COPY: Record<
+  string,
+  { title: string; fix: string; tone: "error" | "warn" }
+> = {
   wrong_po_match: {
     title: "Reply matched to the wrong PO",
-    fix: "Re-link this thread to PO-45207 or discard the auto-match.",
+    fix: "Re-link this thread to the open PO or discard the auto-match.",
+    tone: "error",
   },
   date_past_job: {
     title: "Promised date threatens the job",
     fix: "Accept the slip and notify production, or request an expedite.",
+    tone: "error",
   },
   partial_quantity: {
     title: "Partial quantity confirmed",
     fix: "Approve partial ship or hold for the balance.",
+    tone: "warn",
   },
   bounced_email: {
     title: "Follow-up email bounced",
     fix: "Correct the supplier contact and re-send.",
+    tone: "error",
   },
   erp_timeout: {
     title: "ERP write timed out",
     fix: "Retry the purchase order update in Global Shop (simulated).",
+    tone: "error",
   },
 };
+
+const PRESENTER_SCENARIOS: { id: VendorPresenterScenario; label: string }[] = [
+  { id: "baseline", label: "Baseline" },
+  { id: "inbox-failed", label: "Inbox failed" },
+  { id: "wrong-po-match", label: "Wrong PO match" },
+  { id: "date-past-job", label: "Date past job" },
+  { id: "partial-quantity", label: "Partial quantity" },
+  { id: "bounced-email", label: "Bounced email" },
+  { id: "erp-timeout", label: "ERP timeout" },
+  { id: "batch-queue", label: "Batch PO queue" },
+  { id: "supplier-replied-first", label: "Supplier replied first" },
+];
 
 function StatusTile({ kind }: { kind: VendorOrder["statusTile"] }) {
   const cls =
@@ -67,8 +95,11 @@ export function VendorOrdersShell() {
   );
   const [presenter, setPresenter] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [draftBody, setDraftBody] = useState<string | null>(null);
+  const [followUpEditing, setFollowUpEditing] = useState(false);
+  const [followUpDraftPlain, setFollowUpDraftPlain] = useState<string | null>(null);
   const [snoozeMsg, setSnoozeMsg] = useState<string | null>(null);
+  const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const [batchSelectedId, setBatchSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(VENDOR_DEMO_STORAGE_KEY);
@@ -76,7 +107,7 @@ export function VendorOrdersShell() {
       try {
         setState(JSON.parse(raw) as VendorDemoState);
       } catch {
-        /* use default */
+        /* default */
       }
     }
     setPresenter(sessionStorage.getItem(VENDOR_PRESENTER_KEY) === "1");
@@ -101,15 +132,26 @@ export function VendorOrdersShell() {
     [state.orders, state.selectedOrderId],
   );
 
+  const reviewChips = useMemo(() => {
+    if (!selected) return [];
+    const merged = mergeReviewChips(selected.reply, selected.reviewIssues);
+    for (const c of selected.followUpDraft?.checks ?? []) {
+      if (!merged.some((m) => m.id === c.id)) merged.push(c);
+    }
+    return merged;
+  }, [selected]);
+
   const resetDemo = useCallback(async () => {
     setResetting(true);
     try {
       const res = await fetch("/api/vendor-demo/reset", { method: "POST" });
       const json = (await res.json()) as VendorDemoState;
-      if (res.ok) setState(json);
-      else setState(buildInitialVendorDemoState());
-      setDraftBody(null);
+      setState(res.ok ? json : buildInitialVendorDemoState());
+      setFollowUpEditing(false);
+      setFollowUpDraftPlain(null);
       setSnoozeMsg(null);
+      setOpenFolderId(null);
+      setBatchSelectedId(null);
     } finally {
       setResetting(false);
     }
@@ -122,16 +164,25 @@ export function VendorOrdersShell() {
   };
 
   const runScenario = (id: VendorPresenterScenario) => {
-    setState(applyVendorScenario(id));
-    setDraftBody(null);
+    const next = applyVendorScenario(id);
+    setState(next);
+    setFollowUpEditing(false);
+    setFollowUpDraftPlain(null);
+    if (id === "batch-queue" && next.batchQueue?.[0]) {
+      setBatchSelectedId(next.batchQueue[0].id);
+    }
   };
 
-  const followUpBlocked =
-    selected?.followUpDraft?.checks.some((c) => c.status === "fail") ?? false;
+  const followUpBlocked = selected
+    ? approveBlocked(
+        selected.followUpDraft?.checks ?? reviewChips,
+        selected.reviewIssues,
+      )
+    : false;
 
   const inboxLabel =
     state.inboxConnection === "connected"
-      ? `Inbox last checked 2 min ago`
+      ? "Inbox last checked 2 min ago"
       : "Inbox connection failed — retrying";
 
   return (
@@ -143,11 +194,7 @@ export function VendorOrdersShell() {
             Today is {demoTodayLabel()}. No answer in 3 days turns an order red.
           </p>
           <p
-            className={`mt-2 font-mono-ui text-xs ${
-              state.inboxConnection === "failed"
-                ? "text-[var(--color-error)]"
-                : "text-[var(--color-muted)]"
-            }`}
+            className={`mt-2 font-mono-ui text-xs ${state.inboxConnection === "failed" ? "text-[var(--color-error)]" : "text-[var(--color-muted)]"}`}
             data-testid="vendor-inbox-status"
           >
             {inboxLabel}
@@ -163,11 +210,7 @@ export function VendorOrdersShell() {
           <button
             type="button"
             onClick={togglePresenter}
-            className={`rounded-full border px-2 py-0.5 font-mono-ui text-[10px] ${
-              presenter
-                ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]"
-                : "border-[var(--color-line)] bg-white"
-            }`}
+            className={`rounded-full border px-2 py-0.5 font-mono-ui text-[10px] ${presenter ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]" : "border-[var(--color-line)] bg-white"}`}
           >
             Presentation {presenter ? "on" : "off"}
           </button>
@@ -175,7 +218,7 @@ export function VendorOrdersShell() {
             type="button"
             disabled={resetting}
             onClick={() => void resetDemo()}
-            className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 font-mono-ui text-[10px] hover:text-[var(--color-ink)]"
+            className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 font-mono-ui text-[10px]"
             data-testid="vendor-reset-demo"
           >
             {resetting ? "Resetting…" : "Reset demo"}
@@ -192,18 +235,7 @@ export function VendorOrdersShell() {
             Presenter — vendor scenarios
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {(
-              [
-                ["baseline", "Baseline"],
-                ["inbox-failed", "Inbox failed"],
-                ["wrong-po-match", "Wrong PO match"],
-                ["date-past-job", "Date past job"],
-                ["partial-quantity", "Partial quantity"],
-                ["bounced-email", "Bounced email"],
-                ["erp-timeout", "ERP timeout"],
-                ["batch-queue", "Batch PO queue"],
-              ] as const
-            ).map(([id, label]) => (
+            {PRESENTER_SCENARIOS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
@@ -245,20 +277,14 @@ export function VendorOrdersShell() {
                       <p className="font-mono-ui text-[10px] text-[var(--color-muted)]">
                         {formatSentLabel(order.sentDate)}
                       </p>
-                      <p className="mt-2 text-sm text-[var(--color-ink)]">{order.middleText}</p>
+                      <p className="mt-2 text-sm">{order.middleText}</p>
                     </div>
                     <div className="shrink-0 text-right text-sm">
-                      <p
-                        className={
-                          quiet ? "font-medium text-[var(--color-error)]" : ""
-                        }
-                      >
+                      <p className={quiet ? "font-medium text-[var(--color-error)]" : ""}>
                         {order.statusPrimary}
                       </p>
                       <p
-                        className={`font-mono-ui text-xs ${
-                          quiet ? "text-[var(--color-error)]" : "text-[var(--color-muted)]"
-                        }`}
+                        className={`font-mono-ui text-xs ${quiet ? "text-[var(--color-error)]" : "text-[var(--color-muted)]"}`}
                       >
                         {order.statusSecondary}
                       </p>
@@ -276,25 +302,30 @@ export function VendorOrdersShell() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {state.orders.map((order) => {
                 const v = vendorById(order.vendorId);
+                const open = openFolderId === order.id;
                 return (
                   <div
                     key={order.id}
                     className="rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 text-sm"
-                  >
-                    <p className="font-medium">{v.name}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-                      {v.tagline}
-                    </p>
-                    <p className="mt-1 font-mono-ui text-[10px] text-[var(--color-muted)]">
-                      {v.folderPath}
-                    </p>
-                    <p className="mt-2 font-mono-ui text-xs">{order.poNumber}</p>
-                    <p className="text-[var(--color-muted)]">{order.orderEmailSubject}</p>
-                    {order.confirmationSnippet ? (
-                      <p className="mt-1 text-xs text-[var(--color-success)]">
-                        {order.confirmationSnippet}
+                  >                    <button
+                      type="button"
+                      data-testid={`vendor-folder-open-${order.poNumber}`}
+                      className="w-full text-left"
+                      onClick={() =>
+                        setOpenFolderId((id) => (id === order.id ? null : order.id))
+                      }
+                    >
+                      <p className="font-medium">{v.name}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
+                        {v.tagline}
                       </p>
-                    ) : null}
+                      <p className="mt-1 font-mono-ui text-[10px] text-[var(--color-muted)]">
+                        {v.folderPath}
+                      </p>
+                      <p className="mt-2 font-mono-ui text-xs">{order.poNumber}</p>
+                      <p className="text-[var(--color-muted)]">{order.orderEmailSubject}</p>
+                    </button>
+                    {open ? <VendorFolderTimeline order={order} /> : null}
                   </div>
                 );
               })}
@@ -305,6 +336,21 @@ export function VendorOrdersShell() {
         <aside className="space-y-4" data-testid="vendor-right-panel">
           {selected ? (
             <>
+              {selected.draftCancelledNotice ? (
+                <p
+                  className="rounded-lg border border-[var(--color-gold)] bg-[var(--color-gold-soft)] px-3 py-2 text-sm"
+                  data-testid="vendor-draft-cancelled"
+                >
+                  {selected.draftCancelledNotice}
+                </p>
+              ) : null}
+
+              {reviewChips.length > 0 ? (
+                <div data-testid="vendor-review-checks">
+                  <VendorCheckPills chips={reviewChips} />
+                </div>
+              ) : null}
+
               {selected.reviewIssues.length > 0 ? (
                 <div
                   data-testid="vendor-issue-banner"
@@ -312,18 +358,21 @@ export function VendorOrdersShell() {
                 >
                   {selected.reviewIssues.map((issue) => {
                     const copy = ISSUE_COPY[issue];
+                    const border =
+                      copy.tone === "warn"
+                        ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]"
+                        : "border-[var(--color-error)] bg-[var(--color-error-soft)]";
                     return (
-                      <div key={issue}>
-                        <p className="font-medium text-[var(--color-error)]">{copy.title}</p>
+                      <div key={issue} className={`rounded-lg border px-3 py-2 ${border}`}>
+                        <p className="font-medium">{copy.title}</p>
                         <p className="mt-1 text-[var(--color-muted)]">{copy.fix}</p>
                         {issue === "wrong_po_match" ? (
                           <button
                             type="button"
                             className="mt-2 text-sm underline"
+                            data-testid="vendor-fix-rematch"
                             onClick={() =>
-                              setState((s) =>
-                                resolveReviewIssue(s, selected.id, "rematch"),
-                              )
+                              setState((s) => resolveReviewIssue(s, selected.id, "rematch"))
                             }
                           >
                             Re-link to {selected.poNumber}
@@ -333,10 +382,9 @@ export function VendorOrdersShell() {
                           <button
                             type="button"
                             className="mt-2 text-sm underline"
+                            data-testid="vendor-fix-accept"
                             onClick={() =>
-                              setState((s) =>
-                                resolveReviewIssue(s, selected.id, "accept"),
-                              )
+                              setState((s) => resolveReviewIssue(s, selected.id, "accept"))
                             }
                           >
                             Accept and write ERP
@@ -346,10 +394,9 @@ export function VendorOrdersShell() {
                           <button
                             type="button"
                             className="mt-2 text-sm underline"
+                            data-testid="vendor-fix-email"
                             onClick={() =>
-                              setState((s) =>
-                                resolveReviewIssue(s, selected.id, "fix-email"),
-                              )
+                              setState((s) => resolveReviewIssue(s, selected.id, "fix-email"))
                             }
                           >
                             Update contact
@@ -360,9 +407,7 @@ export function VendorOrdersShell() {
                             type="button"
                             className="mt-2 text-sm underline"
                             data-testid="vendor-erp-retry"
-                            onClick={() =>
-                              setState((s) => retryErp(s, selected.id))
-                            }
+                            onClick={() => setState((s) => retryErp(s, selected.id))}
                           >
                             Retry safely
                           </button>
@@ -373,9 +418,23 @@ export function VendorOrdersShell() {
                 </div>
               ) : null}
 
-              <p className="font-mono-ui text-xs text-[var(--color-muted)]">
-                Assigned to {selected.assignedToEmail}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 font-mono-ui text-xs text-[var(--color-muted)]">
+                <span data-testid="vendor-assignment">
+                  Assigned to {selected.assignedToName} ({selected.assignedToEmail})
+                </span>
+                <button
+                  type="button"
+                  className="underline"
+                  data-testid="vendor-reassign"
+                  onClick={() =>
+                    setState((s) =>
+                      reassignOrder(s, selected.id, "Dana Mercer", "dana@oakmere.example"),
+                    )
+                  }
+                >
+                  Alex is out today → reassign to Dana
+                </button>
+              </div>
 
               {selected.followUpDraft ? (
                 <div
@@ -386,34 +445,41 @@ export function VendorOrdersShell() {
                   <p className="mt-1 font-mono-ui text-xs text-[var(--color-muted)]">
                     Written by AI · {(selected.followUpDraft.aiReadMs / 1000).toFixed(1)} s
                   </p>
-                  <div className="mt-4">
-                    <VendorCheckPills chips={selected.followUpDraft.checks} />
-                  </div>
                   <div className="mt-4 space-y-2 text-sm">
                     <p>
                       <span className="text-[var(--color-muted)]">To </span>
                       {selected.followUpDraft.toName}, {selected.followUpDraft.company}
                     </p>
                     <p className="font-medium">{selected.followUpDraft.subject}</p>
-                    <div
-                      className="max-h-48 overflow-y-auto rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] p-3 text-sm leading-relaxed"
-                      data-testid="vendor-follow-up-body"
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          draftBody !== null
-                            ? draftBody.replace(/\n/g, "<br/>")
-                            : selected.followUpDraft.bodyHtml,
-                      }}
-                    />
-                    <textarea
-                      className="field-input mt-2 w-full text-xs"
-                      rows={4}
-                      defaultValue={selected.followUpDraft.bodyPlain}
-                      onChange={(e) => setDraftBody(e.target.value)}
-                      data-testid="vendor-follow-up-edit"
-                    />
+                    {followUpEditing ? (
+                      <textarea
+                        className="field-input mt-2 w-full text-sm"
+                        rows={8}
+                        value={
+                          followUpDraftPlain ?? selected.followUpDraft.bodyPlain
+                        }
+                        onChange={(e) => setFollowUpDraftPlain(e.target.value)}
+                        data-testid="vendor-follow-up-edit"
+                      />
+                    ) : (
+                      <div
+                        className="max-h-48 overflow-y-auto rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] p-3 text-sm leading-relaxed"
+                        data-testid="vendor-follow-up-body"
+                        dangerouslySetInnerHTML={{
+                          __html: selected.followUpDraft.bodyHtml,
+                        }}
+                      />
+                    )}
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="text-sm underline"
+                      data-testid="vendor-follow-up-edit-toggle"
+                      onClick={() => setFollowUpEditing((v) => !v)}
+                    >
+                      {followUpEditing ? "Done editing" : "Edit"}
+                    </button>
                     <button
                       type="button"
                       className="text-sm underline"
@@ -424,6 +490,7 @@ export function VendorOrdersShell() {
                     <button
                       type="button"
                       className="text-sm underline"
+                      data-testid="vendor-follow-up-discard"
                       onClick={() =>
                         setState((s) => ({
                           ...s,
@@ -470,16 +537,17 @@ export function VendorOrdersShell() {
                       <p className="font-mono-ui text-[10px] uppercase text-[var(--color-muted)]">
                         Extracted
                       </p>
-                      <ul className="mt-2 space-y-1">
+                      <ul className="mt-2 space-y-1" data-testid="vendor-reply-extracted">
                         <li>
-                          Dispatch:{" "}
-                          {selected.reply.extracted.promisedDispatchDate ?? "—"}
+                          Dispatch: {selected.reply.extracted.promisedDispatchDate ?? "—"}
                         </li>
                         <li>
-                          Delivery:{" "}
-                          {selected.reply.extracted.promisedDeliveryDate ?? "—"}
+                          Delivery: {selected.reply.extracted.promisedDeliveryDate ?? "—"}
                         </li>
                         <li>Carrier: {selected.reply.extracted.carrier ?? "—"}</li>
+                        <li>
+                          Tracking: {selected.reply.extracted.tracking ?? "—"}
+                        </li>
                         <li>
                           Qty: {selected.reply.extracted.quantityConfirmed ?? "—"} /{" "}
                           {selected.reply.extracted.quantityOrdered}
@@ -493,7 +561,16 @@ export function VendorOrdersShell() {
                 </div>
               ) : null}
 
-              {selected.erpWriteStatus !== "idle" || selected.status === "confirmed" ? (
+              {openFolderId === selected.id ? (
+                <div className="space-y-3" data-testid="vendor-outbound-docs">
+                  <SupplierPoPreview draft={selected} />
+                  <OrderEmailPreview {...selected.orderEmail} />
+                </div>
+              ) : null}
+
+              {selected.erpWriteStatus !== "idle" ||
+              selected.status === "confirmed" ||
+              selected.reviewIssues.includes("date_past_job") ? (
                 <div
                   data-testid="vendor-erp-preview"
                   className={`rounded-xl border p-4 text-sm ${
@@ -507,14 +584,29 @@ export function VendorOrdersShell() {
                   </p>
                   <p className="mt-2 font-medium">Global Shop Solutions (simulated)</p>
                   <p className="mt-1 font-mono-ui text-xs">
-                    Vendor PO {selected.poNumber} · confirmed ship{" "}
-                    {selected.erpConfirmedShipDate ?? "—"}
+                    Vendor PO {selected.poNumber} · field PO_SHIP_DATE
                   </p>
-                  <p className="mt-2 text-xs text-[var(--color-muted)]">
-                    {selected.erpWriteStatus === "failed"
-                      ? "Not saved — connection timed out (retry available)"
-                      : "Preview — writes when you accept the confirmation"}
-                  </p>
+                  {selected.erpWriteStatus === "synced" ? (
+                    <p
+                      className="mt-2 text-sm text-[var(--color-success)]"
+                      data-testid="vendor-erp-result"
+                    >
+                      Written — confirmed ship {selected.erpConfirmedShipDate ?? "—"}
+                      {selected.erpLastWriteAt
+                        ? ` · ${new Date(selected.erpLastWriteAt).toLocaleString()}`
+                        : ""}
+                    </p>
+                  ) : null}
+                  {selected.erpWriteStatus === "failed" ? (
+                    <p className="mt-2 text-sm text-[var(--color-error)]">
+                      Not saved — connection timed out (retry available)
+                    </p>
+                  ) : null}
+                  {selected.erpWriteStatus === "idle" && selected.status === "confirmed" ? (
+                    <p className="mt-2 text-xs text-[var(--color-muted)]">
+                      Preview — confirmed ship written after acceptance
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </>
@@ -525,43 +617,13 @@ export function VendorOrdersShell() {
       </div>
 
       {state.batchQueue ? (
-        <section
-          className="rounded-2xl border border-[var(--color-gold)] bg-white p-6"
-          data-testid="vendor-batch-queue"
-        >
-          <h2 className="font-display text-2xl">Batch supplier PO review</h2>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">
-            {state.batchQueue.filter((b) => b.checksPass).length} ready ·{" "}
-            {state.batchQueue.filter((b) => !b.checksPass).length} exceptions
-          </p>
-          <ul className="mt-4 space-y-2">
-            {state.batchQueue.map((b) => (
-              <li
-                key={b.id}
-                className={`rounded-lg border px-3 py-2 text-sm ${
-                  b.checksPass
-                    ? "border-[var(--color-line)]"
-                    : "border-[var(--color-error)] bg-[var(--color-error-soft)]/30"
-                }`}
-              >
-                <span className="font-medium">{b.vendorName}</span> · {b.poNumber} —{" "}
-                {b.lineSummary}
-                {!b.attachmentOk ? (
-                  <p className="text-xs text-[var(--color-error)]">{b.exceptionReason}</p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="demo-cta mt-4 rounded-lg px-4 py-2 text-sm"
-            data-testid="vendor-batch-approve-clean"
-            onClick={() => setState((s) => ({ ...s, batchQueue: null }))}
-          >
-            Approve {state.batchQueue.filter((b) => b.checksPass).length} without
-            exceptions
-          </button>
-        </section>
+        <VendorBatchQueueSection
+          queue={state.batchQueue}
+          selectedId={batchSelectedId}
+          onSelectRow={setBatchSelectedId}
+          onApproveRow={(id) => setState((s) => approveBatchRow(s, id))}
+          onBulkApprove={() => setState((s) => approveBatchClean(s))}
+        />
       ) : null}
 
       {state.undoFollowUpUntil ? (
@@ -570,11 +632,7 @@ export function VendorOrdersShell() {
           data-testid="vendor-follow-up-undo"
         >
           Follow-up sent.{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => setState((s) => undoFollowUp(s))}
-          >
+          <button type="button" className="underline" onClick={() => setState((s) => undoFollowUp(s))}>
             Undo
           </button>
         </div>

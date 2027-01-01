@@ -27,6 +27,40 @@ export interface CustomerJobLink {
   impactSummary: string;
 }
 
+export interface PoLineItem {
+  sku: string;
+  description: string;
+  qty: number;
+  unitPrice: number;
+}
+
+export interface OutboundSupplierPo {
+  lines: PoLineItem[];
+  needByDate: string;
+  subtotal: number;
+}
+
+export interface OrderEmailDraft {
+  subject: string;
+  toEmail: string;
+  bodyPreview: string;
+  attachmentName: string;
+}
+
+export interface VendorTimelineEvent {
+  id: string;
+  at: string;
+  kind:
+    | "po_created"
+    | "order_sent"
+    | "reply_received"
+    | "follow_up_drafted"
+    | "follow_up_sent"
+    | "erp_write";
+  title: string;
+  detail?: string;
+}
+
 export interface ExtractedReplyFields {
   promisedDispatchDate: string | null;
   promisedDeliveryDate: string | null;
@@ -34,7 +68,11 @@ export interface ExtractedReplyFields {
   tracking: string | null;
   quantityConfirmed: number | null;
   quantityOrdered: number;
-  interpretation: "firm_confirmation" | "acknowledgement_only" | "date_change" | "partial_qty";
+  interpretation:
+    | "firm_confirmation"
+    | "acknowledgement_only"
+    | "date_change"
+    | "partial_qty";
 }
 
 export interface SupplierReplyEmail {
@@ -64,12 +102,18 @@ export interface VendorOrder {
   orderEmailSubject: string;
   orderEmailPreview: string;
   confirmationSnippet: string | null;
+  outboundPo: OutboundSupplierPo;
+  orderEmail: OrderEmailDraft;
+  timeline: VendorTimelineEvent[];
   reply: SupplierReplyEmail | null;
   followUpDraft: FollowUpDraft | null;
   followedUpAt: string | null;
+  draftCancelledNotice: string | null;
+  assignedToName: string;
   assignedToEmail: string;
-  erpWriteStatus: "idle" | "synced" | "failed";
+  erpWriteStatus: "idle" | "pending" | "synced" | "failed";
   erpConfirmedShipDate: string | null;
+  erpLastWriteAt: string | null;
   reviewIssues: VendorReviewIssue[];
 }
 
@@ -116,7 +160,11 @@ export interface BatchPoDraft {
   poNumber: string;
   lineSummary: string;
   needByDate: string;
+  lines: PoLineItem[];
+  emailSubject: string;
+  emailBody: string;
   attachmentOk: boolean;
   exceptionReason?: string;
   checksPass: boolean;
+  approved?: boolean;
 }
