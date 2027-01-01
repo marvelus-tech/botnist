@@ -7,6 +7,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const BASE_URL = (process.env.BASE_URL ?? "").replace(/\/$/, "");
+const VERCEL_SHARE = process.env.VERCEL_SHARE ?? "";
+function withShare(pathname) {
+  const url = `${BASE_URL}${pathname}`;
+  if (!VERCEL_SHARE) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}_vercel_share=${VERCEL_SHARE}`;
+}
 const OUT_DIR = process.env.OUT_DIR ?? "/opt/cursor/artifacts";
 const VIEWPORT = { width: 1440, height: 900 };
 
@@ -18,11 +25,13 @@ if (!BASE_URL) {
 const { chromium } = await import("playwright");
 
 async function signIn(page) {
+  await page.goto(withShare("/login"), { waitUntil: "domcontentloaded" });
   const res = await page.request.post(`${BASE_URL}/api/demo/sign-in`);
   if (!res.ok()) {
     const body = await res.text();
     throw new Error(`Sign-in failed ${res.status}: ${body}`);
   }
+  await page.goto(withShare("/"), { waitUntil: "networkidle" });
 }
 
 async function startScenario(page, scenario, sampleId) {
@@ -77,7 +86,7 @@ async function capture(page, name) {
 }
 
 async function openReviewModal(page, orderId) {
-  await page.goto(`${BASE_URL}/?order=${orderId}&review=1`, {
+  await page.goto(withShare(`/?order=${orderId}&review=1`), {
     waitUntil: "networkidle",
   });
   await page.getByRole("dialog").waitFor({ timeout: 60_000 });
@@ -87,7 +96,7 @@ async function openReviewModal(page, orderId) {
 }
 
 async function processInboxMidwest(page) {
-  await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+  await page.goto(withShare("/"), { waitUntil: "networkidle" });
   const process = page
     .locator("aside li")
     .filter({ hasText: "MWF-7721" })
@@ -105,14 +114,15 @@ await signIn(page);
 
 const captures = {};
 
-// 1 — Pipeline done (Process → Approve → full flow)
-await processInboxMidwest(page);
-await page.waitForURL(
-  (url) => url.searchParams.get("review") === "1",
-  { timeout: 60_000 },
-);
+// 1 — Pipeline done (Inbox Process → review → approve → full flow)
+await page.goto(withShare("/"), { waitUntil: "networkidle" });
+const midwestRow = page.locator("li").filter({ hasText: "MWF-7721" });
+await midwestRow.getByRole("button", { name: "Process" }).click();
+await page.waitForURL((url) => url.searchParams.get("review") === "1", {
+  timeout: 60_000,
+});
 const midwestId = new URL(page.url()).searchParams.get("order");
-if (!midwestId) throw new Error("No order id after Process");
+if (!midwestId) throw new Error("No order id after inbox Process");
 await waitForReviewBundle(page, midwestId);
 await approveInReview(page);
 await page.waitForURL(
@@ -130,22 +140,26 @@ captures.reviewHappy = await capture(page, "demo1-review-modal-happy.png");
 // 3 — Review discrepancy
 const discId = await startScenario(page, "total-discrepancy");
 await openReviewModal(page, discId);
-await page.getByText(/does not match|discrepancy/i).first().waitFor({
-  timeout: 30_000,
-});
+await page.getByText(/total is off by/i).waitFor({ timeout: 30_000 });
 captures.reviewDisc = await capture(page, "demo1-review-modal-discrepancy.png");
 
 // 4 — ERP failed pipeline
 const erpId = await startScenario(page, "erp-failure");
 await openReviewModal(page, erpId);
 await approveInReview(page);
-await page.goto(`${BASE_URL}/?order=${erpId}`, { waitUntil: "networkidle" });
-await page.getByText("Retry safely").first().waitFor({ timeout: 120_000 });
+await page
+  .getByText(/Not saved to the ERP|ERP connection timed out/i)
+  .first()
+  .waitFor({ timeout: 60_000 });
+await page.getByRole("button", { name: "Close" }).click();
+await page.goto(withShare(`/?order=${erpId}`), { waitUntil: "networkidle" });
+await page.getByTestId("reference-pipeline").waitFor({ timeout: 60_000 });
+await page.getByText("Retry safely").first().waitFor({ timeout: 60_000 });
 await page.getByText("STEP 06").waitFor();
 captures.erpFailed = await capture(page, "demo1-pipeline-erp-failed.png");
 
 // 5 — Outbox inline on done order
-await page.goto(`${BASE_URL}/?order=${midwestId}`, { waitUntil: "networkidle" });
+await page.goto(withShare(`/?order=${midwestId}`), { waitUntil: "networkidle" });
 await waitPipelineDone(page);
 await page.getByTestId("open-outbox-inline").click();
 await page.locator("pre").first().waitFor({ timeout: 30_000 });
