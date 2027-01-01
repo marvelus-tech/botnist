@@ -6,15 +6,21 @@ export function QcPhotoImg({
   packagingOverlay,
   className = "",
   alt = "",
+  mode = "default",
 }: {
   src: string;
   variant?: QcImageVariant;
   packagingOverlay?: boolean;
   className?: string;
   alt?: string;
+  /** Live viewfinder: centered cover, no crop zoom or packaging chrome. */
+  mode?: "default" | "viewfinder";
 }) {
-  const flip = variant === "flip";
-  const pos =
+  const viewfinder = mode === "viewfinder";
+  const flip = !viewfinder && variant === "flip";
+  const pos = viewfinder
+    ? "object-center"
+    :
     variant === "crop-left"
       ? "object-[center_30%]"
       : variant === "crop-right"
@@ -31,8 +37,9 @@ export function QcPhotoImg({
                   ? "object-[50%_35%]"
                   : "object-center";
 
-  const scale =
-    variant === "crop-left-third" || variant === "crop-right-third"
+  const scale = viewfinder
+    ? ""
+    : variant === "crop-left-third" || variant === "crop-right-third"
       ? "scale-[1.65]"
       : variant === "crop-control-panel"
         ? "scale-[2.4]"
@@ -47,11 +54,12 @@ export function QcPhotoImg({
       <img
         src={src}
         alt={alt}
+        data-testid={viewfinder ? "qc-viewfinder-img" : undefined}
         className={`h-full w-full object-cover ${pos} ${scale} ${flip ? "-scale-x-100" : ""} ${scale ? "origin-center" : ""}`}
         loading="eager"
         decoding="async"
       />
-      {packagingOverlay ? (
+      {packagingOverlay && !viewfinder ? (
         <div
           className="pointer-events-none absolute bottom-[14%] left-[6%] right-[6%] rounded border border-[var(--color-border)] bg-white/95 px-2 py-1.5 text-[9px] leading-tight shadow-md"
           aria-hidden

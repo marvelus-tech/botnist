@@ -1,4 +1,8 @@
-import { checklistViewsForJob, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import {
+  checklistViewsForJob,
+  type ChecklistViewId,
+  type QcPhotoViewId,
+} from "@/lib/qc-photo-demo/constants";
 import {
   formatDemoDate,
   QC_DENT_CLAIM_APPROVED_AT,
@@ -138,9 +142,25 @@ export function completeTagRead(
   };
 }
 
+function checklistDoneForUnit(job: { photos: { unit: number; view: QcPhotoViewId }[] }, unit: number) {
+  const done: Partial<Record<QcPhotoViewId, boolean>> = {};
+  for (const p of job.photos) {
+    if (p.unit !== unit || p.view === "job_tag") continue;
+    done[p.view] = true;
+  }
+  return done;
+}
+
 export function confirmTagAndCapture(state: QcPhotoDemoState): QcPhotoDemoState {
   if (!state.active || state.active.phase !== "tag_confirmed") return state;
-  return { ...state, active: { ...state.active, phase: "capturing" } };
+  const job = jobById(state, state.active.jobId);
+  const checklistDone = job
+    ? checklistDoneForUnit(job, state.active.unit)
+    : state.active.checklistDone;
+  return {
+    ...state,
+    active: { ...state.active, phase: "capturing", checklistDone },
+  };
 }
 
 export function capturePhoto(state: QcPhotoDemoState): QcPhotoDemoState {

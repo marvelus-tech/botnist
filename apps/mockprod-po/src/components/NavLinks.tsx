@@ -23,6 +23,7 @@ const moreNav = [
 ] as const;
 
 const WIDE_NAV_MQ = "(min-width: 1200px)";
+const COMPACT_NAV_MQ = "(max-width: 767px)";
 
 function NavItem({
   href,
@@ -48,42 +49,82 @@ function NavItem({
   );
 }
 
+function MoreMenuLink({
+  href,
+  label,
+  active,
+  onPick,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`block whitespace-nowrap px-3 py-2 hover:bg-[var(--color-surface-soft)] ${
+        active ? "font-medium text-[var(--color-ink)]" : ""
+      }`}
+      onClick={onPick}
+      data-nav-label={label}
+    >
+      {label}
+    </Link>
+  );
+}
+
 export function NavLinks() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const [wideNav, setWideNav] = useState(false);
+  const [compactNav, setCompactNav] = useState(true);
 
   useEffect(() => {
-    const mq = window.matchMedia(WIDE_NAV_MQ);
-    const apply = () => setWideNav(mq.matches);
+    const wideMq = window.matchMedia(WIDE_NAV_MQ);
+    const compactMq = window.matchMedia(COMPACT_NAV_MQ);
+    const apply = () => {
+      setWideNav(wideMq.matches);
+      setCompactNav(compactMq.matches);
+    };
     apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    wideMq.addEventListener("change", apply);
+    compactMq.addEventListener("change", apply);
+    return () => {
+      wideMq.removeEventListener("change", apply);
+      compactMq.removeEventListener("change", apply);
+    };
   }, []);
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
+  const closeMore = () => setMoreOpen(false);
+
   return (
     <div
-      className="flex min-w-0 flex-1 items-center gap-1.5 min-[1024px]:gap-2"
+      className="flex min-w-0 flex-1 items-center justify-end gap-1.5 min-[1024px]:gap-2 max-md:flex-none"
       data-testid="app-nav"
     >
-      <div
-        className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5"
-        data-testid="app-nav-primary"
-      >
-        {primaryNav.map((item) => (
-          <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
-        ))}
-        {wideNav ? (
-          <NavItem
-            href={queueNav.href}
-            label={queueNav.label}
-            active={isActive(queueNav.href)}
-          />
-        ) : null}
-      </div>
+      {!compactNav ? (
+        <div
+          className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden text-xs min-[1024px]:gap-2.5"
+          data-testid="app-nav-primary"
+        >
+          {primaryNav.map((item) => (
+            <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
+          ))}
+          {wideNav ? (
+            <NavItem
+              href={queueNav.href}
+              label={queueNav.label}
+              active={isActive(queueNav.href)}
+            />
+          ) : null}
+        </div>
+      ) : (
+        <div className="hidden" data-testid="app-nav-primary" aria-hidden />
+      )}
       <div className="relative shrink-0" data-testid="nav-more-wrap">
         <button
           type="button"
@@ -95,31 +136,34 @@ export function NavLinks() {
           More
         </button>
         {moreOpen && (
-          <div className="absolute right-0 top-full z-40 mt-1 w-48 rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+          <div className="absolute right-0 top-full z-40 mt-1 max-h-[min(70vh,28rem)] w-52 overflow-y-auto rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+            {compactNav
+              ? primaryNav.map((item) => (
+                  <MoreMenuLink
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    active={isActive(item.href)}
+                    onPick={closeMore}
+                  />
+                ))
+              : null}
             {!wideNav ? (
-              <Link
+              <MoreMenuLink
                 href={queueNav.href}
-                className={`block px-3 py-2 hover:bg-[var(--color-surface-soft)] ${
-                  isActive(queueNav.href) ? "font-medium text-[var(--color-ink)]" : ""
-                }`}
-                onClick={() => setMoreOpen(false)}
-                data-nav-label="Queue"
-              >
-                {queueNav.label}
-              </Link>
+                label={queueNav.label}
+                active={isActive(queueNav.href)}
+                onPick={closeMore}
+              />
             ) : null}
             {moreNav.map((item) => (
-              <Link
+              <MoreMenuLink
                 key={item.href}
                 href={item.href}
-                className={`block whitespace-nowrap px-3 py-2 hover:bg-[var(--color-surface-soft)] ${
-                  isActive(item.href) ? "font-medium text-[var(--color-ink)]" : ""
-                }`}
-                onClick={() => setMoreOpen(false)}
-                data-nav-label={item.label}
-              >
-                {item.label}
-              </Link>
+                label={item.label}
+                active={isActive(item.href)}
+                onPick={closeMore}
+              />
             ))}
           </div>
         )}

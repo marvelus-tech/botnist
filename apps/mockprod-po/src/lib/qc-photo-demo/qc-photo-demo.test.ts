@@ -27,6 +27,15 @@ test("tag read confirms Kessler-Dunn folder path", () => {
   assert.match(s.active?.folderPath ?? "", /Kessler-Dunn\/24-127\/Unit 1/);
 });
 
+test("start capture seeds checklist from folder photos", () => {
+  let s = buildInitialQcPhotoDemoState();
+  s = completeTagRead(shutterTag(s), "24-127", 1);
+  s = confirmTagAndCapture(s);
+  assert.equal(s.active?.phase, "capturing");
+  assert.equal(s.active?.checklistDone.front, true);
+  assert.equal(s.active?.checklistDone.packaging, true);
+});
+
 test("capture increments photos on job", () => {
   let s = buildInitialQcPhotoDemoState();
   s = completeTagRead(shutterTag(s), "24-127", 1);

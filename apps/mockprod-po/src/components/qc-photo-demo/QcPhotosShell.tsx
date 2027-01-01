@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import type { ChecklistViewId, QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
 import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
 import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
-import { TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
+import { photoRefForJob, TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
 import {
   checklistViewsForJob,
   QC_PHOTO_DEMO_STORAGE_KEY,
@@ -408,7 +408,11 @@ function PhoneCapture({
     !act || phase === "await_tag" || phase === "reading_tag" || phase === "tag_blocked";
   const checklist = act?.checklistDone ?? {};
   const checklistViews = activeJob ? checklistViewsForJob(activeJob.jobNumber) : [];
-  const lastPhoto = activeJob?.photos.filter((p) => p.unit === (act?.unit ?? 1)).at(-1);
+  const nextViewId =
+    checklistViews.find((v) => !checklist[v.id])?.id ??
+    checklistViews[checklistViews.length - 1]?.id;
+  const viewfinderRef =
+    activeJob && nextViewId ? photoRefForJob(activeJob.jobNumber, nextViewId) : null;
 
   return (
     <div
@@ -431,11 +435,15 @@ function PhoneCapture({
           ) : null}
         </div>
 
-        <div className="relative mt-2 aspect-[9/16] max-h-[520px] w-full overflow-hidden rounded-2xl bg-neutral-900">
+        <div
+          className="relative mt-2 aspect-[9/16] max-h-[520px] w-full overflow-hidden rounded-2xl bg-neutral-900"
+          data-testid="qc-viewfinder"
+        >
           <ViewfinderCorners />
           {showTag && (
             <QcPhotoImg
               src={TAG_VIEWFINDER_SRC}
+              mode="viewfinder"
               className="absolute inset-0 h-full w-full opacity-95"
             />
           )}
@@ -458,18 +466,17 @@ function PhoneCapture({
               </button>
             </div>
           )}
-          {phase === "capturing" && lastPhoto && (
+          {phase === "capturing" && viewfinderRef && (
             <QcPhotoImg
-              src={lastPhoto.src}
-              variant={lastPhoto.imageVariant}
-              packagingOverlay={lastPhoto.packagingOverlay}
+              src={viewfinderRef.src}
+              mode="viewfinder"
               className="absolute inset-0 h-full w-full"
             />
           )}
-          {(state.lastThumbnailSrc || lastPhoto) && phase === "capturing" && (
+          {state.lastThumbnailSrc && phase === "capturing" && (
             <QcPhotoImg
-              src={state.lastThumbnailSrc ?? lastPhoto!.src}
-              variant={lastPhoto?.imageVariant}
+              src={state.lastThumbnailSrc}
+              mode="viewfinder"
               className="absolute bottom-3 left-3 h-14 w-14 rounded-lg border-2 border-white shadow"
             />
           )}

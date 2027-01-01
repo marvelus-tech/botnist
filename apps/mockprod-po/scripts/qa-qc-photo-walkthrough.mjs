@@ -85,6 +85,49 @@ async function assertNavSingleRow(page) {
   });
 }
 
+async function assertViewfinderCover(page) {
+  return page.evaluate(() => {
+    const box = document.querySelector('[data-testid="qc-viewfinder"]');
+    const img = document.querySelector('[data-testid="qc-viewfinder-img"]');
+    if (!box || !img) return { ok: false, reason: "missing viewfinder" };
+    if (img.naturalWidth === 0) return { ok: false, reason: "viewfinder image not loaded" };
+    const br = box.getBoundingClientRect();
+    const ir = img.getBoundingClientRect();
+    if (ir.width < br.width - 2 || ir.height < br.height - 2) {
+      return { ok: false, reason: "viewfinder image does not cover frame" };
+    }
+    return { ok: true, reason: "ok" };
+  });
+}
+
+async function assertMobileNav(page) {
+  return page.evaluate(() => {
+    const vw = window.innerWidth;
+    const primary = document.querySelector('[data-testid="app-nav-primary"]');
+    if (primary) {
+      for (const el of primary.querySelectorAll("a")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 2) return { ok: false, reason: "primary nav link visible on phone" };
+      }
+    }
+    const more = document.querySelector('[data-testid="nav-more-toggle"]');
+    if (!more || more.getBoundingClientRect().width < 4) return { ok: false, reason: "More missing" };
+    const header = document.querySelector("header");
+    if (!header) return { ok: false, reason: "no header" };
+    for (const el of header.querySelectorAll("a, button")) {
+      const label = (el.textContent || "").trim();
+      if (!label || label === "Sign out") continue;
+      if (label === "BOTNIST" || label === "More" || label === "D" || label.length === 1) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2) continue;
+      if (primary?.contains(el)) continue;
+      if (r.right > vw - 2 || r.left < 0) return { ok: false, reason: `${label} clipped` };
+      if (el.scrollWidth > el.clientWidth + 2) return { ok: false, reason: `${label} truncated` };
+    }
+    return { ok: true, reason: "ok" };
+  });
+}
+
 async function assertNavNoOverlap(page) {
   return page.evaluate(() => {
     const nav = document.querySelector('[data-testid="app-nav"]');
@@ -226,7 +269,24 @@ async function main() {
   await snapArtifact(page, "qc-demo4-tag-confirmed.png");
   await page.getByTestId("qc-shutter").click();
   await page.getByTestId("qc-checklist").waitFor();
+  await page.getByTestId("qc-viewfinder-img").waitFor();
+  const vfCover = await assertViewfinderCover(page);
+  const checkedCount = await page.evaluate(() => {
+    const chips = document.querySelectorAll('[data-testid="qc-checklist"] span');
+    let n = 0;
+    for (const c of chips) {
+      if (c.className.includes("color-success")) n += 1;
+    }
+    return n;
+  });
   await snapArtifact(page, "qc-demo4-filing-checklist.png");
+  await record(
+    page,
+    "filing-checklist",
+    "Viewfinder covers frame; checklist matches folder",
+    vfCover.ok && checkedCount >= 4,
+    vfCover.ok ? `${checkedCount} views checked` : vfCover.reason,
+  );
 
   await ensurePresenter(page);
   await page.getByRole("button", { name: "Failed upload" }).click();
@@ -364,9 +424,20 @@ async function main() {
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await signIn(mobile);
   await enterRoute(mobile, "/qc-photos");
+  await mobile.waitForFunction(() => {
+    const primary = document.querySelector('[data-testid="app-nav-primary"] a');
+    return !primary || primary.getBoundingClientRect().width < 2;
+  });
+  const mobNav = await assertMobileNav(mobile);
   await mobile.getByTestId("qc-phone-frame").waitFor();
   await snapArtifact(mobile, "qc-demo4-mobile-phone.png");
-  await record(mobile, "mobile-390", "390 phone", true, "ok");
+  await record(
+    mobile,
+    "mobile-390-nav",
+    "Phone header: BOTNIST, More, avatar only",
+    mobNav.ok,
+    mobNav.reason,
+  );
 
   await browser.close();
 
