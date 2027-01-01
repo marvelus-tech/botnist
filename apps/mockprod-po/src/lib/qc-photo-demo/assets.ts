@@ -70,15 +70,16 @@ const SHELF_VIEWS: ViewMap = {
   drawer: { src: QC_IMAGES.shelving, variant: "crop-left" },
 };
 
+/** Every view is the reefer asset (crops/flips only) so folders never read as shelving. */
 const REEFER_VIEWS: ViewMap = {
   front: { src: QC_IMAGES.reefer },
   back: { src: QC_IMAGES.reefer, variant: "flip" },
-  left: { src: QC_IMAGES.reefer, variant: "default" },
-  right: { src: QC_IMAGES.reefer, variant: "flip" },
+  left: { src: QC_IMAGES.reefer, variant: "crop-left" },
+  right: { src: QC_IMAGES.reefer, variant: "crop-right" },
   top: { src: QC_IMAGES.reefer, variant: "crop-tight" },
-  nameplate: { src: QC_IMAGES.reefer, variant: "crop-right" },
+  nameplate: { src: QC_IMAGES.reefer, variant: "crop-tight" },
   packaging: { src: QC_IMAGES.reefer, variant: "flip" },
-  drawer: { src: QC_IMAGES.reefer, variant: "crop-tight" },
+  drawer: { src: QC_IMAGES.reefer, variant: "crop-left" },
 };
 
 const BY_JOB: Record<string, ViewMap> = {

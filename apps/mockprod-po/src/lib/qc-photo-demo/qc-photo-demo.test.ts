@@ -47,6 +47,7 @@ test("dent claim reply approves to outbox", () => {
   assert.match(s.outbox[0]!.subject, /Dent|24-127/i);
   assert.match(s.outbox[0]!.to, /claims@kessler-dunn/i);
   assert.match(s.outbox[0]!.approvedAtIso, /2027-01-21T/);
+  assert.match(s.shareDraft?.bodyHtml ?? "", /7 timestamped/i);
 });
 
 test("erp timeout then retry succeeds", () => {

@@ -79,9 +79,9 @@ export function applyQcScenario(id: QcPresenterScenario): QcPhotoDemoState {
       ...base,
       active: {
         jobId: j.id,
-        unit: 2,
+        unit: 1,
         phase: "capturing",
-        folderPath: "Customers/Kessler-Dunn/24-127/Unit 2",
+        folderPath: "Customers/Kessler-Dunn/24-127/Unit 1",
         checklistDone: { front: true },
       },
       jobs: base.jobs.map((job) =>

@@ -1,5 +1,5 @@
 import { checklistViewIdsForJob, type ChecklistViewId } from "@/lib/qc-photo-demo/constants";
-import { photoRefForJob } from "@/lib/qc-photo-demo/assets";
+import { photoRefForJob, TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
 import { qcShootTimestamp } from "@/lib/qc-photo-demo/dates";
 import type { JobFolder, QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
 
@@ -61,11 +61,19 @@ function tessaroPhotos(): QcPhoto[] {
 }
 
 /** Card strip: real photos, nameplate first when present. */
+export function atShipPhotos(job: JobFolder, unit = 1): QcPhoto[] {
+  return job.photos.filter((p) => p.unit === unit && p.view !== "job_tag");
+}
+
 export function folderCardThumbnails(job: JobFolder): QcPhoto[] {
+  const pool =
+    job.jobNumber === "24-129"
+      ? job.photos.filter((p) => p.src.includes("refrigeration-unit"))
+      : job.photos;
   const order: ChecklistViewId[] = [
-    "nameplate",
     "front",
     "back",
+    "nameplate",
     "left",
     "packaging",
     "right",
@@ -74,11 +82,28 @@ export function folderCardThumbnails(job: JobFolder): QcPhoto[] {
   ];
   const picked: QcPhoto[] = [];
   for (const v of order) {
-    const p = job.photos.find((ph) => ph.view === v);
+    const p = pool.find((ph) => ph.view === v);
     if (p) picked.push(p);
     if (picked.length >= 4) break;
   }
-  return picked.length > 0 ? picked : job.photos.slice(-4);
+  return picked.length > 0 ? picked : pool.slice(-4);
+}
+
+function kessler127Photos(): QcPhoto[] {
+  const job = { id: "job-24-127", jobNumber: "24-127" };
+  const tag: QcPhoto = {
+    id: "job-24-127-tag",
+    jobId: job.id,
+    unit: 1,
+    view: "job_tag",
+    src: TAG_VIEWFINDER_SRC,
+    uploadStatus: "synced",
+    capturedAtIso: qcShootTimestamp(0),
+  };
+  return [
+    tag,
+    ...seedJobPhotos(job, [1], checklistViewIdsForJob("24-127"), 1),
+  ];
 }
 
 const JOB_DEFS = [
@@ -98,21 +123,8 @@ const JOB_DEFS = [
     customerSlug: "Kessler-Dunn",
     partNumber: "UC-4824-3",
     status: "open" as const,
-    extraPhotos: () =>
-      [
-        ...seedJobPhotos(
-          { id: "job-24-127", jobNumber: "24-127" },
-          [1],
-          checklistViewIdsForJob("24-127"),
-          0,
-        ),
-        ...seedJobPhotos(
-          { id: "job-24-127", jobNumber: "24-127" },
-          [2],
-          checklistViewIdsForJob("24-127"),
-          checklistViewIdsForJob("24-127").length,
-        ),
-      ],
+    plannedUnits: 1,
+    extraPhotos: kessler127Photos,
   },
   {
     id: "job-24-129",
@@ -178,6 +190,7 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     customerSlug: j.customerSlug,
     partNumber: j.partNumber,
     status: j.status,
+    plannedUnits: "plannedUnits" in j ? j.plannedUnits : undefined,
     photos: j.extraPhotos(),
   }));
 
@@ -198,7 +211,7 @@ export function buildInitialQcPhotoDemoState(): QcPhotoDemoState {
     erpWriteDetail: null,
     erpLastWriteAt: null,
     banner: null,
-    photosFiledToday: 46,
+    photosFiledToday: 40,
     unitsCompletedToday: 6,
     offlineQueued: 0,
     undoReassign: null,

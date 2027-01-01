@@ -1,4 +1,4 @@
-export const QC_PHOTO_DEMO_STORAGE_KEY = "mockprod-qc-photo-demo-state-v4";
+export const QC_PHOTO_DEMO_STORAGE_KEY = "mockprod-qc-photo-demo-state-v5";
 export const QC_PRESENTER_KEY = "mockprod-qc-photo-presenter";
 
 export const CHECKLIST_VIEWS = [
@@ -14,9 +14,17 @@ export const CHECKLIST_VIEWS = [
 
 export type ChecklistViewId = (typeof CHECKLIST_VIEWS)[number]["id"];
 
-export const VIEW_LABEL: Record<ChecklistViewId, string> = Object.fromEntries(
-  CHECKLIST_VIEWS.map((v) => [v.id, v.label]),
-) as Record<ChecklistViewId, string>;
+/** Filed job tag image (not a checklist side). */
+export type JobTagViewId = "job_tag";
+export type QcPhotoViewId = ChecklistViewId | JobTagViewId;
+
+export const VIEW_LABEL: Record<QcPhotoViewId, string> = {
+  ...(Object.fromEntries(CHECKLIST_VIEWS.map((v) => [v.id, v.label])) as Record<
+    ChecklistViewId,
+    string
+  >),
+  job_tag: "Job tag",
+};
 
 /** Per job / product type — labels must match real capture assets. */
 const CHECKLIST_IDS_BY_JOB: Record<string, ChecklistViewId[]> = {

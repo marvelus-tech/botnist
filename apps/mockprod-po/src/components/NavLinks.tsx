@@ -9,8 +9,9 @@ const primaryNav = [
   { href: "/vendor-follow-ups", label: "Vendor follow-ups" },
   { href: "/shipping-quotes", label: "Shipping quotes" },
   { href: "/qc-photos", label: "QC photos" },
-  { href: "/queue", label: "Queue" },
 ] as const;
+
+const queueNav = { href: "/queue", label: "Queue" } as const;
 
 const moreNav = [
   { href: "/outbox", label: "Outbox" },
@@ -21,11 +22,22 @@ const moreNav = [
   { href: "/activity", label: "Activity log" },
 ] as const;
 
-function NavItem({ href, label, active }: { href: string; label: string; active: boolean }) {
+function NavItem({
+  href,
+  label,
+  active,
+  className = "",
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  className?: string;
+}) {
   return (
     <Link
       href={href}
-      className={`inline-flex shrink-0 items-center whitespace-nowrap ${
+      data-nav-label={label}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap ${className} ${
         active
           ? "border-b-2 border-[var(--color-success)] pb-0.5 text-[var(--color-ink)]"
           : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
@@ -51,6 +63,12 @@ export function NavLinks() {
       {primaryNav.map((item) => (
         <NavItem key={item.href} href={item.href} label={item.label} active={isActive(item.href)} />
       ))}
+      <NavItem
+        href={queueNav.href}
+        label={queueNav.label}
+        active={isActive(queueNav.href)}
+        className="hidden min-[1200px]:inline-flex"
+      />
       <div className="relative shrink-0">
         <button
           type="button"
@@ -63,6 +81,16 @@ export function NavLinks() {
         </button>
         {moreOpen && (
           <div className="absolute left-0 top-full z-40 mt-1 w-48 rounded-lg border border-[var(--color-line)] bg-white py-1 shadow-lg">
+            <Link
+              href={queueNav.href}
+              className={`block px-3 py-2 hover:bg-[var(--color-surface-soft)] min-[1200px]:hidden ${
+                isActive(queueNav.href) ? "font-medium text-[var(--color-ink)]" : ""
+              }`}
+              onClick={() => setMoreOpen(false)}
+              data-nav-label="Queue"
+            >
+              {queueNav.label}
+            </Link>
             {moreNav.map((item) => (
               <Link
                 key={item.href}
@@ -71,6 +99,7 @@ export function NavLinks() {
                   isActive(item.href) ? "font-medium text-[var(--color-ink)]" : ""
                 }`}
                 onClick={() => setMoreOpen(false)}
+                data-nav-label={item.label}
               >
                 {item.label}
               </Link>

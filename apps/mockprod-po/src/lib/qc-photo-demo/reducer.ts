@@ -8,7 +8,7 @@ import {
   qcShootTimestamp,
 } from "@/lib/qc-photo-demo/dates";
 import { photoRefForJob } from "@/lib/qc-photo-demo/assets";
-import { jobById, jobByNumber, jobFolderPath } from "@/lib/qc-photo-demo/fixtures";
+import { atShipPhotos, jobById, jobByNumber, jobFolderPath } from "@/lib/qc-photo-demo/fixtures";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import type { QcPhoto, QcPhotoDemoState } from "@/lib/qc-photo-demo/types";
 
@@ -377,9 +377,9 @@ export function draftShareGallery(
 ): QcPhotoDemoState {
   const job = jobById(state, jobId);
   if (!job) return state;
-  const count = job.photos.length;
   const galleryUrl = `https://photos.oakmere.demo/share/${job.jobNumber}-unit-1`;
   if (opts?.dentReply) {
+    const count = atShipPhotos(job, 1).length;
     return {
       ...state,
       dentClaimReplyDrafted: true,
@@ -400,6 +400,7 @@ export function draftShareGallery(
       },
     };
   }
+  const galleryCount = job.photos.length;
   return {
     ...state,
     shareDraft: {
@@ -409,7 +410,7 @@ export function draftShareGallery(
       subject: `QC photos · ${job.jobNumber} · ship condition`,
       bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
 <p>Hi team,</p>
-<p class="mt-3">Attached is the QC gallery for <strong>${job.jobNumber}</strong> (${job.customerName}) — ${count} photos from ${formatDemoDate("2027-01-07")} showing unit condition before we released it to freight.</p>
+<p class="mt-3">Attached is the QC gallery for <strong>${job.jobNumber}</strong> (${job.customerName}) — ${galleryCount} photos from ${formatDemoDate("2027-01-07")} showing unit condition before we released it to freight.</p>
 <p class="mt-2">Use these if a transit damage claim comes in later.</p>
 <p class="mt-4">${OAKMERE_OPERATOR.name}<br/>Oakmere Industrial</p>
 </div>`,
@@ -519,7 +520,7 @@ export function statusPanel(state: QcPhotoDemoState): {
   }
   const job = jobById(state, act.jobId);
   if (!job) return { primary: "Waiting for the next job tag", muted: true };
-  const count = job.photos.filter((p) => p.unit === act.unit).length;
+  const count = job.photos.filter((p) => p.unit === act.unit && p.view !== "job_tag").length;
   return {
     primary: `${job.jobNumber}, unit ${act.unit}: ${count} photos filed`,
     showCheck: count > 0,

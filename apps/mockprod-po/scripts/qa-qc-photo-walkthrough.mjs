@@ -32,6 +32,30 @@ async function assertImagesLoaded(page) {
   });
 }
 
+async function assertNavInViewport(page) {
+  return page.evaluate(() => {
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    if (!nav) return { ok: false, reason: "no nav" };
+    const vw = window.innerWidth;
+    const more = document.querySelector('[data-testid="nav-more-toggle"]');
+    if (!more) return { ok: false, reason: "no More" };
+    const mr = more.getBoundingClientRect();
+    if (mr.right > vw - 2 || mr.left < 0)
+      return { ok: false, reason: "More clipped" };
+    for (const el of nav.querySelectorAll("a, button[data-testid='nav-more-toggle']")) {
+      const s = getComputedStyle(el);
+      if (s.display === "none" || s.visibility === "hidden") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2) continue;
+      if (r.right > vw - 2 || r.left < 0)
+        return { ok: false, reason: `${(el.textContent || "").trim()} clipped` };
+      if (el.scrollWidth > el.clientWidth + 2)
+        return { ok: false, reason: `${(el.textContent || "").trim()} truncated` };
+    }
+    return { ok: true, reason: "ok" };
+  });
+}
+
 async function assertNavSingleRow(page) {
   return page.evaluate(() => {
     const nav = document.querySelector('[data-testid="app-nav"]');
@@ -148,12 +172,13 @@ async function main() {
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   const navAt1024 = await assertNavNoOverlap(page);
   const row1024 = await assertNavSingleRow(page);
+  const vp1024 = await assertNavInViewport(page);
   await record(
     page,
     "nav-1024",
-    "Single-row nav at 1024",
-    navAt1024.ok && row1024.ok,
-    row1024.ok ? navAt1024.reason : row1024.reason,
+    "Single-row nav in viewport at 1024",
+    navAt1024.ok && row1024.ok && vp1024.ok,
+    vp1024.ok ? row1024.reason : vp1024.reason,
   );
   await snapArtifact(page, "qc-demo4-nav-1024.png");
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -210,6 +235,7 @@ async function main() {
     "dent-draft",
     "Full reply draft + Approve",
     /claims@kessler-dunn/i.test(draftText) &&
+      /7 timestamped/i.test(draftText) &&
       /2:38 to 2:43 PM/i.test(draftText) &&
       /photos\.oakmere\.demo/i.test(draftText) &&
       /Happy to discuss/i.test(draftText) &&
@@ -246,13 +272,35 @@ async function main() {
   await record(page, "erp-success", "ERP at 2:48 PM", /2:48 PM/i.test(erpOk), erpOk.slice(0, 40));
 
   const card127 = page.getByTestId("qc-job-card-24-127");
-  const thumb127 = card127.locator("img").first();
-  const src127 = (await thumb127.getAttribute("src")) ?? "";
-  await record(page, "card-24-127-thumb", "Nameplate on folder card", /cart-nameplate/i.test(src127), src127);
+  const count127 = await card127.innerText();
+  await record(page, "card-24-127-count", "Folder shows 8 photos", /8 photos/.test(count127), count127.slice(0, 40));
 
   const card129 = page.getByTestId("qc-job-card-24-129");
-  const src129 = (await card129.locator("img").first().getAttribute("src")) ?? "";
-  await record(page, "card-24-129-thumb", "Reefer asset on card", /refrigeration-unit/i.test(src129), src129);
+  let reeferThumbsOk = true;
+  let badThumbSrc = "";
+  for (const img of await card129.locator("img").all()) {
+    const src = (await img.getAttribute("src")) ?? "";
+    if (!/refrigeration-unit/i.test(src)) {
+      reeferThumbsOk = false;
+      badThumbSrc = src;
+      break;
+    }
+  }
+  await record(page, "card-24-129-thumb", "Reefer thumbs only", reeferThumbsOk, badThumbSrc || "ok");
+
+  await page.getByTestId("qc-job-card-24-129").click();
+  await page.getByTestId("qc-gallery").waitFor();
+  await snapArtifact(page, "qc-demo4-gallery-24-129.png");
+  const gallery129src =
+    (await page.getByTestId("qc-gallery").locator("img").first().getAttribute("src")) ?? "";
+  await record(
+    page,
+    "gallery-24-129",
+    "Gallery uses reefer asset",
+    /refrigeration-unit/i.test(gallery129src),
+    gallery129src,
+  );
+  await closeGalleryIfOpen(page);
 
   await resetQc(page);
   await page.getByTestId("qc-job-card-24-131").click();

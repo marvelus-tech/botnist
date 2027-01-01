@@ -18,7 +18,12 @@ import {
   demoTodayLabel,
   formatDemoDateTime,
 } from "@/lib/qc-photo-demo/dates";
-import { buildInitialQcPhotoDemoState, folderCardThumbnails, jobById } from "@/lib/qc-photo-demo/fixtures";
+import {
+  atShipPhotos,
+  buildInitialQcPhotoDemoState,
+  folderCardThumbnails,
+  jobById,
+} from "@/lib/qc-photo-demo/fixtures";
 import {
   approveShareEmail,
   capturePhoto,
@@ -413,9 +418,16 @@ function PhoneCapture({
         <div className="flex justify-center py-1">
           <div className="h-5 w-24 rounded-full bg-neutral-200" aria-hidden />
         </div>
-        <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-medium">
-          <CameraGlyph className="h-4 w-4" />
-          Job tag first
+        <div className="mt-1 flex flex-col items-center gap-0.5 text-xs font-medium">
+          <span className="flex items-center gap-1.5">
+            <CameraGlyph className="h-4 w-4" />
+            Job tag first
+          </span>
+          {activeJob?.plannedUnits && act && (phase === "capturing" || phase === "tag_confirmed") ? (
+            <span className="font-mono-ui text-[10px] text-[var(--color-muted)]" data-testid="qc-unit-of">
+              Unit {act.unit} of {activeJob.plannedUnits}
+            </span>
+          ) : null}
         </div>
 
         <div className="relative mt-2 aspect-[9/16] max-h-[520px] w-full overflow-hidden rounded-2xl bg-neutral-900">
@@ -624,7 +636,7 @@ function DentClaimView({
   onDraftReply: () => void;
   onApprove: () => void;
 }) {
-  const unitPhotos = job.photos.filter((p) => p.unit === 1);
+  const unitPhotos = atShipPhotos(job, 1);
 
   return (
     <div className="space-y-4" data-testid="qc-dent-claim-view">

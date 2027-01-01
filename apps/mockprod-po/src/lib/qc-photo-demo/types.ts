@@ -1,4 +1,4 @@
-import type { ChecklistViewId } from "@/lib/qc-photo-demo/constants";
+import type { ChecklistViewId, QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
 import type { QcImageVariant } from "@/lib/qc-photo-demo/assets";
 
 export type UploadStatus = "pending" | "syncing" | "synced" | "failed" | "queued_offline";
@@ -12,7 +12,7 @@ export interface QcPhoto {
   id: string;
   jobId: string;
   unit: number;
-  view: ChecklistViewId;
+  view: QcPhotoViewId;
   src: string;
   imageVariant?: QcImageVariant;
   packagingOverlay?: boolean;
@@ -32,6 +32,8 @@ export interface JobFolder {
   partNumber: string;
   status: JobStatus;
   photos: QcPhoto[];
+  /** Shown on phone as “unit N of M”. */
+  plannedUnits?: number;
   erpNoteWritten?: boolean;
 }
 
