@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { BrandLockup } from '../brand/BrandLockup'
 import { InstagramIcon, XLogoIcon } from '../icons/SocialBrandIcons'
 import { site, social } from '../../config/site'
-import { primaryCta } from '../../config/siteNav'
 
 type FooterSectionProps = {
   /** When false, omits the top hairline (e.g. directly under a full-bleed CTA on /assessment). */
@@ -22,12 +21,6 @@ export function FooterSection({ showTopBorder = true }: FooterSectionProps) {
         <div className="max-w-md">
           <BrandLockup size="footer" />
           <p className="mt-3 text-sm leading-relaxed text-muted">{site.metaWhat}</p>
-          <Link
-            to={primaryCta.href}
-            className="pixel-border mt-5 inline-flex min-h-11 items-center bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-widest text-paper"
-          >
-            {primaryCta.label}
-          </Link>
         </div>
         <div className="flex flex-col gap-6 md:items-end">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-widest">
