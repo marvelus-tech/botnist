@@ -30,11 +30,12 @@ export const DEMO_SUITE: DemoSuiteEntry[] = [
   },
   {
     number: 3,
-    slug: null,
-    href: null,
-    title: "Freight quotes",
-    summary: "Draft carrier quote requests from order details and compare returned rates on one screen.",
-    status: "planned",
+    slug: "shipping-quotes",
+    href: "/shipping-quotes",
+    title: "Shipping quotes",
+    summary:
+      "Draft carrier quote requests from order details, compare returned rates, and book freight with human approval at every send.",
+    status: "live",
   },
   {
     number: 4,

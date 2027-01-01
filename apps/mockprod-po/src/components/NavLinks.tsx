@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const nav = [
   { href: "/", label: "Pipeline", icon: PipelineIcon },
   { href: "/vendor-follow-ups", label: "Vendor follow-ups", icon: TruckIcon },
+  { href: "/shipping-quotes", label: "Shipping quotes", icon: ShipIcon },
   { href: "/queue", label: "Queue", icon: QueueIcon },
   { href: "/erp", label: "ERP", icon: BoxIcon },
   { href: "/crm", label: "CRM", icon: UsersIcon },
@@ -43,6 +44,13 @@ export function NavLinks() {
   );
 }
 
+function ShipIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+      <path d="M2 12h1.5a1.5 1.5 0 1 0 0-3H2v3zm5.5-6H12l2 2v2H7.5V6zM6 12a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm6 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM1 5h4v7H1V5z" />
+    </svg>
+  );
+}
 function TruckIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
