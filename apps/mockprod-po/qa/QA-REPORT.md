@@ -1,6 +1,6 @@
 # Vendor demo 2 — QA Report
 
-Preview: https://oakmere-24ssipx6y-marvelus-projects-436fa53a.vercel.app
+Preview: https://oakmere-fubh7up2a-marvelus-projects-436fa53a.vercel.app
 
 - Steps: 9
 - PASS: 9
@@ -11,8 +11,8 @@ Preview: https://oakmere-24ssipx6y-marvelus-projects-436fa53a.vercel.app
 | 1 | landing | PASS | Vendor orders header |
 | 2 | summary-pills | PASS | 2 confirmed · 1 waiting · 1 needs review · 1 quiet |
 | 3 | archetype-partial-brackwell | PASS | Brackwell partial 400/500 |
-| 4 | partial-banner | PASS | Single amber partial banner |
-| 5 | partial-resolved | PASS | Confirmed after partial accept |
+| 4 | partial-banner | PASS | Marta Kowal amber partial banner |
+| 5 | partial-resolved | PASS | ERP qty split + demo timestamp |
 | 6 | follow-up-signature | PASS | Dana Reeves signature |
 | 7 | reassign | PASS | Reassigned to Dana Reeves with undo |
 | 8 | folder-timeline | PASS | Folder chronology in left column |
