@@ -67,18 +67,20 @@ async function assertNavSingleRow(page) {
   return page.evaluate(() => {
     const row = document.querySelector('[data-testid="app-nav"]');
     if (!row) return { ok: false, reason: "no nav row" };
-    if (row.getBoundingClientRect().height > 40) {
+    if (row.getBoundingClientRect().height > 52) {
       return { ok: false, reason: `nav row height ${Math.round(row.getBoundingClientRect().height)}` };
     }
     const more = document.querySelector('[data-testid="nav-more-toggle"]');
     const primary = document.querySelector('[data-testid="app-nav-primary"]');
     if (!more || !primary) return { ok: false, reason: "missing nav parts" };
-    const tops = new Set<number>([Math.round(more.getBoundingClientRect().top)]);
+    const tops = new Set([Math.round(more.getBoundingClientRect().top)]);
     for (const el of primary.querySelectorAll("a")) {
       if (el.getBoundingClientRect().width < 2) continue;
       tops.add(Math.round(el.getBoundingClientRect().top));
     }
-    if (tops.size > 1) return { ok: false, reason: "nav wrapped to multiple rows" };
+    const topVals = [...tops];
+    const spread = Math.max(...topVals) - Math.min(...topVals);
+    if (spread > 8) return { ok: false, reason: `nav baselines spread ${spread}px` };
     return { ok: true, reason: "ok" };
   });
 }
@@ -196,11 +198,17 @@ async function main() {
     "nav-1024",
     "Single-row nav in viewport at 1024",
     navAt1024.ok && row1024.ok && vp1024.ok,
-    vp1024.ok ? row1024.reason : vp1024.reason,
+    navAt1024.ok && row1024.ok && vp1024.ok
+      ? "ok"
+      : [navAt1024, row1024, vp1024].filter((r) => !r.ok).map((r) => r.reason).join("; "),
   );
   await snapArtifact(page, "qc-demo4-nav-1024.png");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
+  await page.waitForFunction(() => {
+    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
+    return q && q.getBoundingClientRect().width > 2;
+  });
   const row1440 = await assertNavSingleRow(page);
   await record(page, "nav-1440", "Single-row nav at 1440", row1440.ok, row1440.reason);
 

@@ -51,7 +51,7 @@ function NavItem({
 export function NavLinks() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const [wideNav, setWideNav] = useState(true);
+  const [wideNav, setWideNav] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia(WIDE_NAV_MQ);
