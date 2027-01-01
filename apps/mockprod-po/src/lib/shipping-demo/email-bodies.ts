@@ -1,6 +1,7 @@
 import { SHIPPING_CARRIERS } from "@/lib/shipping-demo/carriers";
 import { OAKMERE_DOCK } from "@/lib/shipping-demo/constants";
 import { shippingHighlightHtml, shippingHighlightMissing } from "@/lib/shipping-demo/highlight";
+import { formatDemoDate } from "@/lib/shipping-demo/dates";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import type { CarrierQuoteReply, Shipment } from "@/lib/shipping-demo/types";
 
@@ -64,7 +65,7 @@ export function buildReplyQuoteText(
   const rate = reply.rateUsd != null ? `$${(reply.rateUsd / 100).toLocaleString()}` : "—";
   const transit =
     reply.transitDays != null ? `${reply.transitDays} business days` : "transit TBD";
-  const pickup = reply.pickupChangedTo ?? reply.pickupDate ?? "—";
+  const pickup = formatDemoDate(reply.pickupChangedTo ?? reply.pickupDate);
   const acc =
     reply.accessorials.length > 0 ? ` Includes ${reply.accessorials.join(", ")}.` : "";
   return `Hi ${hi}, linehaul ${rate}, ${transit}, pickup ${pickup}.${acc} — ${contactName}`;
@@ -82,7 +83,8 @@ export function buildBookingConfirmationEmail(
   const c = SHIPPING_CARRIERS.find((x) => x.id === carrierId)!;
   const draft = ship.carrierDrafts.find((d) => d.carrierId === carrierId);
   const rate = formatRateUsd(draft?.reply?.rateUsd ?? null);
-  const pickup = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
+  const pickupIso = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
+  const pickup = formatDemoDate(pickupIso);
   return {
     to: `${c.contact} <${c.email}>`,
     subject: `Book pickup — ${ship.soNumber}`,
@@ -104,26 +106,32 @@ export function buildCustomerShipNoticeEmail(ship: Shipment, carrierId: string):
 } {
   const c = SHIPPING_CARRIERS.find((x) => x.id === carrierId)!;
   const draft = ship.carrierDrafts.find((d) => d.carrierId === carrierId);
-  const pickup = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
+  const pickupIso = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
+  const pickup = formatDemoDate(pickupIso);
   const days = draft?.reply?.transitDays ?? 4;
-  const eta = new Date(pickup + "T12:00:00-06:00");
+  const eta = new Date(pickupIso + "T12:00:00-06:00");
   eta.setDate(eta.getDate() + days);
-  const etaLabel = eta.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "America/Chicago",
-  });
+  const etaLabel = formatDemoDate(eta.toISOString().slice(0, 10));
+  const recv = ship.docs.deliveryReq.receivingContactName;
+  const hi = recv ? first(recv) : "there";
+  const appt =
+    ship.docs.deliveryReq.body.includes("appointment") ||
+    ship.docs.deliveryReq.body.includes("Appointment")
+      ? "Please keep your dock appointment on file — we'll send PRO once the carrier confirms."
+      : "";
   return {
-    to: `${ship.customerName} <shipping@granaryhill.example>`,
+    to: recv
+      ? `${recv} <receiving@granaryhillmarkets.example>`
+      : `${ship.customerName} <shipping@granaryhill.example>`,
     subject: `${ship.soNumber} — freight scheduled`,
     bodyHtml: `<div class="shipping-email-body text-sm leading-relaxed">
-<p>Hello,</p>
-<p class="mt-3">Your order <strong>${ship.soNumber}</strong> (${ship.whatWhere}) is scheduled to ship.</p>
+<p>Hi ${hi},</p>
+<p class="mt-3">Your order <strong>${ship.soNumber}</strong> (${ship.whatWhere}) is scheduled to ship from our Fort Wayne dock.</p>
 <p class="mt-2">Carrier: ${c.name}</p>
 <p>Pickup: ${pickup}</p>
 <p>Estimated delivery: ${etaLabel}</p>
 <p>PRO / ref: ${ship.soNumber.replace("SO-", "PRO-")}-Oakmere</p>
+${appt ? `<p class="mt-2">${appt}</p>` : ""}
 <p class="mt-4">Thanks,<br/>${OAKMERE_OPERATOR.name}<br/>Oakmere Industrial</p>
 </div>`,
   };

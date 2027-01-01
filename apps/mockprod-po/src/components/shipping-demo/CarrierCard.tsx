@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShippingCheckPills } from "@/components/shipping-demo/ShippingCheckPills";
 import { formatRateUsd } from "@/lib/shipping-demo/email-bodies";
+import { formatDemoDate } from "@/lib/shipping-demo/dates";
 import type { CarrierDraft } from "@/lib/shipping-demo/types";
 
 export function CarrierCard({
@@ -46,7 +47,7 @@ export function CarrierCard({
                 <ReplyChip label="Transit TBD" tone="warn" />
               )}
               <ReplyChip
-                label={`Pickup ${draft.reply.pickupChangedTo ?? draft.reply.pickupDate ?? "—"}`}
+                label={`Pickup ${formatDemoDate(draft.reply.pickupChangedTo ?? draft.reply.pickupDate)}`}
                 tone="neutral"
               />
             </div>

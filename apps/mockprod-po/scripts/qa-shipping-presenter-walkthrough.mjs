@@ -113,7 +113,10 @@ async function main() {
   await record(
     "rate-comparison",
     "Full rate table + need-by warning",
-    warn > 0 && /lowest rate/i.test(rateRow) && /Misses/.test(rateRow),
+    warn > 0 &&
+      /lowest rate/i.test(rateRow) &&
+      /Misses/.test(rateRow) &&
+      !/2027-01/.test(await page.getByTestId("shipping-rate-table").innerText()),
     rateRow.slice(0, 80),
   );
 
@@ -148,7 +151,7 @@ async function main() {
   await record(
     "outbox",
     "Serif customer notice body",
-    /Estimated delivery|PRO/i.test(ob) && /Approved by/i.test(ob),
+    /Hi Dale/i.test(ob) && /appointment/i.test(ob) && /Jan/i.test(ob),
     "outbox",
   );
 

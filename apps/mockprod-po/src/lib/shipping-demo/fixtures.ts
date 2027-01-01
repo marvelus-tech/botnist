@@ -59,7 +59,9 @@ function granaryShipment(): Shipment {
       },
       deliveryReq: {
         title: "Delivery requirements",
-        body: "Commercial dock · receiving 7am–3pm CST · no appointment required.",
+        receivingContactName: "Dale Pomeroy",
+        body:
+          "Receiving: Dale Pomeroy · commercial dock Lincoln · receiving 7am–3pm CST · delivery appointment required (schedule 48 hours ahead).",
       },
     },
   };

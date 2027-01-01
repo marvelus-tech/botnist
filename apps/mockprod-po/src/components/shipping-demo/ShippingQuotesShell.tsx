@@ -12,6 +12,7 @@ import { SHIPPING_CARRIERS } from "@/lib/shipping-demo/carriers";
 import { SHIPPING_DEMO_STORAGE_KEY, SHIPPING_PRESENTER_KEY } from "@/lib/shipping-demo/constants";
 import {
   demoTodayLabel,
+  formatDemoDate,
   formatDemoDateTime,
   SHIPPING_DEMO_ERP_WRITE_AT,
 } from "@/lib/shipping-demo/dates";
@@ -363,11 +364,11 @@ export function ShippingQuotesShell() {
             >
               <h2 className="font-display text-xl">Rate comparison</h2>
               <p className="text-sm text-[var(--color-muted)]">
-                Customer need-by {selected.needByDate}
+                Customer need-by {formatDemoDate(selected.needByDate)}
               </p>
               {cheapestMisses && (
                 <p
-                  className="mt-2 rounded-lg border border-[var(--color-error)]/40 bg-[var(--color-error-soft)] px-3 py-2 text-sm text-[var(--color-error)]"
+                  className="mt-2 rounded-xl border border-[var(--color-gold)] bg-[var(--color-gold-soft)] px-4 py-3 text-sm"
                   data-testid="shipping-needby-warning"
                 >
                   Lowest rate (Lakeshore LTL) delivers after the need-by date — compare transit
@@ -411,11 +412,11 @@ export function ShippingQuotesShell() {
                       </td>
                       <td className="py-2 pr-3">${((r.rateUsd ?? 0) / 100).toLocaleString()}</td>
                       <td className="py-2 pr-3">{r.transitDays ?? "—"}d</td>
-                      <td className="py-2 pr-3">{r.pickupDate}</td>
+                      <td className="py-2 pr-3">{formatDemoDate(r.pickupDate)}</td>
                       <td className="py-2 pr-3 text-xs">
                         {r.accessorials.length ? r.accessorials.join(", ") : "—"}
                       </td>
-                      <td className="py-2 pr-3">{r.deliveryDate}</td>
+                      <td className="py-2 pr-3">{formatDemoDate(r.deliveryDate)}</td>
                       <td className="py-2 pr-3">
                         {r.missesNeedBy ? (
                           <span className="text-[var(--color-error)]">Misses</span>

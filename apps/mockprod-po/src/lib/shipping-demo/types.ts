@@ -45,7 +45,11 @@ export interface CarrierDraft {
 export interface ShipmentSourceDocs {
   salesOrder: { title: string; body: string };
   packingList: { title: string; body: string };
-  deliveryReq: { title: string; body: string };
+  deliveryReq: {
+    title: string;
+    body: string;
+    receivingContactName?: string;
+  };
 }
 
 export interface Shipment {

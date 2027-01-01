@@ -6,7 +6,7 @@ import {
   buildReplyQuoteText,
 } from "@/lib/shipping-demo/email-bodies";
 import { updateShipment } from "@/lib/shipping-demo/fixtures";
-import { SHIPPING_DEMO_ERP_WRITE_AT } from "@/lib/shipping-demo/dates";
+import { formatDemoDate, SHIPPING_DEMO_ERP_WRITE_AT } from "@/lib/shipping-demo/dates";
 import { OAKMERE_OPERATOR } from "@/lib/vendor-demo/operators";
 import type { CarrierQuoteReply, OutboxEmail, ShippingDemoState } from "@/lib/shipping-demo/types";
 
@@ -242,7 +242,7 @@ export function commitErpBooking(state: ShippingDemoState, shipmentId: string): 
     return state;
   }
   const pickup = draft?.reply?.pickupChangedTo ?? draft?.reply?.pickupDate ?? ship.readyDate;
-  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
+  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${formatDemoDate(pickup)}`;
   return updateShipment(state, shipmentId, {
     erpWriteStatus: "success",
     erpWriteDetail: detail,
@@ -259,7 +259,7 @@ export function retryErpBooking(state: ShippingDemoState, shipmentId: string): S
   const draft = ship.carrierDrafts.find((d) => d.carrierId === ship.selectedBookingCarrierId);
   const rate = draft?.reply?.rateUsd;
   const pickup = draft?.reply?.pickupDate ?? ship.readyDate;
-  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${pickup}`;
+  const detail = `SO_FREIGHT ${ship.soNumber} · CARRIER ${c?.name ?? "—"} · RATE ${rate != null ? `$${(rate / 100).toLocaleString()}` : "—"} · PICKUP ${formatDemoDate(pickup)}`;
   return updateShipment(state, shipmentId, {
     erpWriteStatus: "success",
     erpWriteDetail: detail,
