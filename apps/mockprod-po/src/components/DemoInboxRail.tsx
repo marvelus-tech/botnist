@@ -21,8 +21,10 @@ function loadProcessed(): Set<string> {
 
 export function DemoInboxRail({
   onPresenterToggle,
+  onOrderStarted,
 }: {
   onPresenterToggle?: () => void;
+  onOrderStarted?: (orderId: string) => void;
 }) {
   const router = useRouter();
   const [processed, setProcessed] = useState<Set<string>>(new Set());
@@ -62,6 +64,10 @@ export function DemoInboxRail({
       const count = hour ? Number(hour) : 0;
       sessionStorage.setItem(UPLOADS_HOUR_KEY, String(count + 1));
       markProcessed(row.id);
+      if (onOrderStarted) {
+        onOrderStarted(json.id!);
+        return;
+      }
       router.push(`/orders/${json.id}/review?demo=1`);
       router.refresh();
     } finally {
@@ -112,7 +118,7 @@ export function DemoInboxRail({
                   </button>
                 ) : (
                   <span className="font-mono-ui text-[10px] text-[var(--color-muted)]">
-                    Processed
+                    ✓ Processed
                   </span>
                 )}
               </div>

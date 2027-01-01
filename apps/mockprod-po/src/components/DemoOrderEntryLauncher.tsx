@@ -23,7 +23,7 @@ export function DemoOrderEntryLauncher() {
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error ?? "Could not start demo");
-    router.push(`/orders/${json.id}/review?demo=1`);
+    router.push(`/?order=${json.id}&review=1`);
     router.refresh();
   }
 

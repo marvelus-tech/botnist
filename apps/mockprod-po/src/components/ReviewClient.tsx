@@ -58,12 +58,18 @@ export function ReviewClient({
   customers,
   demoMode = false,
   duplicateOfId,
+  pipelineHome = false,
+  onApproved,
+  onPipelineClose,
 }: {
   order: PurchaseOrderRow;
   parts: { part_number: string; list_price: number }[];
   customers: { name: string }[];
   demoMode?: boolean;
   duplicateOfId?: string | null;
+  pipelineHome?: boolean;
+  onApproved?: (orderId: string) => void;
+  onPipelineClose?: () => void;
 }) {
   const router = useRouter();
   const initial =
@@ -185,6 +191,10 @@ export function ReviewClient({
         return;
       }
       if (!res.ok) throw new Error(json.error ?? json.message ?? "Approve failed");
+      if (pipelineHome && onApproved) {
+        onApproved(order.id);
+        return;
+      }
       router.push(`/orders/${order.id}${demoMode ? "?demo=1" : ""}`);
       router.refresh();
     } catch (e) {
@@ -217,10 +227,22 @@ export function ReviewClient({
   }
 
   const content = demoMode ? (
-    <div className="demo-review-shell flex min-h-[calc(100vh-7rem)] flex-col gap-4 pb-20">
+    <div
+      className={`demo-review-shell flex flex-col gap-4 pb-20 ${
+        pipelineHome ? "min-h-[min(80vh,720px)] p-2" : "min-h-[calc(100vh-7rem)]"
+      }`}
+    >
       <div>
-        <h1 className="font-display text-3xl">Review purchase order</h1>
-        <CheckPillsRow chips={chips} />
+        <h1 className="font-display text-3xl">
+          Review PO {form.po_number || order.po_number || "—"}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">
+          {form.customer_name} · read by AI. Check it, change anything, then
+          approve. Nothing is written until you do.
+        </p>
+        <div className="mt-3">
+          <CheckPillsRow chips={chips} />
+        </div>
       </div>
       {discrepancy != null ? (
         <DiscrepancyBanner
@@ -246,10 +268,14 @@ export function ReviewClient({
         </div>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto pb-28">
           <GoesToChips form={form} knownCustomer={knownCustomer} />
+          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Sales order
+          </h2>
           <IntegrationWritePreview
             erp={buildErpPreview(form, integrationState)}
             crm={buildCrmPreview(form, integrationState)}
             state={integrationState}
+            layout="erp-only"
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="PO number">
@@ -474,6 +500,35 @@ export function ReviewClient({
             />
             <FieldDestTags targets={["FOLDER"]} />
           </Field>
+          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Customer and buyer
+          </h2>
+          <IntegrationWritePreview
+            erp={buildErpPreview(form, integrationState)}
+            crm={buildCrmPreview(form, integrationState)}
+            state={integrationState}
+            layout="crm-only"
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Buyer name">
+              <input
+                className="field-input w-full"
+                value={form.buyer_name ?? ""}
+                onChange={(e) => patchForm({ buyer_name: e.target.value })}
+                {...link("buyer_name")}
+              />
+              <FieldDestTags targets={["CRM"]} />
+            </Field>
+            <Field label="Buyer email">
+              <input
+                className="field-input w-full"
+                value={form.buyer_email ?? ""}
+                onChange={(e) => patchForm({ buyer_email: e.target.value })}
+                {...link("buyer_email")}
+              />
+              <FieldDestTags targets={["CRM", "EMAIL"]} />
+            </Field>
+          </div>
           {erpHeld && erpDestinations ? (
             <WriteDestinationsPanel
               rows={erpDestinations}
@@ -493,7 +548,11 @@ export function ReviewClient({
           erpOrderTotal(form),
           discrepancy != null,
         )}
-        onCancel={() => router.push("/sample-order-entry")}
+        onCancel={() =>
+          pipelineHome && onPipelineClose
+            ? onPipelineClose()
+            : router.push("/")
+        }
         onApprove={() => void approve(erpHeld)}
         approveDisabled={
           blocked || (order.status !== "needs_review" && !erpHeld)
@@ -754,6 +813,9 @@ export function ReviewClient({
     </div>
   );
 
+  if (demoMode && pipelineHome) {
+    return content;
+  }
   if (demoMode) {
     return <DemoStage backdrop={false}>{content}</DemoStage>;
   }

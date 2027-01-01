@@ -25,7 +25,7 @@ export function LoginForm({
       const res = await fetch("/api/demo/sign-in", { method: "POST" });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(json.error ?? "Demo sign-in failed");
-      router.push("/sample-order-entry");
+      router.push("/");
       router.refresh();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Demo sign-in failed");

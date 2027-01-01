@@ -12,25 +12,31 @@ export function IntegrationWritePreview({
   erp,
   crm,
   state,
+  layout = "both",
 }: {
   erp: ErpSalesOrderPreview;
   crm: CrmUpdatePreview;
   state: IntegrationWriteState;
+  layout?: "both" | "erp-only" | "crm-only";
 }) {
   const erpHighlight = state === "erp-failed" || state === "posted";
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
-          Integration preview (ERP / CRM)
-        </h2>
-        <span className="font-mono-ui text-[10px] text-[var(--color-muted)]">
-          Simulated write — matches what approve will create
-        </span>
-      </div>
+      {layout === "both" ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
+            Integration preview (ERP / CRM)
+          </h2>
+          <span className="font-mono-ui text-[10px] text-[var(--color-muted)]">
+            Simulated write — matches what approve will create
+          </span>
+        </div>
+      ) : null}
       <div className="grid gap-3 lg:grid-cols-2">
-        <ErpCard erp={erp} highlight={erpHighlight && state === "erp-failed"} />
-        <CrmCard crm={crm} />
+        {layout !== "crm-only" ? (
+          <ErpCard erp={erp} highlight={erpHighlight && state === "erp-failed"} />
+        ) : null}
+        {layout !== "erp-only" ? <CrmCard crm={crm} /> : null}
       </div>
     </section>
   );

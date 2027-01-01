@@ -1,13 +1,5 @@
-import { DemoOrderEntryExperience } from "@/components/DemoOrderEntryExperience";
-import { DemoStage } from "@/components/DemoStage";
+import { redirect } from "next/navigation";
 
-export default function SampleOrderEntryPage() {
-  return (
-    <DemoStage
-      backdrop={false}
-      className="mx-auto w-full max-w-[var(--max-demo)]"
-    >
-      <DemoOrderEntryExperience />
-    </DemoStage>
-  );
+export default function SampleOrderEntryRedirect() {
+  redirect("/");
 }

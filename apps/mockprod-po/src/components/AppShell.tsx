@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NavLinks } from "@/components/NavLinks";
-import { DemoToolbar } from "@/components/DemoToolbar";
+import { DemoToolbarSlot } from "@/components/DemoToolbarSlot";
 import { SetupBanner } from "@/components/SetupBanner";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
+import { OperatorAvatar } from "@/components/customer-pos/OperatorAvatar";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   let user: { email?: string } | null = null;
@@ -34,10 +35,13 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <NavLinks />
           <div className="min-w-2 flex-1" aria-hidden />
-          <DemoToolbar />
+          <DemoToolbarSlot />
           {user ? (
             <div className="flex shrink-0 items-center gap-2 text-sm text-[var(--color-muted)]">
-              <span className="font-mono-ui text-xs">
+              <OperatorAvatar
+                label={demoOperatorDisplayEmail(user.email).slice(0, 1).toUpperCase()}
+              />
+              <span className="hidden font-mono-ui text-xs sm:inline">
                 {demoOperatorDisplayEmail(user.email)}
               </span>
               <form action="/auth/signout" method="post">

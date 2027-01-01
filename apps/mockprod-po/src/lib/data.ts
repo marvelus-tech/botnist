@@ -12,6 +12,18 @@ export async function fetchOrder(id: string) {
   return data as PurchaseOrderRow | null;
 }
 
+export async function fetchLatestOrder() {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("purchase_orders")
+    .select("*")
+    .eq("org_id", DEMO_ORG_ID)
+    .order("uploaded_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data as PurchaseOrderRow | null;
+}
+
 export async function fetchPipelineLogs(purchaseOrderId: string) {
   const admin = createAdminClient();
   const { data } = await admin
