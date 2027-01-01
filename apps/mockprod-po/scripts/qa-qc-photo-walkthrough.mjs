@@ -62,7 +62,7 @@ async function main() {
   }
 
   async function showPresenter(page) {
-    await page.getByRole("button", { name: /Presentation scenarios/i }).click();
+    await page.getByTestId("qc-presenter-toggle").click();
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

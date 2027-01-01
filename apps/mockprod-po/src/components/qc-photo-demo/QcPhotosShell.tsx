@@ -102,6 +102,7 @@ export function QcPhotosShell() {
           <button
             type="button"
             className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
+            data-testid="qc-presenter-toggle"
             onClick={() => {
               const n = !presenter;
               setPresenter(n);
