@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   DEMO_INBOX_ROWS,
+  INBOX_RESET_EVENT,
   INBOX_STORAGE_KEY,
   UPLOADS_HOUR_KEY,
   type DemoInboxRow,
@@ -31,11 +32,16 @@ export function DemoInboxRail({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
-    const initial = loadProcessed();
-    for (const row of DEMO_INBOX_ROWS) {
-      if (row.seedProcessed) initial.add(row.id);
-    }
-    setProcessed(initial);
+    const sync = () => {
+      const initial = loadProcessed();
+      for (const row of DEMO_INBOX_ROWS) {
+        if (row.seedProcessed) initial.add(row.id);
+      }
+      setProcessed(initial);
+    };
+    sync();
+    window.addEventListener(INBOX_RESET_EVENT, sync);
+    return () => window.removeEventListener(INBOX_RESET_EVENT, sync);
   }, []);
 
   const markProcessed = useCallback((id: string) => {

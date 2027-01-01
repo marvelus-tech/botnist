@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  INBOX_RESET_EVENT,
   INBOX_STORAGE_KEY,
   PRESENTER_KEY,
   UPLOADS_HOUR_KEY,
@@ -32,6 +33,7 @@ export function CustomerPOsPageHeader() {
     try {
       sessionStorage.removeItem(INBOX_STORAGE_KEY);
       sessionStorage.setItem(UPLOADS_HOUR_KEY, "1");
+      window.dispatchEvent(new Event(INBOX_RESET_EVENT));
       const res = await fetch("/api/demo/reset", { method: "POST" });
       const json = (await res.json()) as { showcaseOrderId?: string };
       router.push(

@@ -102,5 +102,8 @@ export const DEMO_INBOX_ROWS: DemoInboxRow[] = [
 ];
 
 export const INBOX_STORAGE_KEY = "mockprod-demo-inbox-processed";
+
+/** Fired after Reset demo clears inbox session state. */
+export const INBOX_RESET_EVENT = "mockprod-inbox-reset";
 export const UPLOADS_HOUR_KEY = "mockprod-uploads-hour";
 export const PRESENTER_KEY = "mockprod-presenter-mode";

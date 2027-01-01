@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEMO_INBOX_ROWS } from "@/lib/demo-inbox";
+import { DEMO_INBOX_ROWS, INBOX_RESET_EVENT } from "@/lib/demo-inbox";
 import { extractedForSample } from "@/lib/demo-samples";
 import { fixtureForScenario } from "@/lib/demo-fixtures";
 import { money } from "@/lib/po-totals";
+
+test("inbox reset event name is stable for client listeners", () => {
+  assert.equal(INBOX_RESET_EVENT, "mockprod-inbox-reset");
+});
 
 test("inbox amounts match sample or scenario fixture totals", () => {
   for (const row of DEMO_INBOX_ROWS) {

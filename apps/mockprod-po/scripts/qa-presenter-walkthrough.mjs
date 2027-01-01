@@ -483,6 +483,9 @@ function buildReport(results, bugs) {
   lines.push(
     "- **Reset demo flake in QA**: wait for reset API + inbox Process before section D/G.",
   );
+  lines.push(
+    "- **Inbox stayed Processed after Reset**: `DemoInboxRail` now listens for `mockprod-inbox-reset`.",
+  );
   if (bugs.length) {
     lines.push("", "### Open / observed in this run");
     bugs.forEach((b) =>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  INBOX_RESET_EVENT,
   INBOX_STORAGE_KEY,
   PRESENTER_KEY,
   UPLOADS_HOUR_KEY,
@@ -32,6 +33,7 @@ export function DemoToolbar() {
     try {
       sessionStorage.removeItem(INBOX_STORAGE_KEY);
       sessionStorage.setItem(UPLOADS_HOUR_KEY, "1");
+      window.dispatchEvent(new Event(INBOX_RESET_EVENT));
       await fetch("/api/demo/reset", { method: "POST" });
       router.push("/sample-order-entry");
       router.refresh();
