@@ -1,53 +1,21 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { NavLinks } from "@/components/NavLinks";
-import { DemoToolbarSlot } from "@/components/DemoToolbarSlot";
-import { SetupBanner } from "@/components/SetupBanner";
+import { AppShellLayout } from "@/components/shell/AppShellLayout";
+import { DemoOptionsProvider } from "@/components/shell/demo-options-registry";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
-import { HeaderUserMenu } from "@/components/HeaderUserMenu";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
-  let user: { email?: string } | null = null;
+  let userEmail: string | null = null;
   if (hasSupabasePublic()) {
     const supabase = await createClient();
     const result = await supabase.auth.getUser();
-    user = result.data.user;
+    const user = result.data.user;
+    if (user) userEmail = demoOperatorDisplayEmail(user.email);
   }
 
   return (
-    <>
-      <header className="border-b border-[var(--color-line)] bg-[var(--color-paper)]">
-        <div
-          className="mx-auto flex max-w-[var(--max-content)] flex-nowrap items-center gap-2 overflow-x-hidden px-[var(--space-page)] py-2.5 min-[1100px]:gap-3"
-          style={{ maxWidth: "var(--max-content)" }}
-        >
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/"
-              className="font-mono-ui text-sm tracking-[0.1em] text-[var(--color-ink)]"
-            >
-              BOTNIST
-            </Link>
-            <span className="hidden rounded-full border border-[var(--color-line)] bg-white px-2 py-0.5 font-mono-ui text-[10px] text-[var(--color-muted)] min-[1200px]:inline">
-              MockProd demo
-            </span>
-          </div>
-          <NavLinks />
-          <div className="min-w-2 flex-1" aria-hidden />
-          <DemoToolbarSlot />
-          {user ? <HeaderUserMenu email={demoOperatorDisplayEmail(user.email)} /> : null}
-        </div>
-      </header>
-      <main
-        className="mx-auto w-full max-w-[var(--max-content)] flex-1 overflow-x-hidden px-[var(--space-page)] py-8"
-        style={{ maxWidth: "var(--max-content)" }}
-      >
-        <div className="mb-6">
-          <SetupBanner compact />
-        </div>
-        {children}
-      </main>
-    </>
+    <DemoOptionsProvider>
+      <AppShellLayout userEmail={userEmail}>{children}</AppShellLayout>
+    </DemoOptionsProvider>
   );
 }

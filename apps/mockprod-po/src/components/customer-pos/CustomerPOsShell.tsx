@@ -84,7 +84,7 @@ export function CustomerPOsShell({
           aria-hidden={reviewOpen}
         >
           {presenter ? (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
+            <div className="ui-card ui-card-pad">
               <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
                 Presenter — error scenarios
               </h2>

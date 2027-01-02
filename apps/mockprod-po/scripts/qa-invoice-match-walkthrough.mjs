@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem, pickDemoScenario } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -164,8 +165,7 @@ async function main() {
   await snap("invoice-demo5-payment-hold-1440.png");
   await record("payment-hold", "Hold + disabled export", /hold/i.test(hold) && exportDisabled, hold.slice(0, 50));
 
-  await page.getByRole("button", { name: "Presentation scenarios" }).click();
-  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await pickDemoScenario(page, "invoice-presenter-toggle", "erp-timeout");
   const erpCopyTimeout = await page.getByTestId("erp-export-copy").innerText();
   const exportEnabledTimeout = !(await page.getByTestId("invoice-export-erp").isDisabled());
   await record(

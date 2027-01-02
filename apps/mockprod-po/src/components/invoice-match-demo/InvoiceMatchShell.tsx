@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { DemoPageHeader } from "@/components/shell/DemoPageHeader";
+import { DemoTab, DemoTabBar } from "@/components/shell/DemoTabBar";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import { DocumentPreview } from "@/components/invoice-match-demo/DocumentPreview";
 import { contextualBanner, paymentsExportBlocked } from "@/lib/invoice-match-demo/banners";
 import { erpExportSummary } from "@/lib/invoice-match-demo/export-eligibility";
@@ -120,63 +123,47 @@ export function InvoiceMatchShell() {
     }
   }, []);
 
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const n = !p;
+      sessionStorage.setItem(INVOICE_MATCH_PRESENTER_KEY, n ? "1" : "0");
+      return n;
+    });
+  }, []);
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    presenterTestId: "invoice-presenter-toggle",
+    resetTestId: "invoice-reset-demo",
+    onReset: () => void resetDemo(),
+    resetDisabled: resetting,
+    scenarios: presenter
+      ? PRESENTER.map((s) => ({
+          id: s.id,
+          label: s.label,
+          onSelect: () => setState(applyInvoiceScenario(s.id)),
+        }))
+      : undefined,
+  });
+
   return (
     <div className="min-w-0 w-full max-w-full space-y-6 overflow-x-hidden" data-testid="invoice-match-page">
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <p className="font-mono-ui text-xs text-[var(--color-muted)]">{DEMO_SITE_LABEL}</p>
-          <h1 className="font-display text-3xl text-[var(--color-ink)]">Invoice checks</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted)]">
-            AI reads each quote and invoice. Plain code compares price, quantity, and lines missing from the quote.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" className="demo-link" onClick={() => setState((s) => setView(s, "audit"))}>
-            Audit last 3 months
-          </button>
-          <button
-            type="button"
-            className="demo-link"
-            onClick={() => {
-              setPresenter((p) => {
-                const n = !p;
-                sessionStorage.setItem(INVOICE_MATCH_PRESENTER_KEY, n ? "1" : "0");
-                return n;
-              });
-            }}
-          >
-            {presenter ? "Hide scenarios" : "Presentation scenarios"}
-          </button>
-          <button type="button" className="demo-link" disabled={resetting} onClick={() => void resetDemo()}>
-            Reset demo
-          </button>
-        </div>
-      </header>
-
-      {presenter ? (
-        <div className="flex flex-wrap gap-2 rounded-lg border border-[var(--color-line)] bg-white p-3">
-          {PRESENTER.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="rounded-md border border-[var(--color-line)] px-2 py-1 text-xs hover:bg-[var(--color-surface-soft)]"
-              onClick={() => setState(applyInvoiceScenario(s.id))}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <DemoPageHeader
+        eyebrow={DEMO_SITE_LABEL}
+        title="Invoice checks"
+        description="AI reads each quote and invoice. Plain code compares price, quantity, and lines missing from the quote."
+      />
 
       {displayBanner ? (
         <div
           data-testid="invoice-match-banner"
-          className={`min-w-0 rounded-lg border px-4 py-3 text-sm ${
+          className={`ui-card ui-card-pad min-w-0 text-sm ${
             displayBanner.tone === "warn"
-              ? "border-[var(--color-gold)]/50 bg-[var(--color-gold-soft)]"
+              ? "bg-[var(--color-gold-soft)]"
               : displayBanner.tone === "success"
-                ? "border-[var(--color-success)]/40 bg-[var(--color-success-soft)]"
-                : "border-[var(--color-line)] bg-white"
+                ? "bg-[var(--color-success-soft)]"
+                : ""
           }`}
         >
           <p className="font-medium break-words">{displayBanner.title}</p>
@@ -184,20 +171,20 @@ export function InvoiceMatchShell() {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2 text-xs" data-testid="invoice-match-tabs">
-        <TabButton active={state.view === "inbox"} onClick={() => setState((s) => setView(s, "inbox"))}>
+      <DemoTabBar testId="invoice-match-tabs">
+        <DemoTab active={state.view === "inbox"} onClick={() => setState((s) => setView(s, "inbox"))}>
           Inbox
-        </TabButton>
-        <TabButton active={state.view === "comparison"} onClick={() => setState((s) => setView(s, "comparison"))}>
+        </DemoTab>
+        <DemoTab active={state.view === "comparison"} onClick={() => setState((s) => setView(s, "comparison"))}>
           Line comparison
-        </TabButton>
-        <TabButton active={state.view === "audit"} onClick={() => setState((s) => setView(s, "audit"))}>
+        </DemoTab>
+        <DemoTab active={state.view === "audit"} onClick={() => setState((s) => setView(s, "audit"))}>
           Audit last 3 months
-        </TabButton>
-      </div>
+        </DemoTab>
+      </DemoTabBar>
 
       <div
-        className="min-w-0 rounded-lg border border-[var(--color-line)] bg-white px-4 py-3 text-sm"
+        className="ui-card ui-card-pad min-w-0 text-sm"
         data-testid="erp-payment-bar"
       >
         <p className="font-medium">Payment export</p>
@@ -305,7 +292,7 @@ export function InvoiceMatchShell() {
       ) : null}
 
       {state.outbox.length > 0 ? (
-        <section className="rounded-lg border border-[var(--color-line)] bg-white p-4" data-testid="invoice-outbox">
+        <section className="ui-card ui-card-pad" data-testid="invoice-outbox">
           <h2 className="font-display text-lg">Outbox</h2>
           <ul className="mt-2 space-y-2 text-sm">
             {state.outbox.map((o) => (
@@ -326,27 +313,6 @@ export function InvoiceMatchShell() {
   );
 }
 
-function TabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full px-3 py-1 ${
-        active ? "bg-[var(--color-gold-soft)] text-[var(--color-ink)]" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
 
 function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boolean; onSelect: () => void }) {
   const quiet = pair.summary.allMatched && pair.resolution === "approved";
@@ -356,8 +322,8 @@ function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boole
       type="button"
       onClick={onSelect}
       data-testid={`pair-card-${pair.id}`}
-      className={`w-full max-w-full rounded-lg border p-3 text-left text-xs transition ${
-        active ? "border-[var(--color-success)] bg-[var(--color-success-soft)]/40" : "border-[var(--color-line)] bg-white hover:bg-[var(--color-surface-soft)]"
+      className={`ui-card w-full max-w-full p-3 text-left text-xs transition ${
+        active ? "bg-[var(--color-gold-soft)] ring-2 ring-[var(--color-gold)]/35" : "hover:bg-[var(--color-surface-inset)]"
       }`}
     >
       <p className="font-medium">{pair.supplierName}</p>
@@ -754,7 +720,7 @@ function AuditTable({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-[var(--color-line)] bg-white px-3 py-2">
+    <div className="ui-card px-3 py-2">
       <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">{label}</p>
       <p className="font-display text-2xl">{value}</p>
     </div>

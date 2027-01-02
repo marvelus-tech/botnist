@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem, pickDemoScenario } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -58,7 +59,7 @@ async function main() {
       (r) => r.url().includes("/api/shipping-demo/reset") && r.ok(),
       { timeout: 30_000 },
     );
-    await page.getByTestId("shipping-reset-demo").click();
+    await clickDemoMenuItem(page, "shipping-reset-demo");
     await resetWait;
   }
 
@@ -157,8 +158,7 @@ async function main() {
 
   await enterRoute("/shipping-quotes");
   await resetShipping();
-  await page.getByRole("button", { name: /Presentation/i }).click();
-  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await pickDemoScenario(page, "shipping-presenter-toggle", "erp-timeout");
   await page.getByTestId("shipping-erp-retry").waitFor();
   await snapArtifact("shipping-demo3-erp-timeout.png");
   await record("erp-timeout", "Retry on ERP timeout", true, "timeout");

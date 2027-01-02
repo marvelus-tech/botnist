@@ -57,11 +57,11 @@ export const DEMO_SUITE: DemoSuiteEntry[] = [
   },
   {
     number: 6,
-    slug: null,
-    href: null,
+    slug: "workspace",
+    href: "/workspace",
     title: "One workspace for your team",
     summary:
-      "See customers, jobs, orders, and approvals in one place while keeping your ERP as the financial record.",
-    status: "planned",
+      "Role-based home, global search, connected systems, licence consolidation, and approval trail across demos 1 through 5.",
+    status: "live",
   },
 ];

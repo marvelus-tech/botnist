@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem, pickDemoScenario } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -136,8 +137,7 @@ async function main() {
     "timeline",
   );
 
-  await page.getByRole("button", { name: /Presentation/i }).click();
-  await page.getByRole("button", { name: "Batch PO queue" }).click();
+  await pickDemoScenario(page, "vendor-presenter-toggle", "batch-queue");
   const batch = page.getByTestId("vendor-batch-queue");
   await batch.scrollIntoViewIfNeeded();
   await page.getByTestId("vendor-batch-row-PO-45228").scrollIntoViewIfNeeded();
@@ -154,7 +154,7 @@ async function main() {
     batchText.slice(0, 100),
   );
 
-  await page.getByTestId("vendor-reset-demo").click();
+  await clickDemoMenuItem(page, "vendor-reset-demo");
   await page.waitForResponse((r) => r.url().includes("/api/vendor-demo/reset") && r.ok());
 
   await browser.close();

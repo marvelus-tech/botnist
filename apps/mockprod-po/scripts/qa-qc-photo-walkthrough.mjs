@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem, pickScenario } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -209,15 +210,13 @@ async function main() {
       (r) => r.url().includes("/api/qc-photo-demo/reset") && r.ok(),
       { timeout: 30_000 },
     );
-    await page.getByTestId("qc-reset-demo").click();
+    await clickDemoMenuItem(page, "qc-reset-demo");
     await resetWait;
   }
 
   async function ensurePresenter(page) {
-    if ((await page.getByRole("button", { name: "Failed upload" }).count()) === 0) {
-      await page.getByTestId("qc-presenter-toggle").click();
-    }
-    await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
+    await pickScenario(page, "qc-presenter-toggle", "failed-upload");
+    await page.getByTestId("qc-office-panel").waitFor({ timeout: 10_000 });
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -227,19 +226,19 @@ async function main() {
 
   await page.getByTestId("qc-photos-page").waitFor();
   const nav1024 = await assertNavNoOverlap(page);
-  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.setViewportSize({ width: 1023, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   await page.waitForFunction(() => {
-    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
-    return !q || q.getBoundingClientRect().width < 2;
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    return !nav || nav.getBoundingClientRect().width < 2;
   });
   const navAt1024 = await assertNavNoOverlap(page);
   const row1024 = await assertNavSingleRow(page);
   const vp1024 = await assertNavInViewport(page);
   await record(
     page,
-    "nav-1024",
-    "Single-row nav in viewport at 1024",
+    "nav-1023",
+    "Mobile shell without desktop sidebar at 1023",
     navAt1024.ok && row1024.ok && vp1024.ok,
     navAt1024.ok && row1024.ok && vp1024.ok
       ? "ok"
@@ -249,8 +248,8 @@ async function main() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   await page.waitForFunction(() => {
-    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
-    return q && q.getBoundingClientRect().width > 2;
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    return nav && nav.getBoundingClientRect().width > 2;
   });
   const row1440 = await assertNavSingleRow(page);
   await record(page, "nav-1440", "Single-row nav at 1440", row1440.ok, row1440.reason);
@@ -292,15 +291,13 @@ async function main() {
   );
 
   await ensurePresenter(page);
-  await page.getByRole("button", { name: "Failed upload" }).click();
-  await page.getByTestId("qc-office-panel").waitFor();
   const exCount = await page.getByTestId("qc-office-panel").getByRole("listitem").count();
   await snapArtifact(page, "qc-demo4-office-reassign.png");
   await record(page, "office-exceptions", "Several office exceptions", exCount >= 4, String(exCount));
   await page.getByTestId("qc-reassign-btn").first().click();
   await record(page, "office-reassign", "Reassign + undo", await page.getByTestId("qc-undo-reassign").isVisible(), "ok");
 
-  await page.getByRole("button", { name: "Unreadable tag" }).click();
+  await pickScenario(page, "qc-presenter-toggle", "unreadable-tag");
   const statusBlocked = await page.getByTestId("qc-status-line").innerText();
   await snapArtifact(page, "qc-demo4-unreadable-tag.png");
   await record(
@@ -346,7 +343,7 @@ async function main() {
 
   await resetQc(page);
   await ensurePresenter(page);
-  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await pickScenario(page, "qc-presenter-toggle", "erp-timeout");
   await page.getByTestId("qc-gallery").waitFor();
   await page.getByTestId("qc-erp-write").click();
   await page.getByTestId("qc-erp-timeout-banner").waitFor();
