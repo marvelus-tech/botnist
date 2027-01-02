@@ -1,8 +1,8 @@
 # Invoice match demo — QA report (Demo 5)
 
-**Preview:** https://oakmere-5lf9ldix0-marvelus-projects-436fa53a.vercel.app/invoice-match  
-**Commit:** `831c942`  
-**Playwright:** **8/8 PASS**
+**Preview:** https://oakmere-q0yfkekr4-marvelus-projects-436fa53a.vercel.app/invoice-match  
+**Commit:** `1474563` (review round 1)  
+**Playwright:** **9/9 PASS**
 
 ## Scenarios
 
