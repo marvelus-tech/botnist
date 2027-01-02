@@ -1,5 +1,9 @@
 # Platform demo (Demo 6) — QA report
 
+**Preview:** https://oakmere-3llub25l1-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `6654eea`  
+**Playwright:** **7/7 PASS**
+
 Run: `BASE_URL=<preview> VERCEL_SHARE=<token> npm run qa:platform`
 
 ## Screenshots (1440 and 390)
