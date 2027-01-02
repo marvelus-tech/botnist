@@ -106,7 +106,7 @@ async function main() {
 
   await page.getByTestId("pair-card-pair-b").click();
   await page.getByTestId("invoice-comparison").waitFor();
-  const b390 = await page.getByTestId("line-row-GL-UP-16").innerText();
+  const b390 = await page.getByTestId("line-comparison-table").getByTestId("line-row-GL-UP-16").innerText();
   await snap("invoice-demo5-pair-b-1440.png");
   await record(
     "pair-b-overcharge",

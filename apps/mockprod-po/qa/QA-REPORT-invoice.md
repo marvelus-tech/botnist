@@ -1,19 +1,18 @@
 # Invoice match demo — QA report (Demo 5)
 
-**Preview:** https://oakmere-jlr77sagh-marvelus-projects-436fa53a.vercel.app/invoice-match  
-**Commit:** `9acbc18` (review round 2)  
-**Playwright:** **10/10 PASS**
+**Preview:** https://oakmere-ggpf1as85-marvelus-projects-436fa53a.vercel.app/invoice-match  
+**Commit:** `b42320b` (review round 3)  
+**Playwright:** **11/11 PASS**
 
 ## Scenarios
 
 | Area | Check |
 |------|--------|
-| Pair A | All lines matched; quiet summary when approved |
-| Pair B | 3 match, 1 overcharge, **$390** on upright frames |
-| Pair C | Rev 2 baseline, not-on-quote line, short ship, **$505.00 under** |
-| Correction | Draft email (To, Subject, body, Approve + Edit) before send; outbox uses `ap@tessaro-precision.example`; pair shows **Waiting on corrected invoice** |
-| ERP | Payment hold until cleared; timeout + Retry |
-| Audit | **40** rows (Nov–Dec 2026 · Jan 2027), month/supplier/status filters, overcharges recovered $, hours saved from matched count |
-| Layout | No horizontal overflow at 1024 / 390 |
+| Pair B/C | $390 overcharge; Tessaro Rev 2, **$505.00 under** |
+| Correction draft | Element screenshot after request (scroll into view); To / Subject / body / Approve + Edit at 1440 & 390 |
+| Audit | **40** rows: 31 matched, **5 overcharges ($603.00)**, 1 duplicate, Tessaro exception, 2 unpaired (**needs pairing**) |
+| Mobile 390 | Line comparison **cards** (no clipped table) |
+| ERP timeout | **Exporting 1 cleared invoice** while Greer & Tessaro stay on hold; export enabled then timeout retry |
+| Baseline hold | Export disabled while open exceptions (non-timeout) |
 
-Artifacts: `invoice-demo5-*-1440.png`, `invoice-demo5-correction-draft-390.png`, `invoice-demo5-*-390.png` under `/opt/cursor/artifacts/`. Step shots under `/opt/cursor/artifacts/qa-invoice-match/`.
+Artifacts: `invoice-demo5-correction-draft-1440.png` / `-390.png` (draft panel captures), other `invoice-demo5-*` under `/opt/cursor/artifacts/`.
