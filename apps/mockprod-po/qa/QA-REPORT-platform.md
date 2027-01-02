@@ -1,7 +1,7 @@
 # Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-8awiobrxj-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `78b24c7`  
+**Preview:** https://oakmere-po-git-cursor-platfor-71eb98-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `465b22b`  
 **Playwright:** **13/13 PASS**
 
 ## UI elevation round 1 polish

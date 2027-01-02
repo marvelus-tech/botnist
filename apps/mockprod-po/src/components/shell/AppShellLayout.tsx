@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Activity,
   Building2,
@@ -75,30 +75,15 @@ export function AppShellLayout({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [platformView, setPlatformView] = useState("home");
-
-  useEffect(() => {
-    const onView = (e: Event) => {
-      const detail = (e as CustomEvent<string>).detail;
-      if (detail) setPlatformView(detail);
-    };
-    window.addEventListener("platform-demo-view", onView);
-    return () => window.removeEventListener("platform-demo-view", onView);
-  }, []);
-
-  useEffect(() => {
-    if (!pathname.startsWith("/workspace")) {
-      setPlatformView("home");
-      return;
-    }
-    const sync = () => {
-      const v = document.body.dataset.platformView;
-      if (v) setPlatformView(v);
-    };
-    sync();
-    const id = window.setInterval(sync, 80);
-    return () => window.clearInterval(id);
-  }, [pathname]);
+  const platformView = useSyncExternalStore(
+    (onStore) => {
+      const handler = () => onStore();
+      window.addEventListener("platform-demo-view", handler);
+      return () => window.removeEventListener("platform-demo-view", handler);
+    },
+    () => document.body.dataset.platformView ?? "home",
+    () => "home",
+  );
 
   const isActive = (href: string) => {
     if (href === "/workspace") {
