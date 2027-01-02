@@ -18,14 +18,10 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-shell flex min-h-screen min-w-0 bg-[var(--color-app-bg)]">
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="ui-topbar hidden h-14 shrink-0 items-center justify-end gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 lg:flex">
+        <header className="ui-topbar flex h-12 shrink-0 items-center justify-end gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 lg:h-14 lg:gap-3 lg:px-6">
           <DemoToolbarSlot />
           {user ? <HeaderUserMenu email={demoOperatorDisplayEmail(user.email)} /> : null}
         </header>
-        <div className="ui-topbar flex h-12 shrink-0 items-center justify-end gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 lg:hidden">
-          <DemoToolbarSlot />
-          {user ? <HeaderUserMenu email={demoOperatorDisplayEmail(user.email)} /> : null}
-        </div>
         <main className="ui-main flex-1 overflow-x-hidden">
           <div className="mb-5">
             <SetupBanner compact />
