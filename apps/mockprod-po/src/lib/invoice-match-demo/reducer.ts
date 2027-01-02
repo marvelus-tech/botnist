@@ -1,5 +1,6 @@
 import { INVOICE_ERP_WRITE_AT } from "./dates";
 import { pairById } from "./fixtures";
+import { supplierApEmail } from "./suppliers";
 import type { CorrectionEmailDraft, InvoiceMatchDemoState } from "./types";
 
 function mapPair(
@@ -93,7 +94,7 @@ export function requestCorrection(state: InvoiceMatchDemoState, pairId: string) 
     .join(" ");
   const draft: CorrectionEmailDraft = {
     id: `corr-${pairId}`,
-    to: `ap@${p.supplierName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}.example`,
+    to: supplierApEmail(p.supplierName),
     subject: `Correction requested: ${p.invoice.reference} vs ${p.poRef}`,
     bodyHtml: correctionBody(p.supplierName, p.poRef, p.invoice.reference, issues || "Line totals do not match the approved quote."),
     approved: false,
@@ -113,6 +114,7 @@ export function approveCorrectionEmail(state: InvoiceMatchDemoState, pairId: str
   const approvedAt = INVOICE_ERP_WRITE_AT;
   let next = mapPair(state, pairId, (x) => ({
     ...x,
+    resolution: "waiting_on_corrected_invoice",
     correctionDraft: x.correctionDraft
       ? { ...x.correctionDraft, approved: true, approvedAtIso: approvedAt }
       : null,

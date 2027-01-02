@@ -59,6 +59,7 @@ export type PairResolution =
   | "approved"
   | "accepted_difference"
   | "correction_requested"
+  | "waiting_on_corrected_invoice"
   | "rejected";
 
 export interface CorrectionEmailDraft {

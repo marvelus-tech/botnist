@@ -1,11 +1,6 @@
+import { buildAuditRows } from "./audit-seed";
 import { compareQuoteToInvoice } from "./match";
-import type {
-  AuditRow,
-  InvoiceMatchDemoState,
-  InvoicePair,
-  SourceDocument,
-  UnpairedInvoice,
-} from "./types";
+import type { InvoiceMatchDemoState, InvoicePair, SourceDocument, UnpairedInvoice } from "./types";
 
 function pair(
   base: Omit<InvoicePair, "summary" | "resolution" | "acceptReason" | "correctionDraft" | "paymentHold"> & {
@@ -150,23 +145,12 @@ export function buildInvoicePairs(): InvoicePair[] {
   ];
 }
 
-function auditRows(): AuditRow[] {
-  const rows: AuditRow[] = [
-    { id: "aud-1", supplierName: "Midland Steel Supply", invoiceNumber: "INV-88421", poRef: "PO-4471", periodMonth: "Jan 2027", status: "matched", deltaUsd: 0, resolved: true },
-    { id: "aud-2", supplierName: "Greer & Lowe Fulfillment", invoiceNumber: "INV-GL-33910", poRef: "PO-8820", periodMonth: "Jan 2027", status: "overcharge", deltaUsd: 390, resolved: false },
-    { id: "aud-3", supplierName: "Tessaro Precision Machining", invoiceNumber: "INV-TP-7712", poRef: "PO-2219", periodMonth: "Jan 2027", status: "exception", deltaUsd: 475, resolved: false },
-    { id: "aud-4", supplierName: "Kessler-Dunn Industrial Supply", invoiceNumber: "INV-KD-9022", poRef: "PO-5510", periodMonth: "Dec 2026", status: "matched", deltaUsd: 0, resolved: true },
-    { id: "aud-5", supplierName: "Redwick Electronics Assembly", invoiceNumber: "INV-RE-4410", poRef: "PO-9902", periodMonth: "Dec 2026", status: "matched", deltaUsd: 0, resolved: true },
-    { id: "aud-6", supplierName: "Copperline Collision Centers", invoiceNumber: "INV-CC-1180", poRef: "", periodMonth: "Nov 2026", status: "unpaired", deltaUsd: 0, resolved: false },
-  ];
-  return rows;
-}
-
 export function buildInitialInvoiceMatchState(): InvoiceMatchDemoState {
+  const pairs = buildInvoicePairs();
   return {
     view: "inbox",
     selectedPairId: "pair-b",
-    pairs: buildInvoicePairs(),
+    pairs,
     unpaired: [
       {
         id: "unp-1",
@@ -177,7 +161,7 @@ export function buildInitialInvoiceMatchState(): InvoiceMatchDemoState {
         candidatePoRefs: ["PO-1180", "PO-4401"],
       },
     ],
-    auditRows: auditRows(),
+    auditRows: buildAuditRows(pairs),
     outbox: [],
     erpPaymentStatus: "held",
     erpDetail: "AP export on hold until invoice exceptions are cleared.",

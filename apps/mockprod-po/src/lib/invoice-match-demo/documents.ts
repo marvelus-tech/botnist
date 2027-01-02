@@ -24,7 +24,7 @@ export function documentPreviewHtml(doc: SourceDocument): string {
              </div>`
           : `<div class="supplier-head tessaro">
                <strong>TESSARO PRECISION MACHINING</strong><br/>
-               Invoice remit: AP@tessaro-precision.example
+               Invoice remit: ap@tessaro-precision.example
              </div>`;
 
   const rows = lines

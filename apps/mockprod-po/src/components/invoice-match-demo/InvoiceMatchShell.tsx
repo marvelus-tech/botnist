@@ -9,7 +9,8 @@ import {
   INVOICE_MATCH_PRESENTER_KEY,
 } from "@/lib/invoice-match-demo/constants";
 import { formatDemoDateTime } from "@/lib/invoice-match-demo/dates";
-import { formatDeltaCell, formatDeltaSummary } from "@/lib/invoice-match-demo/format-money";
+import { AUDIT_MONTHS, auditStatsFromRows, buildAuditRows } from "@/lib/invoice-match-demo/audit-seed";
+import { formatAuditDelta, formatDeltaCell, formatDeltaSummary } from "@/lib/invoice-match-demo/format-money";
 import { buildInitialInvoiceMatchState, pairById } from "@/lib/invoice-match-demo/fixtures";
 import {
   acceptDifference,
@@ -59,12 +60,17 @@ export function InvoiceMatchShell() {
   const [presenter, setPresenter] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [acceptReason, setAcceptReason] = useState("");
+  const [auditMonth, setAuditMonth] = useState<string>("all");
+  const [auditSupplier, setAuditSupplier] = useState<string>("all");
+  const [auditStatus, setAuditStatus] = useState<string>("all");
 
   useEffect(() => {
     const raw = sessionStorage.getItem(INVOICE_MATCH_DEMO_STORAGE_KEY);
     if (raw) {
       try {
-        setState(JSON.parse(raw));
+        const parsed = JSON.parse(raw) as ReturnType<typeof buildInitialInvoiceMatchState>;
+        parsed.auditRows = buildAuditRows(parsed.pairs);
+        setState(parsed);
       } catch {
         /* */
       }
@@ -83,12 +89,23 @@ export function InvoiceMatchShell() {
   );
   const exportBlocked = useMemo(() => paymentsExportBlocked(state), [state]);
 
-  const auditStats = useMemo(() => {
-    const matched = state.auditRows.filter((r) => r.status === "matched").length;
-    const over = state.auditRows.filter((r) => r.status === "overcharge").length;
-    const hoursSaved = matched * 0.2 + 2.5;
-    return { matched, over, hoursSaved: hoursSaved.toFixed(1), unpaired: state.unpaired.length };
-  }, [state]);
+  const auditRowsLive = useMemo(() => buildAuditRows(state.pairs), [state.pairs]);
+
+  const auditFiltered = useMemo(() => {
+    return auditRowsLive.filter((r) => {
+      if (auditMonth !== "all" && r.periodMonth !== auditMonth) return false;
+      if (auditSupplier !== "all" && r.supplierName !== auditSupplier) return false;
+      if (auditStatus !== "all" && r.status !== auditStatus) return false;
+      return true;
+    });
+  }, [auditRowsLive, auditMonth, auditSupplier, auditStatus]);
+
+  const auditStats = useMemo(() => auditStatsFromRows(auditFiltered), [auditFiltered]);
+
+  const auditSuppliers = useMemo(() => {
+    const names = new Set(auditRowsLive.map((r) => r.supplierName));
+    return [...names].sort();
+  }, [auditRowsLive]);
 
   const resetDemo = useCallback(async () => {
     setResetting(true);
@@ -212,7 +229,20 @@ export function InvoiceMatchShell() {
         </div>
       </div>
 
-      {state.view === "audit" ? <AuditTable state={state} stats={auditStats} /> : null}
+      {state.view === "audit" ? (
+        <AuditTable
+          rows={auditFiltered}
+          stats={auditStats}
+          month={auditMonth}
+          supplier={auditSupplier}
+          status={auditStatus}
+          suppliers={auditSuppliers}
+          onMonth={setAuditMonth}
+          onSupplier={setAuditSupplier}
+          onStatus={setAuditStatus}
+          unpairedInvoices={state.unpaired}
+        />
+      ) : null}
 
       {state.view !== "audit" ? (
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
@@ -316,6 +346,7 @@ function TabButton({
 
 function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boolean; onSelect: () => void }) {
   const quiet = pair.summary.allMatched && pair.resolution === "approved";
+  const waitingCorrected = pair.resolution === "waiting_on_corrected_invoice";
   return (
     <button
       type="button"
@@ -327,13 +358,16 @@ function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boole
     >
       <p className="font-medium">{pair.supplierName}</p>
       <p className="text-[var(--color-muted)]">{pair.poRef} · {pair.invoice.reference}</p>
-      {quiet ? (
+      {waitingCorrected ? (
+        <p className="mt-2 text-[var(--color-gold)]">Waiting on corrected invoice</p>
+      ) : quiet ? (
         <p className="mt-2 text-[var(--color-success)]">Matched · about {pair.summary.estimatedMinutesSaved} min saved</p>
       ) : pair.summary.allMatched ? (
         <p className="mt-2 text-[var(--color-success)]">All lines match · ready to approve</p>
       ) : (
         <p className="mt-2">
           {pair.summary.matchedCount} match · {pair.summary.issueCount} exception
+          {pair.summary.issueCount !== 1 ? "s" : ""}
           {pair.summary.totalDeltaUsd !== 0 ? ` · ${formatDeltaSummary(pair.summary.totalDeltaUsd)}` : ""}
         </p>
       )}
@@ -517,9 +551,19 @@ function ComparisonPanel({
             className="prose prose-sm mt-3 max-w-none text-[var(--color-ink)]"
             dangerouslySetInnerHTML={{ __html: pair.correctionDraft.bodyHtml }}
           />
-          <button type="button" className="demo-cta mt-4 rounded-lg px-4 py-2 text-sm" data-testid="approve-correction-email" onClick={onApproveEmail}>
-            Approve email
-          </button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="demo-cta rounded-lg px-4 py-2 text-sm"
+              data-testid="approve-correction-email"
+              onClick={onApproveEmail}
+            >
+              Approve email
+            </button>
+            <button type="button" className="demo-cta-secondary rounded-lg px-4 py-2 text-sm" data-testid="edit-correction-email">
+              Edit
+            </button>
+          </div>
         </div>
       ) : null}
     </section>
@@ -527,19 +571,89 @@ function ComparisonPanel({
 }
 
 function AuditTable({
-  state,
+  rows,
   stats,
+  month,
+  supplier,
+  status,
+  suppliers,
+  onMonth,
+  onSupplier,
+  onStatus,
+  unpairedInvoices,
 }: {
-  state: ReturnType<typeof buildInitialInvoiceMatchState>;
-  stats: { matched: number; over: number; hoursSaved: string; unpaired: number };
+  rows: ReturnType<typeof buildAuditRows>;
+  stats: ReturnType<typeof auditStatsFromRows>;
+  month: string;
+  supplier: string;
+  status: string;
+  suppliers: string[];
+  onMonth: (v: string) => void;
+  onSupplier: (v: string) => void;
+  onStatus: (v: string) => void;
+  unpairedInvoices: ReturnType<typeof buildInitialInvoiceMatchState>["unpaired"];
 }) {
+  const recoveredLabel = `$${stats.overRecoveredUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return (
     <section className="space-y-4" data-testid="invoice-audit-view">
-      <div className="grid gap-3 sm:grid-cols-4">
+      <p className="text-xs text-[var(--color-muted)]">
+        {stats.invoiceCount} invoices in view · Nov–Dec 2026 · Jan 2027
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Fully matched" value={String(stats.matched)} />
-        <Stat label="Overcharges found" value={String(stats.over)} />
+        <Stat label="Overcharges found" value={String(stats.overchargeCount)} />
+        <Stat label="Overcharges recovered" value={recoveredLabel} />
         <Stat label="Est. hours saved" value={stats.hoursSaved} />
         <Stat label="Unpaired" value={String(stats.unpaired)} />
+      </div>
+      <div className="flex flex-wrap gap-3 text-xs" data-testid="audit-filters">
+        <label className="flex items-center gap-2">
+          Month
+          <select
+            className="rounded border border-[var(--color-line)] px-2 py-1"
+            value={month}
+            onChange={(e) => onMonth(e.target.value)}
+            data-testid="audit-filter-month"
+          >
+            <option value="all">All</option>
+            {AUDIT_MONTHS.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2">
+          Supplier
+          <select
+            className="max-w-[12rem] rounded border border-[var(--color-line)] px-2 py-1"
+            value={supplier}
+            onChange={(e) => onSupplier(e.target.value)}
+            data-testid="audit-filter-supplier"
+          >
+            <option value="all">All</option>
+            {suppliers.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2">
+          Status
+          <select
+            className="rounded border border-[var(--color-line)] px-2 py-1"
+            value={status}
+            onChange={(e) => onStatus(e.target.value)}
+            data-testid="audit-filter-status"
+          >
+            <option value="all">All</option>
+            <option value="matched">matched</option>
+            <option value="overcharge">overcharge</option>
+            <option value="exception">exception</option>
+            <option value="unpaired">unpaired</option>
+          </select>
+        </label>
       </div>
       <button type="button" className="demo-link text-xs">
         Export audit CSV
@@ -557,21 +671,21 @@ function AuditTable({
             </tr>
           </thead>
           <tbody>
-            {state.auditRows.map((r) => (
+            {rows.map((r) => (
               <tr key={r.id} className="border-t border-[var(--color-line)]">
                 <td className="px-2 py-2">{r.supplierName}</td>
                 <td className="px-2 py-2">{r.invoiceNumber}</td>
                 <td className="px-2 py-2">{r.poRef || "-"}</td>
                 <td className="px-2 py-2">{r.periodMonth}</td>
                 <td className="px-2 py-2">{r.status}</td>
-                <td className="px-2 py-2 text-right">{r.deltaUsd ? `$${r.deltaUsd.toFixed(2)}` : "-"}</td>
+                <td className="px-2 py-2 text-right font-mono-ui">{formatAuditDelta(r.deltaUsd, r.status)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {state.unpaired.length > 0 ? (
-        <p className="text-xs text-[var(--color-muted)]">Unpaired invoices: {state.unpaired.map((u) => u.invoiceNumber).join(", ")}</p>
+      {unpairedInvoices.length > 0 ? (
+        <p className="text-xs text-[var(--color-muted)]">Unpaired invoices: {unpairedInvoices.map((u) => u.invoiceNumber).join(", ")}</p>
       ) : null}
     </section>
   );

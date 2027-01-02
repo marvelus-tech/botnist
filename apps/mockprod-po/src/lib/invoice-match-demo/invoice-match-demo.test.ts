@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { buildAuditRows } from "./audit-seed";
 import { buildInvoicePairs, buildInitialInvoiceMatchState } from "./fixtures";
+import { formatAuditDelta } from "./format-money";
 import { compareQuoteToInvoice } from "./match";
-import { approveMatch, exportPayments, requestCorrection } from "./reducer";
+import { approveCorrectionEmail, approveMatch, exportPayments, requestCorrection } from "./reducer";
+import { supplierApEmail } from "./suppliers";
 
 test("pair B finds $390 overcharge on upright frames", () => {
   const b = buildInvoicePairs().find((p) => p.id === "pair-b")!;
@@ -40,4 +43,30 @@ test("correction draft opens for pair C", () => {
   const p = s.pairs.find((x) => x.id === "pair-c");
   assert.ok(p?.correctionDraft);
   assert.match(p.correctionDraft?.subject ?? "", /INV-TP-7712/);
+  assert.equal(p.correctionDraft?.to, "ap@tessaro-precision.example");
+});
+
+test("audit Tessaro delta matches pair comparison", () => {
+  const pairs = buildInvoicePairs();
+  const c = pairs.find((p) => p.id === "pair-c")!;
+  assert.equal(c.summary.totalDeltaUsd, -505);
+  const row = buildAuditRows(pairs).find((r) => r.invoiceNumber === "INV-TP-7712");
+  assert.equal(row?.deltaUsd, -505);
+  assert.match(formatAuditDelta(-505, "exception"), /505\.00 under/);
+});
+
+test("audit seeds about 40 rows", () => {
+  assert.equal(buildAuditRows(buildInvoicePairs()).length, 40);
+});
+
+test("after correction email approved pair waits on supplier", () => {
+  let s = buildInitialInvoiceMatchState();
+  s = requestCorrection(s, "pair-c");
+  s = approveCorrectionEmail(s, "pair-c");
+  const p = s.pairs.find((x) => x.id === "pair-c");
+  assert.equal(p?.resolution, "waiting_on_corrected_invoice");
+});
+
+test("supplier AP emails are stable", () => {
+  assert.equal(supplierApEmail("Tessaro Precision Machining"), "ap@tessaro-precision.example");
 });

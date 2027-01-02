@@ -122,12 +122,32 @@ async function main() {
 
   await page.getByTestId("action-request-correction").click();
   await page.getByTestId("correction-email-draft").waitFor();
+  const draftText = await page.getByTestId("correction-email-draft").innerText();
+  const draftHasEdit = await page.getByTestId("edit-correction-email").isVisible();
   await snap("invoice-demo5-correction-draft-1440.png");
+  await record(
+    "correction-draft",
+    "Draft email To/Subject/body + Edit",
+    /To:\s*ap@tessaro-precision\.example/i.test(draftText) &&
+      /Subject:/i.test(draftText) &&
+      /not on the approved quote/i.test(draftText) &&
+      /Invoice short/i.test(draftText) &&
+      draftHasEdit,
+    draftText.slice(0, 100),
+  );
   await page.getByTestId("approve-correction-email").click();
   await page.getByTestId("invoice-outbox").waitFor();
+  const pairCStatus = await page.getByTestId("pair-card-pair-c").innerText();
   await snap("invoice-demo5-outbox-1440.png");
   const outbox = await page.getByTestId("invoice-outbox").innerText();
-  await record("correction-outbox", "Approved supplier draft", /INV-TP-7712/i.test(outbox), outbox.slice(0, 60));
+  await record(
+    "correction-outbox",
+    "Outbox + waiting status",
+    /INV-TP-7712/i.test(outbox) &&
+      /ap@tessaro-precision\.example/i.test(outbox) &&
+      /Waiting on corrected invoice/i.test(pairCStatus),
+    pairCStatus.slice(0, 80),
+  );
 
   const hold = await page.getByTestId("erp-payment-bar").innerText();
   const exportDisabled = await page.getByTestId("invoice-export-erp").isDisabled();
@@ -147,7 +167,17 @@ async function main() {
   await page.getByTestId("invoice-audit-view").waitFor();
   await snap("invoice-demo5-audit-1440.png");
   const audit = await page.getByTestId("invoice-audit-view").innerText();
-  await record("audit-view", "3 month stats", /Fully matched/i.test(audit) && /Unpaired/i.test(audit), "ok");
+  const auditRows = await page.locator('[data-testid="invoice-audit-view"] tbody tr').count();
+  await record(
+    "audit-view",
+    "~40 rows, Tessaro under, filters",
+    /Fully matched/i.test(audit) &&
+      /Overcharges recovered/i.test(audit) &&
+      /505\.00 under/i.test(audit) &&
+      auditRows >= 35 &&
+      (await page.getByTestId("audit-filter-month").isVisible()),
+    `${auditRows} rows`,
+  );
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await signIn(mobile);
@@ -155,6 +185,10 @@ async function main() {
   await mobile.getByTestId("invoice-match-page").waitFor();
   const ov390 = await assertNoHorizontalOverflow(mobile);
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-inbox-390.png") });
+  await mobile.getByTestId("pair-card-pair-c").click();
+  await mobile.getByTestId("action-request-correction").click();
+  await mobile.getByTestId("correction-email-draft").waitFor();
+  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-correction-draft-390.png") });
   await mobile.getByTestId("pair-card-pair-b").click();
   await mobile.getByTestId("line-comparison-table").waitFor();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-pair-b-390.png") });
