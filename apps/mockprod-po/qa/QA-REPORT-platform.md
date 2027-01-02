@@ -1,28 +1,22 @@
 # Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-i5je31uig-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `e514db4`  
+**Preview:** https://oakmere-8awiobrxj-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `78b24c7`  
 **Playwright:** **13/13 PASS**
 
-## UI elevation round 1 (steps 7.1–7.2)
-- Warm paper canvas `#efede7`, surface cards `#fdfcfa`, ink primary buttons, gold tab underline only
-- Shell: unified paper sidebar/top bar, Demos + Workspace labels, surface active nav pill
-- Demo 6: Viewing-as select, Demo options menu, full intro on Start page only, horizontal scroll tabs
-- Artifacts: `ui1-home-1440.png`, `ui1-consolidation-1440.png`, `ui1-systems-1440.png`, `ui1-invoice-1440.png`, `ui1-home-390.png`
+## UI elevation round 1 polish
+- **Tabs:** Only the selected workspace tab uses ink text and a gold underline; sidebar **Start page** highlights only on the Home tab (synced with platform view).
+- **Shell:** Guided-style **Viewing as** card under the logo (sidebar / mobile header); **Demo options** + **Sign out** on one top bar row.
+- **Start page:** Single title `Good morning, Dana`, one sans eyebrow, inset intro line, search with magnifier icon.
+- **Demos 1–5:** Shared `DemoPageHeader`, `DemoTabBar`, demo menu for presenter/reset, warm `ui-card` surfaces.
+- **Consolidation:** Gold-soft KPI accent (no clipped top border), 24px card padding, thicker bars, tables in padded cards, status pills with dots.
+- **Logo:** `headerSidebar` (~1.6rem) with extra padding in `ui-brand-block`.
 
-## Brand lockup
-- Official `BrandLockup` (header) + static shaded Grok bot from `origin/main` in sidebar (desktop + mobile), login, and app chrome
-- **Oakmere demo** sublabel unchanged
-- Captures: `platform-demo-login-1440.png`, `platform-demo6-home-dana-1440.png`, `platform-demo6-home-390.png`
+## Artifacts (round 1)
+- `/opt/cursor/artifacts/ui1-home-1440.png`
+- `/opt/cursor/artifacts/ui1-consolidation-1440.png`
+- `/opt/cursor/artifacts/ui1-systems-1440.png`
+- `/opt/cursor/artifacts/ui1-invoice-1440.png`
+- `/opt/cursor/artifacts/ui1-home-390.png`
 
-## Visual polish (all demos)
-- Inter 14px UI, cool-neutral `#f3f5f8` app background, white `ui-card` surfaces, lucide **sidebar** (desktop) / drawer (mobile)
-- Status pills, primary/secondary buttons, data tables with zebra/hover, consolidation KPI strip + before/after bar
-
-## Demo 6 captures @ 1440 / 390
-- `platform-demo6-home-dana-1440.png`, `platform-demo6-search-kessler-dana-1440.png`, `platform-demo6-consolidation-1440.png`, `platform-demo6-home-390.png`
-
-## Demo 1–5 hero @ 1440
-- `demo1-pipeline-hero-1440.png` through `demo5-invoice-hero-1440.png`
-
-Run: `BASE_URL=… VERCEL_SHARE=… npm run qa:platform` and `npm run capture:demo-heroes`
+Run: `BASE_URL=… VERCEL_SHARE=… npm run qa:platform` and `npm run capture:ui-elevation`

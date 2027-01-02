@@ -1,6 +1,6 @@
 # Vendor demo 2 — QA Report
 
-Preview: https://oakmere-fubh7up2a-marvelus-projects-436fa53a.vercel.app
+Preview: https://oakmere-8awiobrxj-marvelus-projects-436fa53a.vercel.app
 
 - Steps: 9
 - PASS: 9

@@ -15,7 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
-const { clickDemoMenuItem } = await import("./qa-demo-menu.mjs");
+const { clickDemoMenuItem, pickScenario } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -215,10 +215,8 @@ async function main() {
   }
 
   async function ensurePresenter(page) {
-    if ((await page.getByRole("button", { name: "Failed upload" }).count()) === 0) {
-      await clickDemoMenuItem(page, "qc-presenter-toggle");
-    }
-    await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
+    await pickScenario(page, "qc-presenter-toggle", "failed-upload");
+    await page.getByTestId("qc-office-panel").waitFor({ timeout: 10_000 });
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -293,15 +291,13 @@ async function main() {
   );
 
   await ensurePresenter(page);
-  await page.getByRole("button", { name: "Failed upload" }).click();
-  await page.getByTestId("qc-office-panel").waitFor();
   const exCount = await page.getByTestId("qc-office-panel").getByRole("listitem").count();
   await snapArtifact(page, "qc-demo4-office-reassign.png");
   await record(page, "office-exceptions", "Several office exceptions", exCount >= 4, String(exCount));
   await page.getByTestId("qc-reassign-btn").first().click();
   await record(page, "office-reassign", "Reassign + undo", await page.getByTestId("qc-undo-reassign").isVisible(), "ok");
 
-  await page.getByRole("button", { name: "Unreadable tag" }).click();
+  await pickScenario(page, "qc-presenter-toggle", "unreadable-tag");
   const statusBlocked = await page.getByTestId("qc-status-line").innerText();
   await snapArtifact(page, "qc-demo4-unreadable-tag.png");
   await record(
@@ -347,7 +343,7 @@ async function main() {
 
   await resetQc(page);
   await ensurePresenter(page);
-  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await pickScenario(page, "qc-presenter-toggle", "erp-timeout");
   await page.getByTestId("qc-gallery").waitFor();
   await page.getByTestId("qc-erp-write").click();
   await page.getByTestId("qc-erp-timeout-banner").waitFor();

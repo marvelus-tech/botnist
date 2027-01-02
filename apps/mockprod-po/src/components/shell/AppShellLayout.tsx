@@ -86,6 +86,20 @@ export function AppShellLayout({
     return () => window.removeEventListener("platform-demo-view", onView);
   }, []);
 
+  useEffect(() => {
+    if (!pathname.startsWith("/workspace")) {
+      setPlatformView("home");
+      return;
+    }
+    const sync = () => {
+      const v = document.body.dataset.platformView;
+      if (v) setPlatformView(v);
+    };
+    sync();
+    const id = window.setInterval(sync, 80);
+    return () => window.clearInterval(id);
+  }, [pathname]);
+
   const isActive = (href: string) => {
     if (href === "/workspace") {
       return pathname.startsWith("/workspace") && platformView === "home";
