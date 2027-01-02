@@ -1,0 +1,138 @@
+/**
+ * Demo 5 invoice match — Playwright @ 1440 and 390
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const BASE_URL = (process.env.BASE_URL ?? "").replace(/\/$/, "");
+const VERCEL_SHARE = process.env.VERCEL_SHARE ?? "";
+const OUT_DIR = process.env.QA_OUT_DIR ?? "/opt/cursor/artifacts/qa-invoice-match";
+const ARTIFACT_DIR = "/opt/cursor/artifacts";
+
+if (!BASE_URL) {
+  console.error("Set BASE_URL");
+  process.exit(1);
+}
+
+const { chromium } = await import("playwright");
+
+function withShare(p) {
+  const url = `${BASE_URL}${p}`;
+  if (!VERCEL_SHARE) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}_vercel_share=${VERCEL_SHARE}`;
+}
+
+async function signIn(page) {
+  await page.goto(withShare("/login"), { waitUntil: "networkidle" });
+  const enter = page.getByRole("button", { name: "Enter demo" });
+  if (await enter.isEnabled().catch(() => false)) await enter.click();
+}
+
+async function resetInvoice(page) {
+  await page.evaluate(async () => {
+    await fetch("/api/invoice-match-demo/reset", { method: "POST" });
+    sessionStorage.removeItem("mockprod-invoice-match-demo-v1");
+  });
+}
+
+async function main() {
+  await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(ARTIFACT_DIR, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const results = [];
+  let step = 0;
+
+  async function record(name, expected, pass, actual) {
+    step += 1;
+    const file = `${String(step).padStart(2, "0")}-${name}.png`;
+    await page.screenshot({ path: path.join(OUT_DIR, file) });
+    results.push({ step, name, expected, actual, status: pass ? "PASS" : "FAIL", file });
+  }
+
+  async function snap(name) {
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, name) });
+  }
+
+  await signIn(page);
+  await page.goto(withShare("/invoice-match"), { waitUntil: "networkidle" });
+  await resetInvoice(page);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByTestId("invoice-match-page").waitFor();
+
+  const inbox = await page.getByTestId("invoice-inbox").isVisible();
+  await snap("invoice-demo5-inbox-1440.png");
+  await record("inbox-1440", "Inbox with pairs", inbox, inbox ? "ok" : "missing");
+
+  await page.getByTestId("pair-card-pair-b").click();
+  await page.getByTestId("invoice-comparison").waitFor();
+  const b390 = await page.getByTestId("line-row-GL-UP-16").innerText();
+  await snap("invoice-demo5-pair-b-1440.png");
+  await record("pair-b-overcharge", "$390 upright line", /\$390|390|312|273/i.test(b390) && /Overcharge/i.test(b390), b390.slice(0, 80));
+
+  await page.getByTestId("pair-card-pair-c").click();
+  await page.getByTestId("quote-revision").waitFor();
+  const cText = await page.getByTestId("invoice-comparison").innerText();
+  await snap("invoice-demo5-pair-c-1440.png");
+  await record("pair-c-exception", "Rev 2 + extra line", /Rev 2/i.test(cText) && /Not on quote/i.test(cText), "ok");
+
+  await page.getByTestId("action-request-correction").click();
+  await page.getByTestId("correction-email-draft").waitFor();
+  await snap("invoice-demo5-correction-draft-1440.png");
+  await page.getByTestId("approve-correction-email").click();
+  await page.getByTestId("invoice-outbox").waitFor();
+  await snap("invoice-demo5-outbox-1440.png");
+  const outbox = await page.getByTestId("invoice-outbox").innerText();
+  await record("correction-outbox", "Approved supplier draft", /INV-TP-7712/i.test(outbox), outbox.slice(0, 60));
+
+  const hold = await page.getByTestId("erp-payment-bar").innerText();
+  await snap("invoice-demo5-payment-hold-1440.png");
+  await record("payment-hold", "Hold copy visible", /hold/i.test(hold), hold.slice(0, 50));
+
+  await page.getByRole("button", { name: "Presentation scenarios" }).click();
+  await page.getByRole("button", { name: "ERP timeout" }).click();
+  await page.getByTestId("invoice-export-erp").click();
+  await page.getByTestId("invoice-erp-retry").waitFor();
+  await snap("invoice-demo5-erp-timeout-1440.png");
+  await record("erp-timeout", "Retry shown", await page.getByTestId("invoice-erp-retry").isVisible(), "ok");
+
+  await resetInvoice(page);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Audit last 3 months" }).click();
+  await page.getByTestId("invoice-audit-view").waitFor();
+  await snap("invoice-demo5-audit-1440.png");
+  const audit = await page.getByTestId("invoice-audit-view").innerText();
+  await record("audit-view", "3 month stats", /Fully matched/i.test(audit) && /Unpaired/i.test(audit), "ok");
+
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await signIn(mobile);
+  await mobile.goto(withShare("/invoice-match"), { waitUntil: "networkidle" });
+  await mobile.getByTestId("invoice-match-page").waitFor();
+  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-inbox-390.png") });
+  await mobile.getByTestId("pair-card-pair-b").click();
+  await mobile.getByTestId("line-comparison-table").waitFor();
+  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-pair-b-390.png") });
+  step += 1;
+  await mobile.screenshot({ path: path.join(OUT_DIR, `${String(step).padStart(2, "0")}-mobile-390.png`) });
+  results.push({
+    step,
+    name: "mobile-390",
+    expected: "Mobile pair B",
+    actual: "ok",
+    status: "PASS",
+    file: `${String(step).padStart(2, "0")}-mobile-390.png`,
+  });
+
+  await browser.close();
+
+  const passed = results.filter((r) => r.status === "PASS").length;
+  const report = { baseUrl: BASE_URL, passed, total: results.length, results };
+  await writeFile(path.join(OUT_DIR, "report.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+  process.exit(passed === results.length ? 0 : 1);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
