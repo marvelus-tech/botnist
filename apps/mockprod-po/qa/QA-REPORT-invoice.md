@@ -1,18 +1,14 @@
 # Invoice match demo — QA report (Demo 5)
 
-**Preview:** https://oakmere-ggpf1as85-marvelus-projects-436fa53a.vercel.app/invoice-match  
-**Commit:** `b42320b` (review round 3)  
+**Preview:** https://oakmere-nn1wcsmxd-marvelus-projects-436fa53a.vercel.app/invoice-match  
+**Commit:** `ab05b1b` (Tessaro correction email)  
 **Playwright:** **11/11 PASS**
 
-## Scenarios
+## Correction email (pair C)
 
-| Area | Check |
-|------|--------|
-| Pair B/C | $390 overcharge; Tessaro Rev 2, **$505.00 under** |
-| Correction draft | Element screenshot after request (scroll into view); To / Subject / body / Approve + Edit at 1440 & 390 |
-| Audit | **40** rows: 31 matched, **5 overcharges ($603.00)**, 1 duplicate, Tessaro exception, 2 unpaired (**needs pairing**) |
-| Mobile 390 | Line comparison **cards** (no clipped table) |
-| ERP timeout | **Exporting 1 cleared invoice** while Greer & Tessaro stay on hold; export enabled then timeout retry |
-| Baseline hold | Export disabled while open exceptions (non-timeout) |
-
-Artifacts: `invoice-demo5-correction-draft-1440.png` / `-390.png` (draft panel captures), other `invoice-demo5-*` under `/opt/cursor/artifacts/`.
+- Greeting: Hello Tessaro accounts team
+- Context: INV-TP-7712 vs PO-2219, quote Rev 2 (Jan 5, 2027)
+- Itemised: TS-PUMP-1 ($385, not on quote); TS-VISE-6 (3 of 4 shipped)
+- Sign-off: Dana Reeves, **Purchasing**, Oakmere Industrial
+- Outbox: same subject + one-line preview (TS-PUMP-1 / TS-VISE-6)
+- Screenshots: `invoice-demo5-correction-draft-1440.png`, `-390.png` (draft element capture)
