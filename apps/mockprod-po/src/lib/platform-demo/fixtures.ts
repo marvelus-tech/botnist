@@ -7,7 +7,7 @@ import type {
 } from "./types";
 
 export { taskTilesForRole } from "./task-tiles";
-export { buildSearchIndex, searchHitsForRole } from "./search-index";
+export { buildSearchIndex, searchHitMetaLine, searchHitsForRole } from "./search-index";
 
 export function initialSystems(): ConnectedSystem[] {
   return [
@@ -57,27 +57,39 @@ export function initialSystems(): ConnectedSystem[] {
 }
 
 export const LICENSE_BEFORE: LicenseRow[] = [
-  { tool: "Global Shop Solutions ERP", seats: "18 finance + purchasing", monthlyUsd: 890, disposition: "kept" },
+  { tool: "Global Shop Solutions ERP", seats: "18 seats", monthlyUsd: 890, disposition: "kept" },
   { tool: "Salesforce CRM", seats: "8 sales + 2 admin", monthlyUsd: 720, disposition: "replaced" },
   { tool: "CompanyCam", seats: "25 field", monthlyUsd: 375, disposition: "replaced" },
   { tool: "ShipStation carrier portal", seats: "3 shipping", monthlyUsd: 165, disposition: "reduced" },
   { tool: "QuickBooks Online", seats: "4 accounting", monthlyUsd: 320, disposition: "reduced" },
-  { tool: "Plex Manufacturing Cloud scheduling", seats: "15 shop", monthlyUsd: 450, disposition: "replaced" },
+  { tool: "Smartsheet (production schedule)", seats: "15 shop", monthlyUsd: 450, disposition: "replaced" },
   { tool: "Misc. point tools (forms, e-sign)", seats: "varies", monthlyUsd: 420, disposition: "reduced" },
   { tool: "AP automation add-on", seats: "2 accounts", monthlyUsd: 500, disposition: "replaced" },
 ];
 
 export const LICENSE_AFTER: LicenseRow[] = [
   { tool: "Oakmere workspace (this platform)", seats: "120 staff", monthlyUsd: 2100, disposition: "kept" },
-  { tool: "Global Shop Solutions ERP", seats: "18 finance + purchasing", monthlyUsd: 300, disposition: "kept" },
+  {
+    tool: "Global Shop Solutions ERP",
+    seats: "6 seats (finance)",
+    monthlyUsd: 300,
+    disposition: "reduced",
+  },
 ];
 
+/** Example upfront build — not a licence row; used only in payback math. */
+export const CONSOLIDATION_UPFRONT_USD = 28_500;
+
+export function sumLicenseMonthly(rows: LicenseRow[]): number {
+  return rows.reduce((s, r) => s + r.monthlyUsd, 0);
+}
+
 export function consolidationMath() {
-  const before = LICENSE_BEFORE.reduce((s, r) => s + r.monthlyUsd, 0);
-  const after = LICENSE_AFTER.reduce((s, r) => s + r.monthlyUsd, 0);
+  const before = sumLicenseMonthly(LICENSE_BEFORE);
+  const after = sumLicenseMonthly(LICENSE_AFTER);
   const monthlySave = before - after;
   const annualSave = monthlySave * 12;
-  const upfrontUsd = 28500;
+  const upfrontUsd = CONSOLIDATION_UPFRONT_USD;
   const yearOneNet = annualSave - upfrontUsd;
   const yearTwoNet = annualSave * 2 - upfrontUsd;
   const yearThreeNet = annualSave * 3 - upfrontUsd;
@@ -144,7 +156,7 @@ export const APPROVAL_AUDIT: ApprovalAuditRow[] = [
     whenLabel: "Jan 7, 2027 · 1:15 PM",
     who: "Jordan Ellis",
     action: "Accepted freight surcharge on matched lines",
-    record: "INV-KD-4419 · PO-5510",
+    record: "INV-KF-4419 · PO-5510",
     workflow: "Invoice checks",
     recordHref: "/invoice-match",
   },

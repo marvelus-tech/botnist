@@ -20,8 +20,8 @@ export function buildSearchIndex(): SearchHit[] {
     {
       id: "kessler-cust",
       kind: "customer",
-      title: "Kessler-Dunn Industrial Supply",
-      subtitle: "Customer · utility carts and industrial racks",
+      title: "Kessler-Dunn",
+      subtitle: "Utility carts and industrial racks",
       href: "/crm",
       queryTokens: ["kessler", "dunn", "kessler-dunn", "industrial"],
       roles: ["dana_purchasing", "alex_operations", "jordan_accounts", "morgan_owner", "luis_shop"],
@@ -43,15 +43,6 @@ export function buildSearchIndex(): SearchHit[] {
       href: "/qc-photos",
       queryTokens: ["kessler", "photo", "qc", "24-127", "unit", "folder"],
       roles: ["dana_purchasing", "alex_operations", "morgan_owner", "luis_shop"],
-    },
-    {
-      id: "kessler-inv",
-      kind: "invoice",
-      title: "INV-KD-4419 · Kessler-Dunn Industrial Supply",
-      subtitle: "PO-5510 · freight surcharge exception (accounts)",
-      href: "/invoice-match",
-      queryTokens: ["kessler", "invoice", "inv-kd", "freight", "5510"],
-      roles: ["dana_purchasing", "jordan_accounts", "morgan_owner"],
     },
     {
       id: "greer-inv",
@@ -81,6 +72,20 @@ export function buildSearchIndex(): SearchHit[] {
       roles: ["dana_purchasing", "jordan_accounts", "morgan_owner"],
     },
   ];
+}
+
+const KIND_LABEL: Record<SearchHit["kind"], string> = {
+  customer: "Customer",
+  order: "Order",
+  job: "Job",
+  po: "PO",
+  invoice: "Invoice",
+  photo: "QC photos",
+  claim: "Claim",
+};
+
+export function searchHitMetaLine(hit: SearchHit): string {
+  return `${KIND_LABEL[hit.kind]} · ${hit.subtitle}`;
 }
 
 export function searchHitsForRole(query: string, roleId: PlatformRoleId): SearchHit[] {

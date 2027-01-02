@@ -38,7 +38,7 @@ export function setSearchQuery(state: PlatformDemoState, searchQuery: string): P
   const hits = searchHitsForRole(searchQuery, state.roleId);
   const wantedInvoice =
     /invoice|inv-|inv |freight surcharge|overcharge/i.test(searchQuery) ||
-    searchQuery.toLowerCase().includes("kd-4419");
+    searchQuery.toLowerCase().includes("kf-4419");
   if (!p.canSeePricing && wantedInvoice && hits.length === 0) {
     return {
       ...state,

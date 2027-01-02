@@ -2,7 +2,7 @@ const EMAIL_BY_SUPPLIER: Record<string, string> = {
   "Tessaro Precision Machining": "ap@tessaro-precision.example",
   "Greer & Lowe Fulfillment": "ap@greer-lowe-fulfillment.example",
   "Midland Steel Supply": "ap@midland-steel-supply.example",
-  "Kessler-Dunn Industrial Supply": "ap@kessler-dunn.example",
+  "Kestrel Fastener Supply": "ap@kestrel-fastener.example",
   "Redwick Electronics Assembly": "ap@redwick-electronics.example",
   "Copperline Collision Centers": "ap@copperline-collision.example",
   "Calder Point Technical College": "ap@calder-point.example",

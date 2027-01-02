@@ -3,7 +3,7 @@ import type { AuditRow, InvoicePair } from "./types";
 type SeedRow = Omit<AuditRow, "deltaUsd"> & { deltaUsd?: number; pairId?: string };
 
 const SUPPLIERS_ROTATION = [
-  "Kessler-Dunn Industrial Supply",
+  "Kestrel Fastener Supply",
   "Redwick Electronics Assembly",
   "Prairie Belt Fasteners",
   "Fort Wayne Fluid Power",
@@ -31,8 +31,8 @@ function allSeedRows(): SeedRow[] {
   const overExtras: SeedRow[] = [
     {
       id: "aud-oc-freight",
-      supplierName: "Kessler-Dunn Industrial Supply",
-      invoiceNumber: "INV-KD-4419",
+      supplierName: "Kestrel Fastener Supply",
+      invoiceNumber: "INV-KF-4419",
       poRef: "PO-5510",
       periodMonth: "Dec 2026",
       status: "overcharge",

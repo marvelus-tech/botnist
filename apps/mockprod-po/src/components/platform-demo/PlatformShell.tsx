@@ -8,6 +8,7 @@ import {
   buildInitialPlatformState,
   LICENSE_AFTER,
   LICENSE_BEFORE,
+  searchHitMetaLine,
   searchHitsForRole,
   sortedApprovalAudit,
   taskTilesForRole,
@@ -36,7 +37,7 @@ const VIEW_TABS: { id: PlatformView; label: string; oakmereLabel: string }[] = [
 
 const PRESENTER_NOTES = [
   "Role preview switches start pages: Purchasing and Operations see POs, freight, QC, and invoices; Shop floor sees QC due and jobs to ship without pricing; Accounts payable sees invoice exceptions and payment holds.",
-  "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). Invoice INV-KD-4419 appears for roles with pricing access. Dent claim email is Jan 21 — use QC demo Presentation scenarios, not search on demo day.",
+  "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). No supplier invoice in Kessler results (Kestrel Fastener is a separate vendor in invoice audit). Dent claim email is Jan 21 — use QC demo Presentation scenarios, not search on demo day.",
   "Linked systems: SharePoint photo sync failed — Retry to show recovery. Salesforce is read-only during cutover; day-to-day customer work stays in this workspace.",
 ];
 
@@ -103,7 +104,7 @@ export function PlatformShell() {
 
   return (
     <div className="min-w-0 space-y-6 overflow-x-hidden" data-testid="platform-demo-page">
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+      <header className="flex min-w-0 flex-col gap-4 max-sm:gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="font-mono-ui text-xs text-[var(--color-muted)]">{DEMO_SITE_LABEL}</p>
           <h1 className="font-display text-3xl text-[var(--color-ink)]">One workspace for your team</h1>
@@ -112,7 +113,7 @@ export function PlatformShell() {
             Global Shop stays the financial record; approvals land here before anything posts.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 text-xs max-sm:border-t max-sm:border-[var(--color-line)] max-sm:pt-3 sm:w-auto sm:justify-end">
           <button
             type="button"
             className="demo-link"
@@ -237,19 +238,25 @@ export function PlatformShell() {
           </form>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {tasks.map((t) => (
-              <Link
+              <div
                 key={t.id}
-                href={t.href}
-                className="rounded-lg border border-[var(--color-line)] bg-white p-4 hover:bg-[var(--color-surface-soft)]"
+                className="rounded-lg border border-[var(--color-line)] bg-white p-4"
                 data-testid={`task-tile-${t.id}`}
               >
-                <p className="font-medium">{t.label}</p>
-                <ul className="mt-3 space-y-1 text-xs text-[var(--color-muted)]">
+                <p className="font-medium text-[var(--color-ink)]">{t.label}</p>
+                <ul className="mt-3 space-y-1.5 text-xs">
                   {t.highlights.slice(0, 2).map((h) => (
-                    <li key={h}>· {h}</li>
+                    <li key={h.label}>
+                      <Link
+                        href={h.href}
+                        className="text-[var(--color-muted)] underline-offset-2 hover:text-[var(--color-ink)] hover:underline"
+                      >
+                        {h.label}
+                      </Link>
+                    </li>
                   ))}
                 </ul>
-              </Link>
+              </div>
             ))}
           </div>
         </section>
@@ -291,7 +298,7 @@ export function PlatformShell() {
               <p>No matches for that query.</p>
               {persona.canSeePricing ? (
                 <p className="mt-2">
-                  Try <strong>Kessler</strong> for the customer, job 24-127 QC folder, and freight invoice on PO-5510.
+                  Try <strong>Kessler</strong> for the customer, job 24-127, and QC photos (supplier invoices are separate vendors).
                 </p>
               ) : (
                 <p className="mt-2">
@@ -307,9 +314,7 @@ export function PlatformShell() {
                   <Link href={h.href} className="font-medium hover:underline">
                     {h.title}
                   </Link>
-                  <p className="text-xs text-[var(--color-muted)]">
-                    {h.kind} · {h.subtitle}
-                  </p>
+                  <p className="text-xs text-[var(--color-muted)]">{searchHitMetaLine(h)}</p>
                 </li>
               ))}
             </ul>
@@ -379,8 +384,11 @@ export function PlatformShell() {
                 Upfront build: <strong>{formatUsd(math.upfrontUsd)}</strong>
               </p>
               <p className="mt-2">
-                Monthly savings: <strong>{formatUsd(math.monthlySave)}</strong> (licences {formatUsd(math.before)} →{" "}
-                {formatUsd(math.after)})
+                Licences before: <strong>{formatUsd(math.before)}</strong>/mo · after: <strong>{formatUsd(math.after)}</strong>
+                /mo
+              </p>
+              <p className="mt-2">
+                Monthly savings: <strong>{formatUsd(math.monthlySave)}</strong>
               </p>
               <p className="mt-2">
                 Payback in about <strong>{math.paybackMonths} months</strong> on recurring savings after go-live.

@@ -95,13 +95,14 @@ async function main() {
 
   await searchKessler(page);
   const jobHit = await page.getByTestId("search-hit-kessler-job").isVisible();
+  const invHit = await page.getByTestId("search-hit-kessler-inv").count();
   const claimHit = await page.getByTestId("search-hit-kessler-claim").count();
   await snap("platform-demo6-search-kessler-dana-1440.png");
   await record(
     "search-dana-kessler",
-    "Kessler job + no dent claim",
-    jobHit && claimHit === 0,
-    `job=${jobHit} claim=${claimHit}`,
+    "Kessler customer/job/QC only",
+    jobHit && invHit === 0 && claimHit === 0,
+    `job=${jobHit} inv=${invHit} claim=${claimHit}`,
   );
 
   await page.getByTestId("role-luis_shop").click();
@@ -145,8 +146,16 @@ async function main() {
   await record(
     "consolidation",
     "Payback copy",
-    /Upfront build/i.test(payback) && /20 months/i.test(payback) && /year two/i.test(payback),
-    payback.slice(0, 120),
+    /Upfront build/i.test(payback) && /Licences before.*3,840/i.test(payback) && /2,400/i.test(payback) && /20 months/i.test(payback),
+    payback.slice(0, 160),
+  );
+
+  const consolidationPanel = await page.getByTestId("platform-consolidation").innerText();
+  await record(
+    "consolidation-erp-seats",
+    "Global Shop 18 kept → 6 finance reduced",
+    /18 seats/i.test(consolidationPanel) && /6 seats \(finance\)/i.test(consolidationPanel) && /Smartsheet/i.test(consolidationPanel),
+    "table copy",
   );
 
   await page.getByTestId("platform-tab-checklist").click();

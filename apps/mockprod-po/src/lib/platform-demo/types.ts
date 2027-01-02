@@ -23,11 +23,15 @@ export interface PlatformPersona {
   canSeeConsolidation: boolean;
 }
 
+export interface TaskHighlight {
+  label: string;
+  href: string;
+}
+
 export interface TaskTile {
   id: string;
   label: string;
-  href: string;
-  highlights: string[];
+  highlights: TaskHighlight[];
   roles: PlatformRoleId[];
 }
 
