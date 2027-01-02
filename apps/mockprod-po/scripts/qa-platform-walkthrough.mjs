@@ -50,6 +50,13 @@ async function resetPlatform(page) {
   });
 }
 
+async function searchKessler(page) {
+  await page.getByTestId("platform-tab-search").click();
+  await page.getByTestId("platform-search-view").waitFor();
+  await page.getByTestId("platform-global-search-input").fill("Kessler");
+  await page.getByRole("button", { name: "Search" }).click();
+}
+
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
   await mkdir(ARTIFACT_DIR, { recursive: true });
@@ -75,31 +82,52 @@ async function main() {
   await page.reload({ waitUntil: "networkidle" });
   await page.getByTestId("platform-demo-page").waitFor({ timeout: 60_000 });
 
+  const toolbarUploads = await page.getByText(/Uploads \d/i).count();
   const greet = await page.getByTestId("platform-greeting").innerText();
-  const taskVisible = await page.getByTestId("task-tile-po-review").isVisible();
-  await snap("platform-demo6-home-1440.png");
-  await record("home-1440", "Dana greeting + tasks", /Good morning, Dana/i.test(greet) && taskVisible, greet);
+  const highlights = await page.getByTestId("task-tile-po-review").innerText();
+  await snap("platform-demo6-home-dana-1440.png");
+  await record(
+    "home-dana-1440",
+    "Dana home without global demo toolbar",
+    toolbarUploads === 0 && /Good morning, Dana/i.test(greet) && /MWF-7721/i.test(highlights),
+    { greet, toolbarUploads, highlights },
+  );
 
-  await page.getByTestId("platform-global-search-input").fill("Kessler");
-  await page.getByTestId("platform-global-search-input").press("Enter");
-  await page.getByTestId("platform-search-view").waitFor();
-  const hits = await page.getByTestId("search-hit-kessler-order").count();
-  await snap("platform-demo6-search-1440.png");
-  await record("search-1440", "Kessler cross-demo hits", hits >= 1, `${hits} anchor hits`);
+  await searchKessler(page);
+  const jobHit = await page.getByTestId("search-hit-kessler-job").isVisible();
+  const claimHit = await page.getByTestId("search-hit-kessler-claim").count();
+  await snap("platform-demo6-search-kessler-dana-1440.png");
+  await record(
+    "search-dana-kessler",
+    "Kessler job + no dent claim",
+    jobHit && claimHit === 0,
+    `job=${jobHit} claim=${claimHit}`,
+  );
 
-  await page.getByTestId("role-alex_shop").click();
+  await page.getByTestId("role-luis_shop").click();
+  await page.getByTestId("platform-tab-home").click();
+  await page.getByTestId("platform-home").waitFor();
+  const luisGreet = await page.getByTestId("platform-greeting").innerText();
+  const qcTile = await page.getByTestId("task-tile-qc-due").isVisible();
+  const invTile = await page.getByTestId("task-tile-invoice-checks").count();
+  await snap("platform-demo6-home-luis-1440.png");
+  await record("home-luis-1440", "Shop floor QC home", /Luis/i.test(luisGreet) && qcTile && invTile === 0, luisGreet);
+
+  await searchKessler(page);
+  const invSearch = await page.getByTestId("search-hit-kessler-inv").count();
+  await snap("platform-demo6-search-kessler-luis-1440.png");
+  await record("search-luis-kessler", "No invoice in shop search", invSearch === 0, String(invSearch));
+
+  await page.getByTestId("platform-global-search-input").fill("invoice");
+  await page.getByRole("button", { name: "Search" }).click();
+  const deniedInv = await page.getByTestId("platform-invoice-access-denied").isVisible();
+  await record("search-luis-invoice-denied", "Invoice access message", deniedInv, deniedInv ? "ok" : "missing");
+
   await page.getByTestId("platform-tab-consolidation").click();
   const denied = await page.getByTestId("platform-permission-denied").isVisible();
-  await snap("platform-demo6-role-shop-1440.png");
-  await record("role-shop", "Permission denied consolidation", denied, denied ? "denied" : "fail");
+  await record("role-shop-consolidation", "Permission denied consolidation", denied, denied ? "denied" : "fail");
 
   await page.getByTestId("role-dana_purchasing").click();
-  await page.getByTestId("platform-tab-consolidation").click();
-  await page.getByTestId("platform-consolidation").waitFor();
-  const payback = await page.getByTestId("payback-summary").innerText();
-  await snap("platform-demo6-consolidation-1440.png");
-  await record("consolidation", "Payback includes upfront", /Year one net/i.test(payback) && /28500|28,500/.test(payback), "ok");
-
   await page.getByTestId("platform-tab-systems").click();
   await page.getByTestId("sync-status-photos").waitFor();
   const failed = await page.getByTestId("sync-status-photos").innerText();
@@ -107,35 +135,63 @@ async function main() {
   await record("systems-failed", "Photo sync failed", /Failed/i.test(failed), failed);
 
   await page.getByTestId("sync-retry-photos").click();
+  await page.getByTestId("sync-status-photos").waitFor();
+  const retried = await page.getByTestId("sync-status-photos").innerText();
+
+  await page.getByTestId("platform-tab-consolidation").click();
+  await page.getByTestId("platform-consolidation").waitFor();
+  const payback = await page.getByTestId("payback-summary").innerText();
+  await snap("platform-demo6-consolidation-1440.png");
+  await record(
+    "consolidation",
+    "Payback copy",
+    /Upfront build/i.test(payback) && /20 months/i.test(payback) && /year two/i.test(payback),
+    payback.slice(0, 120),
+  );
+
+  await page.getByTestId("platform-tab-checklist").click();
+  await page.getByTestId("platform-checklist").waitFor();
+  await snap("platform-demo6-checklist-1440.png");
+  await record("checklist", "Team clicks panel", true, "ok");
+
   await page.getByTestId("platform-tab-approvals").click();
   await page.getByTestId("platform-approvals").waitFor();
   const audit = await page.getByTestId("platform-approvals").innerText();
+  const rowOrder = await page.getByTestId("approval-row-a6").boundingBox();
+  const rowLate = await page.getByTestId("approval-row-a5").boundingBox();
+  const chronoOk = rowOrder && rowLate ? rowOrder.y < rowLate.y : false;
   await snap("platform-demo6-approvals-1440.png");
-  await record("approvals", "Audit trail", /Dana Reeves/i.test(audit) && /Tessaro/i.test(audit), "ok");
+  await record(
+    "approvals",
+    "Audit trail MWF-7721 + chronological",
+    /MWF-7721/i.test(audit) && /Tessaro/i.test(audit) && chronoOk,
+    chronoOk ? "chrono ok" : "order fail",
+  );
 
-  await page.getByTestId("platform-tab-search").click();
-  await page.getByTestId("platform-search-view").waitFor();
-  await page.getByTestId("platform-global-search-input").fill("zzznomatch");
-  await page.getByRole("button", { name: "Search" }).click();
-  await page.getByTestId("platform-search-empty").waitFor();
+  await record("systems-retry", "Retry sync recovered photos", /Synced/i.test(retried), retried);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await signIn(mobile);
   await enterRoute(mobile, "/workspace");
+  await resetPlatform(mobile);
+  await mobile.reload({ waitUntil: "networkidle" });
   await mobile.getByTestId("platform-demo-page").waitFor();
-  await mobile.getByTestId("platform-tab-systems").click();
-  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-systems-390.png") });
-  await mobile.getByTestId("platform-tab-home").click();
+  await mobile.getByTestId("platform-home").waitFor();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-home-390.png") });
+  await mobile.getByTestId("role-luis_shop").click();
+  await mobile.getByTestId("platform-tab-home").click();
+  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-home-luis-390.png") });
+  const avatar = await mobile.getByTestId("header-avatar-toggle").boundingBox();
+  const headerOk = avatar ? avatar.x + avatar.width < 390 : false;
   step += 1;
-  await mobile.screenshot({ path: path.join(OUT_DIR, `${String(step).padStart(2, "0")}-mobile-390.png`) });
+  await mobile.screenshot({ path: path.join(OUT_DIR, `${String(step).padStart(2, "0")}-mobile-header-390.png`) });
   results.push({
     step,
-    name: "mobile-390",
-    expected: "Home + systems at 390",
-    actual: "ok",
-    status: "PASS",
-    file: `${String(step).padStart(2, "0")}-mobile-390.png`,
+    name: "mobile-390-header",
+    expected: "Avatar visible at 390",
+    actual: headerOk ? "ok" : "clipped",
+    status: headerOk ? "PASS" : "FAIL",
+    file: `${String(step).padStart(2, "0")}-mobile-header-390.png`,
   });
 
   await browser.close();

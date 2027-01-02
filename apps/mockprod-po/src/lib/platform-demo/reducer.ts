@@ -1,38 +1,66 @@
 import { personaById } from "./personas";
+import { searchHitsForRole } from "./search-index";
 import type { PlatformDemoState, PlatformRoleId, PlatformView } from "./types";
 
 export function setView(state: PlatformDemoState, view: PlatformView): PlatformDemoState {
-  return { ...state, view, permissionDeniedFlash: null };
+  let next: PlatformDemoState = { ...state, view, permissionDeniedFlash: null, invoiceAccessDenied: false };
+  const p = personaById(state.roleId);
+  if (view === "consolidation" && !p.canSeeConsolidation) {
+    next = {
+      ...next,
+      view: state.view,
+      permissionDeniedFlash: "Pricing and licence totals are limited to Purchasing, Operations, and Owner roles.",
+    };
+  }
+  if (view === "approvals" && !p.canApprove) {
+    next = {
+      ...next,
+      view: state.view,
+      permissionDeniedFlash:
+        "Approvals queue is not available for shop floor preview. Switch to Purchasing, Operations, or Accounts.",
+    };
+  }
+  return next;
 }
 
 export function setRole(state: PlatformDemoState, roleId: PlatformRoleId): PlatformDemoState {
-  return { ...state, roleId, permissionDeniedFlash: null };
+  return {
+    ...state,
+    roleId,
+    permissionDeniedFlash: null,
+    invoiceAccessDenied: false,
+    view: "home",
+  };
 }
 
 export function setSearchQuery(state: PlatformDemoState, searchQuery: string): PlatformDemoState {
-  return { ...state, searchQuery, view: "search" };
+  const p = personaById(state.roleId);
+  const hits = searchHitsForRole(searchQuery, state.roleId);
+  const wantedInvoice =
+    /invoice|inv-|inv |freight surcharge|overcharge/i.test(searchQuery) ||
+    searchQuery.toLowerCase().includes("kd-4419");
+  if (!p.canSeePricing && wantedInvoice && hits.length === 0) {
+    return {
+      ...state,
+      searchQuery,
+      view: "search",
+      invoiceAccessDenied: true,
+      permissionDeniedFlash: null,
+    };
+  }
+  return { ...state, searchQuery, view: "search", invoiceAccessDenied: false, permissionDeniedFlash: null };
 }
 
 export function tryOpenConsolidation(state: PlatformDemoState): PlatformDemoState {
-  const p = personaById(state.roleId);
-  if (!p.canSeeConsolidation) {
-    return {
-      ...state,
-      permissionDeniedFlash: "Pricing and licence totals are limited to Purchasing and Owner roles.",
-    };
-  }
-  return { ...state, view: "consolidation", permissionDeniedFlash: null };
+  return setView(state, "consolidation");
 }
 
 export function tryOpenApprovals(state: PlatformDemoState): PlatformDemoState {
-  const p = personaById(state.roleId);
-  if (!p.canApprove) {
-    return {
-      ...state,
-      permissionDeniedFlash: "Approvals queue is not available for shop floor preview. Switch to Purchasing or Accounts.",
-    };
-  }
-  return { ...state, view: "approvals", permissionDeniedFlash: null };
+  return setView(state, "approvals");
+}
+
+export function setApprovalFilter(state: PlatformDemoState, approvalFilter: string): PlatformDemoState {
+  return { ...state, approvalFilter };
 }
 
 export function retrySystemSync(state: PlatformDemoState, systemId: string): PlatformDemoState {

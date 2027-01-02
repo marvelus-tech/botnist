@@ -1,4 +1,9 @@
-export type PlatformRoleId = "dana_purchasing" | "alex_shop" | "jordan_accounts" | "morgan_owner";
+export type PlatformRoleId =
+  | "dana_purchasing"
+  | "alex_operations"
+  | "luis_shop"
+  | "jordan_accounts"
+  | "morgan_owner";
 
 export type PlatformView =
   | "home"
@@ -21,9 +26,8 @@ export interface PlatformPersona {
 export interface TaskTile {
   id: string;
   label: string;
-  count: number;
   href: string;
-  demoNumber: number;
+  highlights: string[];
   roles: PlatformRoleId[];
 }
 
@@ -34,6 +38,7 @@ export interface SearchHit {
   subtitle: string;
   href: string;
   queryTokens: string[];
+  roles?: PlatformRoleId[];
 }
 
 export type SyncStatus = "ok" | "stale" | "failed";
@@ -64,11 +69,13 @@ export interface ChecklistItem {
 
 export interface ApprovalAuditRow {
   id: string;
+  sortKey: string;
   whenLabel: string;
   who: string;
   action: string;
   record: string;
-  demo: string;
+  workflow: string;
+  recordHref: string;
 }
 
 export interface PlatformDemoState {
@@ -76,6 +83,8 @@ export interface PlatformDemoState {
   roleId: PlatformRoleId;
   searchQuery: string;
   permissionDeniedFlash: string | null;
+  invoiceAccessDenied: boolean;
+  approvalFilter: string;
   systems: ConnectedSystem[];
   checklist: ChecklistItem[];
   companyLabel: string;

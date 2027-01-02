@@ -11,7 +11,8 @@ export function DemoToolbarSlot() {
     pathname.startsWith("/vendor-follow-ups") ||
     pathname.startsWith("/shipping-quotes") ||
     pathname.startsWith("/qc-photos") ||
-    pathname.startsWith("/invoice-match")
+    pathname.startsWith("/invoice-match") ||
+    pathname.startsWith("/workspace")
   ) {
     return null;
   }

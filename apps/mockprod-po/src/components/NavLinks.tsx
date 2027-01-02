@@ -9,7 +9,7 @@ const primaryNav = [
   { href: "/vendor-follow-ups", label: "Vendor follow-ups" },
   { href: "/shipping-quotes", label: "Shipping quotes" },
   { href: "/qc-photos", label: "QC photos" },
-  { href: "/invoice-match", label: "Invoice checks" },
+  { href: "/invoice-match", label: "Invoices" },
 ] as const;
 
 const queueNav = { href: "/queue", label: "Queue" } as const;

@@ -1,32 +1,56 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildInitialPlatformState, consolidationMath, searchHits, taskTilesForRole } from "./fixtures";
-import { setRole, tryOpenConsolidation } from "./reducer";
+import { buildInitialPlatformState, consolidationMath, sortedApprovalAudit, taskTilesForRole } from "./fixtures";
+import { searchHitsForRole } from "./search-index";
+import { setRole, setSearchQuery, tryOpenConsolidation } from "./reducer";
 
-test("Kessler search returns five cross-demo hits", () => {
-  const hits = searchHits("Kessler");
-  assert.ok(hits.length >= 4);
-  assert.ok(hits.some((h) => h.kind === "claim"));
-  assert.ok(hits.some((h) => h.kind === "invoice"));
+test("Kessler search uses demo 4 job data and omits Jan 21 dent claim", () => {
+  const hits = searchHitsForRole("Kessler", "dana_purchasing");
+  assert.ok(hits.length >= 3);
+  assert.equal(hits.some((h) => h.kind === "claim"), false);
+  assert.ok(hits.some((h) => h.id === "kessler-job" && h.title.includes("24-127")));
+  assert.ok(hits.some((h) => h.id === "kessler-inv"));
 });
 
-test("shop floor role hides purchasing-only task counts", () => {
+test("shop floor search hides invoices", () => {
+  const hits = searchHitsForRole("Kessler", "luis_shop");
+  assert.equal(hits.some((h) => h.kind === "invoice"), false);
+  assert.ok(hits.some((h) => h.id === "kessler-qc"));
+});
+
+test("shop floor invoice query shows access path in reducer", () => {
+  let s = buildInitialPlatformState();
+  s = setRole(s, "luis_shop");
+  s = setSearchQuery(s, "invoice");
+  assert.ok(s.invoiceAccessDenied);
+});
+
+test("shop floor role hides AP tasks and gets QC tiles", () => {
   const dana = taskTilesForRole("dana_purchasing");
-  const alex = taskTilesForRole("alex_shop");
+  const luis = taskTilesForRole("luis_shop");
   assert.ok(dana.some((t) => t.id === "invoice-checks"));
-  assert.equal(alex.some((t) => t.id === "invoice-checks"), false);
+  assert.equal(luis.some((t) => t.id === "invoice-checks"), false);
+  assert.ok(luis.some((t) => t.id === "qc-due"));
+  assert.ok(luis.some((t) => t.id === "jobs-ship"));
 });
 
 test("consolidation blocked for shop floor preview", () => {
   let s = buildInitialPlatformState();
-  s = setRole(s, "alex_shop");
+  s = setRole(s, "luis_shop");
   s = tryOpenConsolidation(s);
   assert.ok(s.permissionDeniedFlash);
+});
+
+test("approval trail sorts 1:15 PM before 2:48 PM", () => {
+  const rows = sortedApprovalAudit();
+  const jordan = rows.find((r) => r.id === "a6")!;
+  const danaLate = rows.find((r) => r.id === "a5")!;
+  assert.ok(jordan.sortKey < danaLate.sortKey);
 });
 
 test("payback maths include upfront in year one net", () => {
   const m = consolidationMath();
   assert.ok(m.monthlySave > 0);
   assert.equal(m.yearOneNet, m.annualSave - m.upfrontUsd);
-  assert.ok(m.paybackMonths > 12);
+  assert.ok(m.paybackMonths >= 19);
 });

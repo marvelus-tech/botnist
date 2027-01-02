@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DEMO_DATE_LABEL, DEMO_SITE_LABEL, PLATFORM_DEMO_STORAGE_KEY } from "@/lib/platform-demo/constants";
+import { DEMO_DATE_LABEL, DEMO_SITE_LABEL, PLATFORM_DEMO_STORAGE_KEY, PLATFORM_PRESENTER_KEY } from "@/lib/platform-demo/constants";
 import {
-  APPROVAL_AUDIT,
   consolidationMath,
   buildInitialPlatformState,
   LICENSE_AFTER,
   LICENSE_BEFORE,
-  searchHits,
+  searchHitsForRole,
+  sortedApprovalAudit,
   taskTilesForRole,
 } from "@/lib/platform-demo/fixtures";
 import { personaById, PERSONAS } from "@/lib/platform-demo/personas";
 import {
   retrySystemSync,
+  setApprovalFilter,
   setRole,
   setSearchQuery,
   setView,
@@ -33,28 +34,54 @@ const VIEW_TABS: { id: PlatformView; label: string; oakmereLabel: string }[] = [
   { id: "approvals", label: "Approvals", oakmereLabel: "Approval trail" },
 ];
 
+const PRESENTER_NOTES = [
+  "Role preview switches start pages: Purchasing and Operations see POs, freight, QC, and invoices; Shop floor sees QC due and jobs to ship without pricing; Accounts payable sees invoice exceptions and payment holds.",
+  "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). Invoice INV-KD-4419 appears for roles with pricing access. Dent claim email is Jan 21 — use QC demo Presentation scenarios, not search on demo day.",
+  "Linked systems: SharePoint photo sync failed — Retry to show recovery. Salesforce is read-only during cutover; day-to-day customer work stays in this workspace.",
+];
+
 function syncBadge(status: SyncStatus) {
   if (status === "ok") return "Synced";
   if (status === "stale") return "Stale";
   return "Failed";
 }
 
+function formatUsd(n: number, signed = false) {
+  const abs = Math.abs(n).toLocaleString("en-US");
+  if (!signed) return `$${abs}`;
+  if (n < 0) return `-$${abs}`;
+  if (n > 0) return `+$${abs}`;
+  return `$0`;
+}
+
 export function PlatformShell() {
   const [state, setState] = useState(() => buildInitialPlatformState());
+  const [presenter, setPresenter] = useState(false);
   const persona = useMemo(() => personaById(state.roleId), [state.roleId]);
   const tasks = useMemo(() => taskTilesForRole(state.roleId), [state.roleId]);
-  const hits = useMemo(() => searchHits(state.searchQuery), [state.searchQuery]);
+  const hits = useMemo(() => searchHitsForRole(state.searchQuery, state.roleId), [state.searchQuery, state.roleId]);
   const math = useMemo(() => consolidationMath(), []);
+  const auditRows = useMemo(() => sortedApprovalAudit(), []);
+  const approverOptions = useMemo(() => {
+    const names = new Set(auditRows.map((r) => r.who));
+    return [...names].sort();
+  }, [auditRows]);
+  const filteredAudit = useMemo(() => {
+    if (state.approvalFilter === "all") return auditRows;
+    return auditRows.filter((r) => r.who === state.approvalFilter);
+  }, [auditRows, state.approvalFilter]);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(PLATFORM_DEMO_STORAGE_KEY);
     if (raw) {
       try {
-        setState(JSON.parse(raw));
+        const parsed = JSON.parse(raw) as ReturnType<typeof buildInitialPlatformState>;
+        setState({ ...buildInitialPlatformState(), ...parsed, systems: parsed.systems ?? buildInitialPlatformState().systems });
       } catch {
         /* */
       }
     }
+    setPresenter(sessionStorage.getItem(PLATFORM_PRESENTER_KEY) === "1");
   }, []);
 
   useEffect(() => {
@@ -67,23 +94,57 @@ export function PlatformShell() {
     setState(buildInitialPlatformState());
   }, []);
 
+  const homeBlurb =
+    state.roleId === "luis_shop"
+      ? "QC photo sets and jobs shipping this week. Supplier invoices and licence pricing are not shown for shop floor."
+      : state.roleId === "jordan_accounts"
+        ? "Supplier invoice exceptions and payment export holds. QC workflows stay with shop and purchasing."
+        : "What needs your attention across customer orders, suppliers, freight, QC, and invoices.";
+
   return (
     <div className="min-w-0 space-y-6 overflow-x-hidden" data-testid="platform-demo-page">
       <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-mono-ui text-xs text-[var(--color-muted)]">{DEMO_SITE_LABEL}</p>
           <h1 className="font-display text-3xl text-[var(--color-ink)]">One workspace for your team</h1>
           <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted)]">
-            Single sign-in, Oakmere menu names, and live counts from the same demo data as PO entry through invoice
-            checks. ERP stays the financial record.
+            Customer POs, supplier follow-ups, freight quotes, shop QC photos, and invoice checks share one sign-in.
+            Global Shop stays the financial record; approvals land here before anything posts.
           </p>
         </div>
-        <button type="button" className="demo-link text-xs" onClick={() => void resetDemo()}>
-          Reset demo
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            className="demo-link"
+            onClick={() => {
+              setPresenter((p) => {
+                const n = !p;
+                sessionStorage.setItem(PLATFORM_PRESENTER_KEY, n ? "1" : "0");
+                return n;
+              });
+            }}
+            data-testid="platform-presenter-toggle"
+          >
+            {presenter ? "Hide scenarios" : "Presentation scenarios"}
+          </button>
+          <button type="button" className="demo-link" onClick={() => void resetDemo()} data-testid="platform-reset-demo">
+            Reset demo
+          </button>
+        </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 text-xs" data-testid="platform-role-switcher">
+      {presenter ? (
+        <div
+          className="space-y-2 rounded-lg border border-[var(--color-line)] bg-white p-3 text-xs text-[var(--color-muted)]"
+          data-testid="platform-presenter-panel"
+        >
+          {PRESENTER_NOTES.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="platform-role-switcher">
         <span className="text-[var(--color-muted)]">Role preview</span>
         {PERSONAS.map((p) => (
           <button
@@ -103,9 +164,17 @@ export function PlatformShell() {
       </div>
 
       <p className="text-xs text-[var(--color-muted)]">
-        Company: <span className="font-medium text-[var(--color-ink)]">{state.companyLabel}</span> (Fort Wayne) ·{" "}
-        {DEMO_DATE_LABEL}
+        Company: <span className="font-medium text-[var(--color-ink)]">{state.companyLabel}</span> · {DEMO_DATE_LABEL}
       </p>
+
+      {!persona.canSeePricing ? (
+        <div
+          className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] px-4 py-3 text-sm"
+          data-testid="platform-role-pricing-banner"
+        >
+          Shop floor preview · pricing and supplier invoices are limited to Purchasing, Operations, and Accounts.
+        </div>
+      ) : null}
 
       {state.permissionDeniedFlash ? (
         <div
@@ -145,8 +214,7 @@ export function PlatformShell() {
             Good morning, {persona.firstName}
           </h2>
           <p className="text-sm text-[var(--color-muted)]">
-            {persona.title} · frequent tasks pulled from customer POs, suppliers, freight, QC photos, and invoice
-            checks.
+            {persona.title} · {homeBlurb}
           </p>
           <form
             className="flex max-w-xl flex-wrap gap-2"
@@ -160,7 +228,7 @@ export function PlatformShell() {
             <input
               name="q"
               className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-              placeholder="Search customers, jobs, orders, POs, invoices, photos..."
+              placeholder="Search customers, jobs, POs..."
               data-testid="platform-global-search-input"
             />
             <button type="submit" className="demo-cta rounded-lg px-4 py-2 text-sm">
@@ -175,9 +243,12 @@ export function PlatformShell() {
                 className="rounded-lg border border-[var(--color-line)] bg-white p-4 hover:bg-[var(--color-surface-soft)]"
                 data-testid={`task-tile-${t.id}`}
               >
-                <p className="text-xs text-[var(--color-muted)]">Demo {t.demoNumber}</p>
-                <p className="mt-1 font-medium">{t.label}</p>
-                <p className="mt-2 font-display text-3xl text-[var(--color-success)]">{t.count}</p>
+                <p className="font-medium">{t.label}</p>
+                <ul className="mt-3 space-y-1 text-xs text-[var(--color-muted)]">
+                  {t.highlights.slice(0, 2).map((h) => (
+                    <li key={h}>· {h}</li>
+                  ))}
+                </ul>
               </Link>
             ))}
           </div>
@@ -205,15 +276,29 @@ export function PlatformShell() {
               Search
             </button>
           </form>
-          {hits.length === 0 ? (
+          {state.invoiceAccessDenied ? (
+            <div
+              className="rounded-lg border border-[var(--color-line)] bg-white px-4 py-6 text-sm"
+              data-testid="platform-invoice-access-denied"
+            >
+              You don&apos;t have access to invoices. Ask Purchasing or Accounts payable if you need a supplier document.
+            </div>
+          ) : hits.length === 0 ? (
             <div
               data-testid="platform-search-empty"
               className="rounded-lg border border-dashed border-[var(--color-line)] px-4 py-6 text-sm text-[var(--color-muted)]"
             >
-              <p>No matches yet.</p>
-              <p className="mt-2">
-                Try <strong>Kessler</strong> to see the order, QC photos, dent claim, and freight invoice in one list.
-              </p>
+              <p>No matches for that query.</p>
+              {persona.canSeePricing ? (
+                <p className="mt-2">
+                  Try <strong>Kessler</strong> for the customer, job 24-127 QC folder, and freight invoice on PO-5510.
+                </p>
+              ) : (
+                <p className="mt-2">
+                  Try <strong>Kessler</strong> for the customer, job 24-127, and QC photos — no supplier invoices in
+                  search.
+                </p>
+              )}
             </div>
           ) : (
             <ul className="divide-y divide-[var(--color-line)] rounded-lg border border-[var(--color-line)] bg-white">
@@ -277,31 +362,32 @@ export function PlatformShell() {
 
       {state.view === "consolidation" && persona.canSeeConsolidation ? (
         <section className="space-y-4" data-testid="platform-consolidation">
-          <h2 className="font-display text-xl">Tool consolidation (example figures)</h2>
+          <h2 className="font-display text-xl">Tool consolidation</h2>
           <p className="text-sm text-[var(--color-muted)]">
-            Illustrative licence inventory for a 120-person manufacturer. Adjust for your actual contracts.
+            Example figures for a 120-person manufacturer — adjust seat counts and contract rates for your business.
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             <ConsolidationTable title="Before" rows={LICENSE_BEFORE} showPricing={persona.canSeePricing} />
             <ConsolidationTable title="After" rows={LICENSE_AFTER} showPricing={persona.canSeePricing} />
           </div>
           {persona.canSeePricing ? (
-            <div className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] p-4 text-sm" data-testid="payback-summary">
+            <div
+              className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] p-4 text-sm"
+              data-testid="payback-summary"
+            >
               <p>
-                Monthly licences before: <strong>${math.before.toLocaleString()}</strong> · after:{" "}
-                <strong>${math.after.toLocaleString()}</strong> · savings{" "}
-                <strong>${math.monthlySave.toLocaleString()}/mo</strong>
+                Upfront build: <strong>{formatUsd(math.upfrontUsd)}</strong>
               </p>
               <p className="mt-2">
-                Annual savings: ${math.annualSave.toLocaleString()} · upfront build (example): $
-                {math.upfrontUsd.toLocaleString()}
+                Monthly savings: <strong>{formatUsd(math.monthlySave)}</strong> (licences {formatUsd(math.before)} →{" "}
+                {formatUsd(math.after)})
               </p>
-              <p className="mt-2 font-medium">
-                Year one net: ${math.yearOneNet.toLocaleString()} (savings minus upfront, honest maths)
+              <p className="mt-2">
+                Payback in about <strong>{math.paybackMonths} months</strong> on recurring savings after go-live.
               </p>
-              <p className="mt-1 text-[var(--color-muted)]">
-                Simple payback on recurring savings: about {math.paybackMonths} months after go-live, not counting year
-                one net negative.
+              <p className="mt-3 text-[var(--color-muted)]">
+                Net after year one {formatUsd(math.yearOneNet, true)} · year two {formatUsd(math.yearTwoNet, true)} · year
+                three {formatUsd(math.yearThreeNet, true)}
               </p>
             </div>
           ) : null}
@@ -336,8 +422,24 @@ export function PlatformShell() {
         <section className="space-y-4" data-testid="platform-approvals">
           <h2 className="font-display text-xl">Approval trail</h2>
           <p className="text-sm text-[var(--color-muted)]">
-            Human approvals across demos 1 through 5. ERP writes always appear here first.
+            Human approvals across customer POs, suppliers, freight, QC, and invoices — newest last in this snapshot.
           </p>
+          <label className="flex flex-wrap items-center gap-2 text-xs">
+            Filter by person
+            <select
+              className="rounded-md border border-[var(--color-line)] px-2 py-1"
+              value={state.approvalFilter}
+              onChange={(e) => setState((s) => setApprovalFilter(s, e.target.value))}
+              data-testid="approval-filter-person"
+            >
+              <option value="all">Everyone</option>
+              {approverOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]">
             <table className="w-full text-xs">
               <thead className="bg-[var(--color-surface-soft)] text-left">
@@ -349,14 +451,16 @@ export function PlatformShell() {
                 </tr>
               </thead>
               <tbody>
-                {APPROVAL_AUDIT.map((r) => (
-                  <tr key={r.id} className="border-t border-[var(--color-line)]">
+                {filteredAudit.map((r) => (
+                  <tr key={r.id} className="border-t border-[var(--color-line)]" data-testid={`approval-row-${r.id}`}>
                     <td className="px-2 py-2 whitespace-nowrap">{r.whenLabel}</td>
                     <td className="px-2 py-2">{r.who}</td>
                     <td className="px-2 py-2">{r.action}</td>
                     <td className="px-2 py-2">
-                      {r.record}
-                      <span className="block text-[var(--color-muted)]">{r.demo}</span>
+                      <Link href={r.recordHref} className="font-medium hover:underline">
+                        {r.record}
+                      </Link>
+                      <span className="block text-[var(--color-muted)]">{r.workflow}</span>
                     </td>
                   </tr>
                 ))}
