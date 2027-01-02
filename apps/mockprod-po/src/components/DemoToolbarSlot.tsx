@@ -9,7 +9,8 @@ export function DemoToolbarSlot() {
   if (
     pathname === "/" ||
     pathname.startsWith("/vendor-follow-ups") ||
-    pathname.startsWith("/shipping-quotes")
+    pathname.startsWith("/shipping-quotes") ||
+    pathname.startsWith("/qc-photos")
   ) {
     return null;
   }
