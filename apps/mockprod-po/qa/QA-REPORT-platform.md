@@ -1,8 +1,13 @@
 # Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-4567ce5l1-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `4f101d8`  
+**Preview:** https://oakmere-7b8d7kal6-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `bcc1696`  
 **Playwright:** **12/12 PASS**
+
+## Brand lockup
+- Official `BrandLockup` (header) + static shaded Grok bot from `origin/main` in sidebar (desktop + mobile), login, and app chrome
+- **Oakmere demo** sublabel unchanged
+- Captures: `platform-demo-login-1440.png`, `platform-demo6-home-dana-1440.png`, `platform-demo6-home-390.png`
 
 ## Visual polish (all demos)
 - Inter 14px UI, cool-neutral `#f3f5f8` app background, white `ui-card` surfaces, lucide **sidebar** (desktop) / drawer (mobile)
