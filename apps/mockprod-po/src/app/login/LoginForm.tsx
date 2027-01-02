@@ -51,7 +51,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[var(--color-line)] bg-white p-8">
+    <div className="ui-card w-full max-w-md p-8">
       <BrandLockup size="header" />
       <h1 className="font-display mt-2 text-3xl">MockProd PO demo</h1>
       <p className="mt-2 text-sm text-[var(--color-muted)]">
@@ -72,7 +72,7 @@ export function LoginForm({
             type="button"
             disabled={busy}
             onClick={() => void enterDemo()}
-            className="demo-cta w-full rounded-lg py-3 font-medium disabled:opacity-50"
+            className="demo-cta w-full py-3 font-medium disabled:opacity-50"
           >
             {busy ? "Opening demo…" : "Enter demo"}
           </button>

@@ -75,6 +75,7 @@ export function AppShellLayout({
 
   const navBody = (
     <>
+      <p className="ui-nav-section-label">Demos</p>
       <div className="space-y-0.5" data-testid="app-nav-primary">
         {PRIMARY.map((item) => (
           <NavRow key={item.href} {...item} active={isActive(item.href)} onPick={() => setMobileOpen(false)} />
@@ -104,7 +105,7 @@ export function AppShellLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col">
-        <header className="ui-topbar flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 lg:h-14 lg:justify-end lg:gap-3 lg:px-6">
+        <header className="ui-topbar flex h-12 shrink-0 items-center justify-between gap-2 px-4 lg:h-14 lg:justify-end lg:gap-3 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 lg:hidden" data-testid="mobile-topbar">
             <button
               type="button"
@@ -142,7 +143,7 @@ export function AppShellLayout({
             onClick={() => setMobileOpen(false)}
           />
           <nav
-            className="absolute left-0 top-0 flex h-full w-[min(18rem,88vw)] flex-col gap-4 overflow-y-auto bg-[var(--color-surface)] p-4 shadow-xl"
+            className="absolute left-0 top-0 flex h-full w-[min(18rem,88vw)] flex-col gap-4 overflow-y-auto bg-[var(--color-paper)] p-4 shadow-xl"
             data-testid="nav-more-wrap"
           >
             {navBody}

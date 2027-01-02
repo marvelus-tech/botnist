@@ -40,7 +40,7 @@ function Kpi({ label, value, accent }: { label: string; value: string; accent?: 
   return (
     <div className={`ui-kpi ${accent ? "ui-kpi-accent" : ""}`}>
       <p className="ui-kpi-label">{label}</p>
-      <p className="ui-kpi-value font-mono-ui">{value}</p>
+      <p className="ui-kpi-value">{value}</p>
     </div>
   );
 }
@@ -50,9 +50,9 @@ function Bar({ label, amount, pct, tone }: { label: string; amount: number; pct:
     <div>
       <div className="mb-1 flex justify-between text-xs">
         <span className="font-medium text-[var(--color-ink)]">{label}</span>
-        <span className="font-mono-ui text-[var(--color-muted)]">${amount.toLocaleString("en-US")}/mo</span>
+        <span className="ui-stat-num text-sm text-[var(--color-muted-soft)]">${amount.toLocaleString("en-US")}/mo</span>
       </div>
-      <div className="h-3 overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+      <div className="h-3 overflow-hidden rounded-full bg-[var(--color-surface-inset)]">
         <div
           className={`h-full rounded-full transition-all ${tone === "before" ? "bg-[var(--color-muted-strong)]" : "bg-[var(--color-gold)]"}`}
           style={{ width: `${Math.max(pct, 4)}%` }}

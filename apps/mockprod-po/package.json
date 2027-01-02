@@ -17,6 +17,7 @@
     "qa:invoice": "node scripts/qa-invoice-match-walkthrough.mjs",
     "qa:platform": "node scripts/qa-platform-walkthrough.mjs",
     "capture:demo-heroes": "node scripts/qa-demo-visual-capture.mjs",
+    "capture:ui-elevation": "node scripts/ui-elevation-capture.mjs",
     "capture:reference": "node scripts/capture-reference-layout.mjs"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEMO_DATE_LABEL, DEMO_SITE_LABEL, PLATFORM_DEMO_STORAGE_KEY, PLATFORM_PRESENTER_KEY } from "@/lib/platform-demo/constants";
 import {
   consolidationMath,
@@ -56,6 +56,8 @@ function formatUsd(n: number, signed = false) {
 export function PlatformShell() {
   const [state, setState] = useState(() => buildInitialPlatformState());
   const [presenter, setPresenter] = useState(false);
+  const [demoMenuOpen, setDemoMenuOpen] = useState(false);
+  const demoMenuRef = useRef<HTMLDivElement>(null);
   const persona = useMemo(() => personaById(state.roleId), [state.roleId]);
   const tasks = useMemo(() => taskTilesForRole(state.roleId), [state.roleId]);
   const hits = useMemo(() => searchHitsForRole(state.searchQuery, state.roleId), [state.searchQuery, state.roleId]);
@@ -87,6 +89,15 @@ export function PlatformShell() {
     sessionStorage.setItem(PLATFORM_DEMO_STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
+  useEffect(() => {
+    if (!demoMenuOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (demoMenuRef.current && !demoMenuRef.current.contains(e.target as Node)) setDemoMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [demoMenuOpen]);
+
   const resetDemo = useCallback(async () => {
     await fetch("/api/platform-demo/reset", { method: "POST" });
     sessionStorage.removeItem(PLATFORM_DEMO_STORAGE_KEY);
@@ -100,91 +111,109 @@ export function PlatformShell() {
         ? "Supplier invoice exceptions and payment export holds. QC workflows stay with shop and purchasing."
         : "What needs your attention across customer orders, suppliers, freight, QC, and invoices.";
 
+  const activeTab = VIEW_TABS.find((t) => t.id === state.view) ?? VIEW_TABS[0]!;
+
   return (
-    <div className="min-w-0 space-y-6 overflow-x-hidden" data-testid="platform-demo-page">
-      <header className="flex min-w-0 flex-col gap-4 max-sm:gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <p className="font-mono-ui text-xs text-[var(--color-muted)]">{DEMO_SITE_LABEL}</p>
-          <h1 className="font-display text-3xl text-[var(--color-ink)]">One workspace for your team</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted)]">
+    <div className="min-w-0 space-y-5 overflow-x-hidden" data-testid="platform-demo-page">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="ui-viewing-as" data-testid="platform-role-switcher">
+          <span className="text-[var(--color-muted-soft)]">Viewing as</span>
+          <select
+            data-testid="platform-role-select"
+            value={state.roleId}
+            onChange={(e) => setState((s) => setRole(s, e.target.value as PlatformRoleId))}
+            aria-label="Viewing as"
+          >
+            {PERSONAS.map((p) => (
+              <option key={p.id} value={p.id} data-testid={`role-${p.id}`}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="relative" ref={demoMenuRef}>
+          <button
+            type="button"
+            className="ui-btn-ghost"
+            onClick={() => setDemoMenuOpen((o) => !o)}
+            aria-expanded={demoMenuOpen}
+            data-testid="platform-demo-menu"
+          >
+            Demo options
+          </button>
+          {demoMenuOpen ? (
+            <div className="ui-demo-menu-panel" data-testid="platform-demo-menu-panel">
+              <button
+                type="button"
+                onClick={() => {
+                  setPresenter((p) => {
+                    const n = !p;
+                    sessionStorage.setItem(PLATFORM_PRESENTER_KEY, n ? "1" : "0");
+                    return n;
+                  });
+                  setDemoMenuOpen(false);
+                }}
+                data-testid="platform-presenter-toggle"
+              >
+                {presenter ? "Hide scenarios" : "Presentation scenarios"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void resetDemo();
+                  setDemoMenuOpen(false);
+                }}
+                data-testid="platform-reset-demo"
+              >
+                Reset demo
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {state.view === "home" ? (
+        <header className="min-w-0 space-y-2" data-testid="platform-intro-header">
+          <p className="ui-eyebrow">{DEMO_SITE_LABEL}</p>
+          <h1 className="ui-page-title">One workspace for your team</h1>
+          <p className="max-w-2xl text-sm text-[var(--color-muted)]">
             Customer POs, supplier follow-ups, freight quotes, shop QC photos, and invoice checks share one sign-in.
             Global Shop stays the financial record; approvals land here before anything posts.
           </p>
-        </div>
-        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 text-xs max-sm:border-t max-sm:border-[var(--color-line)] max-sm:pt-3 sm:w-auto sm:justify-end">
-          <button
-            type="button"
-            className="demo-link"
-            onClick={() => {
-              setPresenter((p) => {
-                const n = !p;
-                sessionStorage.setItem(PLATFORM_PRESENTER_KEY, n ? "1" : "0");
-                return n;
-              });
-            }}
-            data-testid="platform-presenter-toggle"
-          >
-            {presenter ? "Hide scenarios" : "Presentation scenarios"}
-          </button>
-          <button type="button" className="demo-link" onClick={() => void resetDemo()} data-testid="platform-reset-demo">
-            Reset demo
-          </button>
-        </div>
-      </header>
+          <p className="text-xs text-[var(--color-muted-soft)]">
+            {state.companyLabel} · {DEMO_DATE_LABEL}
+          </p>
+        </header>
+      ) : (
+        <header className="min-w-0 space-y-1" data-testid="platform-compact-header">
+          <p className="ui-eyebrow">
+            {DEMO_SITE_LABEL} · {DEMO_DATE_LABEL}
+          </p>
+          <h1 className="ui-page-title">{activeTab.oakmereLabel}</h1>
+        </header>
+      )}
 
       {presenter ? (
-        <div
-          className="space-y-2 rounded-lg border border-[var(--color-line)] bg-white p-3 text-xs text-[var(--color-muted)]"
-          data-testid="platform-presenter-panel"
-        >
+        <div className="ui-inset-panel space-y-2 text-xs text-[var(--color-muted)]" data-testid="platform-presenter-panel">
           {PRESENTER_NOTES.map((line) => (
             <p key={line}>{line}</p>
           ))}
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="platform-role-switcher">
-        <span className="text-[var(--color-muted)]">Role preview</span>
-        {PERSONAS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`rounded-full border px-3 py-1 ${
-              state.roleId === p.id
-                ? "border-[var(--color-success)] bg-[var(--color-success-soft)] text-[var(--color-ink)]"
-                : "border-[var(--color-line)] text-[var(--color-muted)]"
-            }`}
-            onClick={() => setState((s) => setRole(s, p.id as PlatformRoleId))}
-            data-testid={`role-${p.id}`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      <p className="text-xs text-[var(--color-muted)]">
-        Company: <span className="font-medium text-[var(--color-ink)]">{state.companyLabel}</span> · {DEMO_DATE_LABEL}
-      </p>
-
       {!persona.canSeePricing ? (
-        <div
-          className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] px-4 py-3 text-sm"
-          data-testid="platform-role-pricing-banner"
-        >
+        <div className="ui-inset-panel text-sm text-[var(--color-muted)]" data-testid="platform-role-pricing-banner">
           Shop floor preview · pricing and supplier invoices are limited to Purchasing, Operations, and Accounts.
         </div>
       ) : null}
 
       {state.permissionDeniedFlash ? (
-        <div
-          className="rounded-lg border border-[var(--color-gold)]/50 bg-[var(--color-gold-soft)] px-4 py-3 text-sm"
-          data-testid="platform-permission-denied"
-        >
+        <div className="ui-inset-panel text-sm text-[var(--color-gold-ink)]" data-testid="platform-permission-denied">
           {state.permissionDeniedFlash}
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2 text-xs" data-testid="platform-view-tabs">
+      <div className="ui-tab-bar" data-testid="platform-view-tabs">
         {VIEW_TABS.map((t) => (
           <button
             key={t.id}
@@ -194,11 +223,7 @@ export function PlatformShell() {
               else if (t.id === "approvals") setState((s) => tryOpenApprovals(s));
               else setState((s) => setView(s, t.id));
             }}
-            className={`rounded-full px-3 py-1 ${
-              state.view === t.id
-                ? "bg-[var(--color-gold-soft)] text-[var(--color-ink)]"
-                : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-            }`}
+            className={`ui-tab ${state.view === t.id ? "ui-tab-active" : ""}`}
             data-testid={`platform-tab-${t.id}`}
             title={t.oakmereLabel}
           >
@@ -209,7 +234,7 @@ export function PlatformShell() {
 
       {state.view === "home" ? (
         <section className="space-y-4" data-testid="platform-home">
-          <h2 className="font-display text-2xl" data-testid="platform-greeting">
+          <h2 className="ui-page-title text-[length:1.5rem]" data-testid="platform-greeting">
             Good morning, {persona.firstName}
           </h2>
           <p className="text-sm text-[var(--color-muted)]">
@@ -226,11 +251,11 @@ export function PlatformShell() {
           >
             <input
               name="q"
-              className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+              className="field-input min-w-0 flex-1"
               placeholder="Search customers, jobs, POs..."
               data-testid="platform-global-search-input"
             />
-            <button type="submit" className="demo-cta rounded-lg px-4 py-2 text-sm">
+            <button type="submit" className="demo-cta px-4 py-2.5 text-sm">
               Search
             </button>
           </form>
@@ -238,7 +263,7 @@ export function PlatformShell() {
             {tasks.map((t) => (
               <div
                 key={t.id}
-                className="ui-card p-4"
+                className="ui-card p-5"
                 data-testid={`task-tile-${t.id}`}
               >
                 <p className="font-medium text-[var(--color-ink)]">{t.label}</p>
@@ -262,7 +287,6 @@ export function PlatformShell() {
 
       {state.view === "search" ? (
         <section className="space-y-4" data-testid="platform-search-view">
-          <h2 className="font-display text-xl">Find anything</h2>
           <form
             className="flex max-w-xl flex-wrap gap-2"
             onSubmit={(e) => {
@@ -322,7 +346,6 @@ export function PlatformShell() {
 
       {state.view === "systems" ? (
         <section className="space-y-4" data-testid="platform-systems">
-          <h2 className="font-display text-xl">Linked systems</h2>
           <div className="space-y-3">
             {state.systems.map((sys) => (
               <div key={sys.id} className="ui-card flex gap-4 p-4 text-sm">
@@ -361,7 +384,6 @@ export function PlatformShell() {
 
       {state.view === "consolidation" && persona.canSeeConsolidation ? (
         <section className="space-y-4" data-testid="platform-consolidation">
-          <h2 className="font-display text-xl">Tool consolidation</h2>
           <p className="text-sm text-[var(--color-muted)]">
             Example figures for a 120-person manufacturer — adjust seat counts and contract rates for your business.
           </p>
@@ -396,7 +418,6 @@ export function PlatformShell() {
 
       {state.view === "checklist" ? (
         <section className="space-y-4" data-testid="platform-checklist">
-          <h2 className="font-display text-xl">What each team actually clicks</h2>
           <p className="text-sm text-[var(--color-muted)]">
             Observation list becomes acceptance tests for go-live. Check items as teams sign off.
           </p>
@@ -420,7 +441,6 @@ export function PlatformShell() {
 
       {state.view === "approvals" && persona.canApprove ? (
         <section className="space-y-4" data-testid="platform-approvals">
-          <h2 className="font-display text-xl">Approval trail</h2>
           <p className="text-sm text-[var(--color-muted)]">
             Human approvals across customer POs, suppliers, freight, QC, and invoices — newest last in this snapshot.
           </p>
