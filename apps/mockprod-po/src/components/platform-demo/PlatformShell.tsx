@@ -8,6 +8,7 @@ import {
   buildInitialPlatformState,
   LICENSE_AFTER,
   LICENSE_BEFORE,
+  sumLicenseMonthly,
   searchHitMetaLine,
   searchHitsForRole,
   sortedApprovalAudit,
@@ -490,8 +491,9 @@ function ConsolidationTable({
   rows: typeof LICENSE_BEFORE;
   showPricing: boolean;
 }) {
+  const total = sumLicenseMonthly(rows);
   return (
-    <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]">
+    <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]" data-testid={`licence-table-${title.toLowerCase()}`}>
       <table className="w-full text-xs">
         <thead className="bg-[var(--color-surface-soft)]">
           <tr>
@@ -510,6 +512,16 @@ function ConsolidationTable({
               <td className="px-2 py-2">{r.disposition}</td>
             </tr>
           ))}
+          <tr className="border-t-2 border-[var(--color-line)] bg-[var(--color-surface-soft)] font-medium">
+            <td className="px-2 py-2">Totals</td>
+            <td className="px-2 py-2" />
+            {showPricing ? (
+              <td className="px-2 py-2 text-right font-mono-ui" data-testid={`licence-total-${title.toLowerCase()}`}>
+                ${total.toLocaleString("en-US")}
+              </td>
+            ) : null}
+            <td className="px-2 py-2" />
+          </tr>
         </tbody>
       </table>
     </div>

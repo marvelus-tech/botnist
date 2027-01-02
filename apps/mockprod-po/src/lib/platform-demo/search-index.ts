@@ -45,6 +45,15 @@ export function buildSearchIndex(): SearchHit[] {
       roles: ["dana_purchasing", "alex_operations", "morgan_owner", "luis_shop"],
     },
     {
+      id: "kessler-freight",
+      kind: "order",
+      title: "SO-10492 · Kessler-Dunn utility carts",
+      subtitle: "Freight quote · 2 pallets to Columbus, OH",
+      href: "/shipping-quotes",
+      queryTokens: ["kessler", "10492", "so-10492", "freight", "utility", "carts", "columbus"],
+      roles: ["dana_purchasing", "alex_operations", "morgan_owner", "luis_shop"],
+    },
+    {
       id: "greer-inv",
       kind: "invoice",
       title: `${greer.invoice.reference} · ${greer.supplierName}`,

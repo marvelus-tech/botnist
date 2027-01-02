@@ -61,6 +61,7 @@ export const LICENSE_BEFORE: LicenseRow[] = [
   { tool: "Salesforce CRM", seats: "8 sales + 2 admin", monthlyUsd: 720, disposition: "replaced" },
   { tool: "CompanyCam", seats: "25 field", monthlyUsd: 375, disposition: "replaced" },
   { tool: "ShipStation carrier portal", seats: "3 shipping", monthlyUsd: 165, disposition: "reduced" },
+  { tool: "FreightView", seats: "3 logistics", monthlyUsd: 890, disposition: "replaced" },
   { tool: "QuickBooks Online", seats: "4 accounting", monthlyUsd: 320, disposition: "reduced" },
   { tool: "Smartsheet (production schedule)", seats: "15 shop", monthlyUsd: 450, disposition: "replaced" },
   { tool: "Misc. point tools (forms, e-sign)", seats: "varies", monthlyUsd: 420, disposition: "reduced" },
@@ -93,7 +94,8 @@ export function consolidationMath() {
   const yearOneNet = annualSave - upfrontUsd;
   const yearTwoNet = annualSave * 2 - upfrontUsd;
   const yearThreeNet = annualSave * 3 - upfrontUsd;
-  const paybackMonths = monthlySave > 0 ? Math.ceil(upfrontUsd / monthlySave) : 0;
+  const paybackMonths =
+    monthlySave > 0 ? Math.round(upfrontUsd / monthlySave) : 0;
   return { before, after, monthlySave, annualSave, upfrontUsd, yearOneNet, yearTwoNet, yearThreeNet, paybackMonths };
 }
 
