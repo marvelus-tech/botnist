@@ -9,6 +9,19 @@ Landing page for [botnist.com](https://botnist.com): projects, products, hire, a
 - Framer Motion (staggered reveals, `prefers-reduced-motion`)
 - React Router (`/` and `/privacy`)
 
+## Client demo app (MockProd PO)
+
+The **purchase-order automation** demo (fictional **MockProd** manufacturer) is a separate Next.js app and does not affect the marketing deploy:
+
+```bash
+cd apps/mockprod-po
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+See **`apps/mockprod-po/README.md`** for Supabase, xAI Grok, and Resend setup.
+
 ## Development
 
 ```bash
