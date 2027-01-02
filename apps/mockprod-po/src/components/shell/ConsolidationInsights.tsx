@@ -22,7 +22,7 @@ export function ConsolidationInsights() {
         <Kpi label="Payback" value={`${m.paybackMonths} mo`} />
         <Kpi label="Year 3 net" value={formatUsd(m.yearThreeNet, true)} />
       </div>
-      <div className="ui-card p-5">
+      <div className="ui-card ui-card-pad">
         <p className="ui-label">Licence spend before vs after</p>
         <p className="mt-1 text-xs text-[var(--color-muted)]">
           {formatUsd(m.before)}/mo → {formatUsd(m.after)}/mo ({100 - afterPct}% reduction)
@@ -52,7 +52,7 @@ function Bar({ label, amount, pct, tone }: { label: string; amount: number; pct:
         <span className="font-medium text-[var(--color-ink)]">{label}</span>
         <span className="ui-stat-num text-sm text-[var(--color-muted-soft)]">${amount.toLocaleString("en-US")}/mo</span>
       </div>
-      <div className="h-3 overflow-hidden rounded-full bg-[var(--color-surface-inset)]">
+      <div className="ui-bar-track">
         <div
           className={`h-full rounded-full transition-all ${tone === "before" ? "bg-[var(--color-muted-strong)]" : "bg-[var(--color-gold)]"}`}
           style={{ width: `${Math.max(pct, 4)}%` }}

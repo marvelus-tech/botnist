@@ -9,6 +9,7 @@ export type BrandLockupSize =
   | 'heroCompact'
   | 'heroOverlay'
   | 'header'
+  | 'headerSidebar'
   | 'footer'
 
 export type BrandLockupTone = 'default' | 'onDark'
@@ -40,6 +41,11 @@ const scale: Record<
     text: 'text-[1.35rem]',
     animateBot: false,
     outerPad: 'py-0.5',
+  },
+  headerSidebar: {
+    text: 'text-[1.6rem]',
+    animateBot: false,
+    outerPad: 'py-1',
   },
   footer: {
     text: 'text-2xl',

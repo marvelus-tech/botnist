@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -209,13 +210,13 @@ async function main() {
       (r) => r.url().includes("/api/qc-photo-demo/reset") && r.ok(),
       { timeout: 30_000 },
     );
-    await page.getByTestId("qc-reset-demo").click();
+    await clickDemoMenuItem(page, "qc-reset-demo");
     await resetWait;
   }
 
   async function ensurePresenter(page) {
     if ((await page.getByRole("button", { name: "Failed upload" }).count()) === 0) {
-      await page.getByTestId("qc-presenter-toggle").click();
+      await clickDemoMenuItem(page, "qc-presenter-toggle");
     }
     await page.getByRole("button", { name: "Failed upload" }).waitFor({ timeout: 10_000 });
   }

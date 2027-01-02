@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   Building2,
@@ -22,9 +22,13 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLockup } from "@/components/brand/BrandLockup";
+import { DemoOptionsMenu } from "@/components/shell/DemoOptionsMenu";
 import { DemoToolbarSlot } from "@/components/DemoToolbarSlot";
 import { SetupBanner } from "@/components/SetupBanner";
 import { HeaderUserMenu } from "@/components/HeaderUserMenu";
+
+export const SIDEBAR_VIEWING_AS_SLOT_ID = "sidebar-viewing-as-slot";
+export const MOBILE_VIEWING_AS_SLOT_ID = "mobile-viewing-as-slot";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -71,7 +75,23 @@ export function AppShellLayout({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+  const [platformView, setPlatformView] = useState("home");
+
+  useEffect(() => {
+    const onView = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail) setPlatformView(detail);
+    };
+    window.addEventListener("platform-demo-view", onView);
+    return () => window.removeEventListener("platform-demo-view", onView);
+  }, []);
+
+  const isActive = (href: string) => {
+    if (href === "/workspace") {
+      return pathname.startsWith("/workspace") && platformView === "home";
+    }
+    return pathname === href || (href !== "/" && pathname.startsWith(href));
+  };
 
   const navBody = (
     <>
@@ -98,15 +118,16 @@ export function AppShellLayout({
         aria-label="Main navigation"
       >
         <Link href="/" className="ui-brand-block">
-          <BrandLockup size="header" />
+          <BrandLockup size="headerSidebar" />
           <span className="ui-brand-sub">Oakmere demo</span>
         </Link>
-        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">{navBody}</nav>
+        <div id={SIDEBAR_VIEWING_AS_SLOT_ID} className="px-3 pb-3" />
+        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-2">{navBody}</nav>
       </aside>
 
       <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col">
-        <header className="ui-topbar flex h-12 shrink-0 items-center justify-between gap-2 px-4 lg:h-14 lg:justify-end lg:gap-3 lg:px-6">
-          <div className="flex min-w-0 items-center gap-2 lg:hidden" data-testid="mobile-topbar">
+        <header className="ui-topbar flex min-h-12 shrink-0 items-center justify-between gap-2 px-3 py-2 lg:h-14 lg:gap-3 lg:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden" data-testid="mobile-topbar">
             <button
               type="button"
               className="ui-btn-icon shrink-0"
@@ -116,12 +137,16 @@ export function AppShellLayout({
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link href="/" className="min-w-0 flex-1" data-testid="mobile-brand-lockup">
+            <Link href="/" className="shrink-0" data-testid="mobile-brand-lockup">
               <BrandLockup size="header" />
             </Link>
+            <div id={MOBILE_VIEWING_AS_SLOT_ID} className="min-w-0 flex-1" />
           </div>
-          <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-            <DemoToolbarSlot />
+          <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3">
+            <div className="hidden lg:block">
+              <DemoToolbarSlot />
+            </div>
+            <DemoOptionsMenu />
             {userEmail ? <HeaderUserMenu email={userEmail} /> : null}
           </div>
         </header>

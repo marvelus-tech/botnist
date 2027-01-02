@@ -12,7 +12,11 @@ const TONE_CLASS: Record<StatusTone, string> = {
 };
 
 export function StatusPill({ tone, children }: { tone: StatusTone; children: ReactNode }) {
-  return <span className={TONE_CLASS[tone]}>{children}</span>;
+  return (
+    <span className={`${TONE_CLASS[tone]} ui-pill-dot`}>
+      {children}
+    </span>
+  );
 }
 
 export function dispositionTone(d: string): StatusTone {

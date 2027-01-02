@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Search } from "lucide-react";
 import { DEMO_DATE_LABEL, DEMO_SITE_LABEL, PLATFORM_DEMO_STORAGE_KEY, PLATFORM_PRESENTER_KEY } from "@/lib/platform-demo/constants";
 import {
   consolidationMath,
@@ -25,9 +27,16 @@ import {
   tryOpenApprovals,
   tryOpenConsolidation,
 } from "@/lib/platform-demo/reducer";
+import {
+  MOBILE_VIEWING_AS_SLOT_ID,
+  SIDEBAR_VIEWING_AS_SLOT_ID,
+} from "@/components/shell/AppShellLayout";
 import { ConsolidationInsights } from "@/components/shell/ConsolidationInsights";
+import { DemoTab, DemoTabBar } from "@/components/shell/DemoTabBar";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import { StatusPill, dispositionTone, syncTone } from "@/components/shell/StatusPill";
 import { SystemMark } from "@/components/shell/SystemMark";
+import { ViewingAsMenu } from "@/components/shell/ViewingAsMenu";
 import type { PlatformRoleId, PlatformView } from "@/lib/platform-demo/types";
 
 const VIEW_TABS: { id: PlatformView; label: string; oakmereLabel: string }[] = [
@@ -41,8 +50,8 @@ const VIEW_TABS: { id: PlatformView; label: string; oakmereLabel: string }[] = [
 
 const PRESENTER_NOTES = [
   "Role preview switches start pages: Purchasing and Operations see POs, freight, QC, and invoices; Shop floor sees QC due and jobs to ship without pricing; Accounts payable sees invoice exceptions and payment holds.",
-  "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). No supplier invoice in Kessler results (Kestrel Fastener is a separate vendor in invoice audit). Dent claim email is Jan 21 — use QC demo Presentation scenarios, not search on demo day.",
-  "Linked systems: SharePoint photo sync failed — Retry to show recovery. Salesforce is read-only during cutover; day-to-day customer work stays in this workspace.",
+  "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). No supplier invoice in Kessler results (Kestrel Fastener is a separate vendor in invoice audit). Dent claim email is Jan 21. Use QC demo Presentation scenarios, not search on demo day.",
+  "Linked systems: SharePoint photo sync failed. Retry to show recovery. Salesforce is read-only during cutover; day-to-day customer work stays in this workspace.",
 ];
 
 function formatUsd(n: number, signed = false) {
@@ -56,8 +65,8 @@ function formatUsd(n: number, signed = false) {
 export function PlatformShell() {
   const [state, setState] = useState(() => buildInitialPlatformState());
   const [presenter, setPresenter] = useState(false);
-  const [demoMenuOpen, setDemoMenuOpen] = useState(false);
-  const demoMenuRef = useRef<HTMLDivElement>(null);
+  const [viewingSlots, setViewingSlots] = useState({ sidebar: false, mobile: false });
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const persona = useMemo(() => personaById(state.roleId), [state.roleId]);
   const tasks = useMemo(() => taskTilesForRole(state.roleId), [state.roleId]);
   const hits = useMemo(() => searchHitsForRole(state.searchQuery, state.roleId), [state.searchQuery, state.roleId]);
@@ -90,19 +99,58 @@ export function PlatformShell() {
   }, [state]);
 
   useEffect(() => {
-    if (!demoMenuOpen) return;
-    const onDoc = (e: MouseEvent) => {
-      if (demoMenuRef.current && !demoMenuRef.current.contains(e.target as Node)) setDemoMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [demoMenuOpen]);
+    window.dispatchEvent(new CustomEvent("platform-demo-view", { detail: state.view }));
+  }, [state.view]);
 
   const resetDemo = useCallback(async () => {
     await fetch("/api/platform-demo/reset", { method: "POST" });
     sessionStorage.removeItem(PLATFORM_DEMO_STORAGE_KEY);
     setState(buildInitialPlatformState());
   }, []);
+
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const n = !p;
+      sessionStorage.setItem(PLATFORM_PRESENTER_KEY, n ? "1" : "0");
+      return n;
+    });
+  }, []);
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    onReset: () => void resetDemo(),
+    presenterTestId: "platform-presenter-toggle",
+    resetTestId: "platform-reset-demo",
+  });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onMq = () => setIsMobileViewport(mq.matches);
+    onMq();
+    mq.addEventListener("change", onMq);
+    return () => mq.removeEventListener("change", onMq);
+  }, []);
+
+  useEffect(() => {
+    const tick = () => {
+      setViewingSlots({
+        sidebar: Boolean(document.getElementById(SIDEBAR_VIEWING_AS_SLOT_ID)),
+        mobile: Boolean(document.getElementById(MOBILE_VIEWING_AS_SLOT_ID)),
+      });
+    };
+    tick();
+    const id = window.setInterval(tick, 100);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const viewingAsMenu = (
+    <ViewingAsMenu
+      personas={PERSONAS}
+      value={state.roleId}
+      onChange={(id) => setState((s) => setRole(s, id as PlatformRoleId))}
+    />
+  );
 
   const homeBlurb =
     state.roleId === "luis_shop"
@@ -113,82 +161,34 @@ export function PlatformShell() {
 
   const activeTab = VIEW_TABS.find((t) => t.id === state.view) ?? VIEW_TABS[0]!;
 
+  const eyebrowLine = `${state.companyLabel} · Fort Wayne, IN · ${DEMO_DATE_LABEL}`;
+
   return (
     <div className="min-w-0 space-y-5 overflow-x-hidden" data-testid="platform-demo-page">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="ui-viewing-as" data-testid="platform-role-switcher">
-          <span className="text-[var(--color-muted-soft)]">Viewing as</span>
-          <select
-            data-testid="platform-role-select"
-            value={state.roleId}
-            onChange={(e) => setState((s) => setRole(s, e.target.value as PlatformRoleId))}
-            aria-label="Viewing as"
-          >
-            {PERSONAS.map((p) => (
-              <option key={p.id} value={p.id} data-testid={`role-${p.id}`}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="relative" ref={demoMenuRef}>
-          <button
-            type="button"
-            className="ui-btn-ghost"
-            onClick={() => setDemoMenuOpen((o) => !o)}
-            aria-expanded={demoMenuOpen}
-            data-testid="platform-demo-menu"
-          >
-            Demo options
-          </button>
-          {demoMenuOpen ? (
-            <div className="ui-demo-menu-panel" data-testid="platform-demo-menu-panel">
-              <button
-                type="button"
-                onClick={() => {
-                  setPresenter((p) => {
-                    const n = !p;
-                    sessionStorage.setItem(PLATFORM_PRESENTER_KEY, n ? "1" : "0");
-                    return n;
-                  });
-                  setDemoMenuOpen(false);
-                }}
-                data-testid="platform-presenter-toggle"
-              >
-                {presenter ? "Hide scenarios" : "Presentation scenarios"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  void resetDemo();
-                  setDemoMenuOpen(false);
-                }}
-                data-testid="platform-reset-demo"
-              >
-                Reset demo
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </div>
+      {!isMobileViewport && viewingSlots.sidebar
+        ? createPortal(viewingAsMenu, document.getElementById(SIDEBAR_VIEWING_AS_SLOT_ID)!)
+        : null}
+      {isMobileViewport && viewingSlots.mobile
+        ? createPortal(viewingAsMenu, document.getElementById(MOBILE_VIEWING_AS_SLOT_ID)!)
+        : null}
 
       {state.view === "home" ? (
         <header className="min-w-0 space-y-2" data-testid="platform-intro-header">
-          <p className="ui-eyebrow">{DEMO_SITE_LABEL}</p>
-          <h1 className="ui-page-title">One workspace for your team</h1>
-          <p className="max-w-2xl text-sm text-[var(--color-muted)]">
-            Customer POs, supplier follow-ups, freight quotes, shop QC photos, and invoice checks share one sign-in.
-            Global Shop stays the financial record; approvals land here before anything posts.
+          <p className="ui-eyebrow">{eyebrowLine}</p>
+          <h1 className="ui-page-title" data-testid="platform-greeting">
+            Good morning, {persona.firstName}
+          </h1>
+          <p className="text-sm text-[var(--color-muted)]">
+            {persona.title} · {homeBlurb}
           </p>
-          <p className="text-xs text-[var(--color-muted-soft)]">
-            {state.companyLabel} · {DEMO_DATE_LABEL}
+          <p className="ui-inset-panel max-w-3xl text-sm text-[var(--color-muted)]">
+            One workspace for your team. Customer POs, supplier follow-ups, freight, QC photos, and invoices share one
+            sign-in. Global Shop stays the financial record.
           </p>
         </header>
       ) : (
         <header className="min-w-0 space-y-1" data-testid="platform-compact-header">
-          <p className="ui-eyebrow">
-            {DEMO_SITE_LABEL} · {DEMO_DATE_LABEL}
-          </p>
+          <p className="ui-eyebrow">{eyebrowLine}</p>
           <h1 className="ui-page-title">{activeTab.oakmereLabel}</h1>
         </header>
       )}
@@ -213,33 +213,26 @@ export function PlatformShell() {
         </div>
       ) : null}
 
-      <div className="ui-tab-bar" data-testid="platform-view-tabs">
+      <DemoTabBar testId="platform-view-tabs">
         {VIEW_TABS.map((t) => (
-          <button
+          <DemoTab
             key={t.id}
-            type="button"
+            active={state.view === t.id}
             onClick={() => {
               if (t.id === "consolidation") setState((s) => tryOpenConsolidation(s));
               else if (t.id === "approvals") setState((s) => tryOpenApprovals(s));
               else setState((s) => setView(s, t.id));
             }}
-            className={`ui-tab ${state.view === t.id ? "ui-tab-active" : ""}`}
-            data-testid={`platform-tab-${t.id}`}
+            testId={`platform-tab-${t.id}`}
             title={t.oakmereLabel}
           >
             {t.oakmereLabel}
-          </button>
+          </DemoTab>
         ))}
-      </div>
+      </DemoTabBar>
 
       {state.view === "home" ? (
         <section className="space-y-4" data-testid="platform-home">
-          <h2 className="ui-page-title text-[length:1.5rem]" data-testid="platform-greeting">
-            Good morning, {persona.firstName}
-          </h2>
-          <p className="text-sm text-[var(--color-muted)]">
-            {persona.title} · {homeBlurb}
-          </p>
           <form
             className="ui-search-row"
             onSubmit={(e) => {
@@ -249,6 +242,7 @@ export function PlatformShell() {
               setState((s) => setSearchQuery(s, q));
             }}
           >
+            <Search className="ui-search-icon h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
             <input
               name="q"
               className="field-input min-w-0 flex-1"
@@ -324,7 +318,7 @@ export function PlatformShell() {
                 </p>
               ) : (
                 <p className="mt-2">
-                  Try <strong>Kessler</strong> for the customer, job 24-127, and QC photos — no supplier invoices in
+                  Try <strong>Kessler</strong> for the customer, job 24-127, and QC photos. No supplier invoices in
                   search.
                 </p>
               )}
@@ -385,7 +379,7 @@ export function PlatformShell() {
       {state.view === "consolidation" && persona.canSeeConsolidation ? (
         <section className="space-y-4" data-testid="platform-consolidation">
           <p className="text-sm text-[var(--color-muted)]">
-            Example figures for a 120-person manufacturer — adjust seat counts and contract rates for your business.
+            Example figures for a 120-person manufacturer. Adjust seat counts and contract rates for your business.
           </p>
           <ConsolidationInsights />
           <div className="grid gap-4 lg:grid-cols-2">
@@ -393,7 +387,7 @@ export function PlatformShell() {
             <ConsolidationTable title="After" rows={LICENSE_AFTER} showPricing={persona.canSeePricing} />
           </div>
           {persona.canSeePricing ? (
-            <div className="ui-card p-5 text-sm" data-testid="payback-summary">
+            <div className="ui-card ui-card-pad text-sm" data-testid="payback-summary">
               <p>
                 Upfront build: <strong>{formatUsd(math.upfrontUsd)}</strong>
               </p>
@@ -442,7 +436,7 @@ export function PlatformShell() {
       {state.view === "approvals" && persona.canApprove ? (
         <section className="space-y-4" data-testid="platform-approvals">
           <p className="text-sm text-[var(--color-muted)]">
-            Human approvals across customer POs, suppliers, freight, QC, and invoices — newest last in this snapshot.
+            Human approvals across customer POs, suppliers, freight, QC, and invoices, newest last in this snapshot.
           </p>
           <label className="flex flex-wrap items-center gap-2 text-xs">
             Filter by person
@@ -504,7 +498,8 @@ function ConsolidationTable({
 }) {
   const total = sumLicenseMonthly(rows);
   return (
-    <div className="ui-card overflow-hidden p-0" data-testid={`licence-table-${title.toLowerCase()}`}>
+    <div className="ui-card ui-card-pad overflow-hidden" data-testid={`licence-table-${title.toLowerCase()}`}>
+      <div className="overflow-x-auto -mx-1">
       <table className="ui-data-table">
         <thead>
           <tr>
@@ -537,6 +532,7 @@ function ConsolidationTable({
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

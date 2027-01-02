@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { AppShellLayout } from "@/components/shell/AppShellLayout";
+import { DemoOptionsProvider } from "@/components/shell/demo-options-registry";
 import { demoOperatorDisplayEmail } from "@/lib/demo-display-user";
 import { hasSupabasePublic } from "@/lib/env";
 
@@ -12,5 +13,9 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     if (user) userEmail = demoOperatorDisplayEmail(user.email);
   }
 
-  return <AppShellLayout userEmail={userEmail}>{children}</AppShellLayout>;
+  return (
+    <DemoOptionsProvider>
+      <AppShellLayout userEmail={userEmail}>{children}</AppShellLayout>
+    </DemoOptionsProvider>
+  );
 }

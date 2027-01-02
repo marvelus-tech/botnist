@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DemoPageHeader } from "@/components/shell/DemoPageHeader";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import {
   INBOX_RESET_EVENT,
   INBOX_STORAGE_KEY,
@@ -21,14 +23,16 @@ export function CustomerPOsPageHeader() {
     setPresenter(sessionStorage.getItem(PRESENTER_KEY) === "1");
   }, []);
 
-  function togglePresenter() {
-    const next = !presenter;
-    setPresenter(next);
-    sessionStorage.setItem(PRESENTER_KEY, next ? "1" : "0");
-    window.dispatchEvent(new Event("mockprod-presenter"));
-  }
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const next = !p;
+      sessionStorage.setItem(PRESENTER_KEY, next ? "1" : "0");
+      window.dispatchEvent(new Event("mockprod-presenter"));
+      return next;
+    });
+  }, []);
 
-  async function resetDemo() {
+  const resetDemo = useCallback(async () => {
     setResetting(true);
     try {
       sessionStorage.removeItem(INBOX_STORAGE_KEY);
@@ -36,46 +40,27 @@ export function CustomerPOsPageHeader() {
       window.dispatchEvent(new Event(INBOX_RESET_EVENT));
       const res = await fetch("/api/demo/reset", { method: "POST" });
       const json = (await res.json()) as { showcaseOrderId?: string };
-      router.push(
-        json.showcaseOrderId ? `/?order=${json.showcaseOrderId}` : "/",
-      );
+      router.push(json.showcaseOrderId ? `/?order=${json.showcaseOrderId}` : "/");
       router.refresh();
     } finally {
       setResetting(false);
     }
-  }
+  }, [router]);
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    onReset: () => void resetDemo(),
+    resetDisabled: resetting,
+  });
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-line)] pb-6">
-      <div className="max-w-2xl">
-        <h1 className="font-display text-4xl">Customer POs</h1>
-        <p className="mt-2 text-[var(--color-muted)]">
-          AI reads the PDF. Plain code checks it. A person approves. Then it goes
-          to all four places.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3 font-mono-ui text-xs text-[var(--color-muted)]">
-        <span>Uploads this hour: {uploads} of 50</span>
-        <button
-          type="button"
-          onClick={togglePresenter}
-          className={`rounded-full border px-3 py-1 ${
-            presenter
-              ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)] text-[var(--color-ink)]"
-              : "border-[var(--color-line)] bg-white"
-          }`}
-        >
-          Presentation {presenter ? "on" : "off"}
-        </button>
-        <button
-          type="button"
-          disabled={resetting}
-          onClick={() => void resetDemo()}
-          className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 hover:text-[var(--color-ink)]"
-        >
-          {resetting ? "Resetting…" : "Reset demo"}
-        </button>
-      </div>
-    </header>
+    <div className="space-y-2">
+      <DemoPageHeader
+        eyebrow={`Oakmere Industrial · Uploads this hour ${uploads} of 50`}
+        title="Customer POs"
+        description="AI reads the PDF. Plain code checks it. A person approves. Then it goes to all four places."
+      />
+    </div>
   );
 }

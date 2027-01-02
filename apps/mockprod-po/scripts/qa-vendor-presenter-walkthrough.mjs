@@ -15,6 +15,7 @@ if (!BASE_URL) {
 }
 
 const { chromium } = await import("playwright");
+const { clickDemoMenuItem } = await import("./qa-demo-menu.mjs");
 
 function withShare(p) {
   const url = `${BASE_URL}${p}`;
@@ -154,7 +155,7 @@ async function main() {
     batchText.slice(0, 100),
   );
 
-  await page.getByTestId("vendor-reset-demo").click();
+  await clickDemoMenuItem(page, "vendor-reset-demo");
   await page.waitForResponse((r) => r.url().includes("/api/vendor-demo/reset") && r.ok());
 
   await browser.close();

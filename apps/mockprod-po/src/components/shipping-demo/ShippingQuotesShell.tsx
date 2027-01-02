@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { DemoPageHeader } from "@/components/shell/DemoPageHeader";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import { CarrierCard } from "@/components/shipping-demo/CarrierCard";
 import {
   buildBookingConfirmationEmail,
@@ -123,6 +125,25 @@ export function ShippingQuotesShell() {
     setWeightInput("");
   };
 
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const n = !p;
+      sessionStorage.setItem(SHIPPING_PRESENTER_KEY, n ? "1" : "0");
+      return n;
+    });
+  }, []);
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    onReset: () => void resetDemo(),
+    resetDisabled: resetting,
+    resetTestId: "shipping-reset-demo",
+    scenarios: presenter
+      ? PRESENTER.map((s) => ({ id: s.id, label: s.label, onSelect: () => runScenario(s.id) }))
+      : undefined,
+  });
+
   const showReplyCards =
     selected &&
     (selected.phase === "quotes_sent" || selected.phase === "comparing");
@@ -144,65 +165,29 @@ export function ShippingQuotesShell() {
 
   return (
     <div className="shipping-demo-shell mx-auto max-w-[1440px] px-6 py-3" data-testid="shipping-quotes-page">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-border)] pb-3">
-        <div>
-          <p className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
-            {demoTodayLabel()} · Oakmere Industrial
-          </p>
-          <h1 className="font-display text-3xl text-[var(--color-ink)]">Ready to ship</h1>
-          <p className="mt-1 text-sm text-[var(--color-muted)]" data-testid="shipping-subtitle">
-            {state.shipments.length} shipments, {carrierCount} carriers
-          </p>
-        </div>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <DemoPageHeader
+          eyebrow={`${demoTodayLabel()} · Oakmere Industrial`}
+          title="Ready to ship"
+          description={`${state.shipments.length} shipments, ${carrierCount} carriers`}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
+            className="demo-cta-secondary px-3 py-2 text-sm"
             onClick={() => setToneOpen(true)}
             data-testid="shipping-tone-samples"
           >
             Dana&apos;s email tone
           </button>
-          <button
-            type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
-            onClick={() => {
-              const n = !presenter;
-              setPresenter(n);
-              sessionStorage.setItem(SHIPPING_PRESENTER_KEY, n ? "1" : "0");
-            }}
-          >
-            {presenter ? "Hide" : "Presentation"} scenarios
-          </button>
-          <button
-            type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
-            onClick={resetDemo}
-            disabled={resetting}
-            data-testid="shipping-reset-demo"
-          >
-            {resetting ? "Resetting…" : "Reset demo"}
-          </button>
-          <Link href="/shipping-quotes/outbox" className="demo-cta-secondary rounded-lg px-3 py-2 text-sm">
+          <Link href="/shipping-quotes/outbox" className="demo-cta-secondary px-3 py-2 text-sm">
             Outbox ({state.outbox.length})
           </Link>
         </div>
-      </header>
-
-      {presenter && (
-        <div className="mb-4 flex flex-wrap gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-3">
-          {PRESENTER.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1 text-xs"
-              onClick={() => runScenario(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      )}
+      </div>
+      <p className="sr-only" data-testid="shipping-subtitle">
+        {state.shipments.length} shipments
+      </p>
 
       {state.banner && (
         <div

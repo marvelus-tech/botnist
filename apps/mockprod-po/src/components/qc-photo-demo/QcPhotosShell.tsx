@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ChecklistViewId, QcPhotoViewId } from "@/lib/qc-photo-demo/constants";
+import { DemoPageHeader } from "@/components/shell/DemoPageHeader";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import { QcPhotoImg } from "@/components/qc-photo-demo/QcPhotoImg";
 import type { JobFolder, QcPhoto, QcPhotoDemoState, ShareEmailDraft } from "@/lib/qc-photo-demo/types";
 import { photoRefForJob, TAG_VIEWFINDER_SRC } from "@/lib/qc-photo-demo/assets";
@@ -107,67 +109,49 @@ export function QcPhotosShell() {
     }
   }, []);
 
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const n = !p;
+      sessionStorage.setItem(QC_PRESENTER_KEY, n ? "1" : "0");
+      return n;
+    });
+  }, []);
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    presenterTestId: "qc-presenter-toggle",
+    onReset: () => void resetDemo(),
+    resetDisabled: resetting,
+    resetTestId: "qc-reset-demo",
+    scenarios: presenter
+      ? PRESENTER.map((s) => ({
+          id: s.id,
+          label: s.label,
+          onSelect: () => setState(applyQcScenario(s.id)),
+        }))
+      : undefined,
+  });
+
   return (
     <div className="qc-demo-shell mx-auto max-w-[1440px] px-4 py-3 md:px-6" data-testid="qc-photos-page">
-      <header className="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)] pb-3">
-        <div>
-          <p className="font-mono-ui text-xs text-[var(--color-muted)]">
-            {demoTodayLabel()} · Oakmere Industrial · Fort Wayne dock
-          </p>
-          <h1 className="font-display text-3xl text-[var(--color-ink)]">QC photos</h1>
-          <p className="mt-0.5 text-sm text-[var(--color-muted)]">
-            First photo is the job tag. Every photo after it goes in that job&apos;s folder.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
-            data-testid="qc-dent-claim-open"
-            onClick={() => setState((s) => openDentClaimWalkthrough(s))}
-          >
-            Dent claim walkthrough
-          </button>
-          <button
-            type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
-            data-testid="qc-presenter-toggle"
-            onClick={() => {
-              const n = !presenter;
-              setPresenter(n);
-              sessionStorage.setItem(QC_PRESENTER_KEY, n ? "1" : "0");
-            }}
-          >
-            {presenter ? "Hide" : "Presentation"} scenarios
-          </button>
-          <button
-            type="button"
-            className="demo-cta-secondary rounded-lg px-3 py-2 text-sm"
-            onClick={resetDemo}
-            disabled={resetting}
-            data-testid="qc-reset-demo"
-          >
-            {resetting ? "Resetting…" : "Reset demo"}
-          </button>
-        </div>
-      </header>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <DemoPageHeader
+          eyebrow={`${demoTodayLabel()} · Oakmere Industrial · Fort Wayne dock`}
+          title="QC photos"
+          description="First photo is the job tag. Every photo after it goes in that job's folder."
+        />
+        <button
+          type="button"
+          className="demo-cta-secondary px-3 py-2 text-sm"
+          data-testid="qc-dent-claim-open"
+          onClick={() => setState((s) => openDentClaimWalkthrough(s))}
+        >
+          Dent claim walkthrough
+        </button>
+      </div>
 
       <DailyStrip state={state} />
-
-      {presenter && (
-        <div className="mb-3 flex flex-wrap gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-2">
-          {PRESENTER.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1 text-xs"
-              onClick={() => setState(applyQcScenario(s.id))}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      )}
 
       {state.banner && <DemoBanner banner={state.banner} />}
 

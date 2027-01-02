@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { DemoPageHeader } from "@/components/shell/DemoPageHeader";
+import { useRegisterDemoOptions } from "@/components/shell/demo-options-registry";
 import { VendorBatchQueueSection } from "@/components/vendor-demo/VendorBatchQueueSection";
 import { VendorCheckPills } from "@/components/vendor-demo/VendorCheckPills";
 import { VendorFolderTimeline } from "@/components/vendor-demo/VendorFolderTimeline";
@@ -157,11 +159,13 @@ export function VendorOrdersShell() {
     }
   }, []);
 
-  const togglePresenter = () => {
-    const next = !presenter;
-    setPresenter(next);
-    sessionStorage.setItem(VENDOR_PRESENTER_KEY, next ? "1" : "0");
-  };
+  const togglePresenter = useCallback(() => {
+    setPresenter((p) => {
+      const next = !p;
+      sessionStorage.setItem(VENDOR_PRESENTER_KEY, next ? "1" : "0");
+      return next;
+    });
+  }, []);
 
   const runScenario = (id: VendorPresenterScenario) => {
     const next = applyVendorScenario(id);
@@ -172,6 +176,21 @@ export function VendorOrdersShell() {
       setBatchSelectedId(next.batchQueue[0].id);
     }
   };
+
+  useRegisterDemoOptions({
+    presenterOpen: presenter,
+    onTogglePresenter: togglePresenter,
+    onReset: () => void resetDemo(),
+    resetDisabled: resetting,
+    resetTestId: "vendor-reset-demo",
+    scenarios: presenter
+      ? PRESENTER_SCENARIOS.map(({ id, label }) => ({
+          id,
+          label,
+          onSelect: () => runScenario(id),
+        }))
+      : undefined,
+  });
 
   const followUpBlocked = selected
     ? approveBlocked(
@@ -187,73 +206,23 @@ export function VendorOrdersShell() {
 
   return (
     <div className="vendor-demo-shell space-y-6" data-testid="vendor-orders-shell">
-      <header className="flex flex-col gap-4 border-b border-[var(--color-line)] pb-6 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <h1 className="font-display text-4xl">Vendor orders</h1>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">
-            Today is {demoTodayLabel()}. No answer in 3 days turns an order red.
-          </p>
-          <p
-            className={`mt-2 font-mono-ui text-xs ${state.inboxConnection === "failed" ? "text-[var(--color-error)]" : "text-[var(--color-muted)]"}`}
-            data-testid="vendor-inbox-status"
-          >
-            {inboxLabel}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2" data-testid="vendor-summary-pills">
-          <span className="rounded-full bg-[var(--color-success-soft)] px-3 py-1 font-mono-ui text-xs text-[var(--color-success)]">
-            {state.summary.confirmed} confirmed
-          </span>
-          <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
-            {state.summary.waiting} waiting
-          </span>
-          <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
-            {state.summary.needsReview} needs review
-          </span>
-          <span className="rounded-full bg-[var(--color-gold-soft)] px-3 py-1 font-mono-ui text-xs">
-            {state.summary.quiet} quiet
-          </span>
-          <button
-            type="button"
-            onClick={togglePresenter}
-            className={`rounded-full border px-2 py-0.5 font-mono-ui text-[10px] ${presenter ? "border-[var(--color-gold)] bg-[var(--color-gold-soft)]" : "border-[var(--color-line)] bg-white"}`}
-          >
-            Presentation {presenter ? "on" : "off"}
-          </button>
-          <button
-            type="button"
-            disabled={resetting}
-            onClick={() => void resetDemo()}
-            className="rounded-full border border-[var(--color-line)] bg-white px-3 py-1 font-mono-ui text-[10px]"
-            data-testid="vendor-reset-demo"
-          >
-            {resetting ? "Resetting…" : "Reset demo"}
-          </button>
-        </div>
-      </header>
-
-      {presenter ? (
-        <section
-          className="rounded-2xl border border-[var(--color-line)] bg-white p-4"
-          data-testid="vendor-presenter-launcher"
-        >
-          <h2 className="font-mono-ui text-xs uppercase tracking-wide text-[var(--color-muted)]">
-            Presenter — vendor scenarios
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {PRESENTER_SCENARIOS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                className="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-sm hover:border-[var(--color-gold)]"
-                onClick={() => runScenario(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <DemoPageHeader
+        eyebrow={`${demoTodayLabel()} · Oakmere Industrial`}
+        title="Vendor orders"
+        description="No answer in 3 days turns an order red."
+      />
+      <p
+        className={`text-xs ${state.inboxConnection === "failed" ? "text-[var(--color-error)]" : "text-[var(--color-muted)]"}`}
+        data-testid="vendor-inbox-status"
+      >
+        {inboxLabel}
+      </p>
+      <div className="flex flex-wrap items-center gap-2" data-testid="vendor-summary-pills">
+        <span className="ui-pill ui-pill-success ui-pill-dot">{state.summary.confirmed} confirmed</span>
+        <span className="ui-pill ui-pill-neutral">{state.summary.waiting} waiting</span>
+        <span className="ui-pill ui-pill-warn">{state.summary.needsReview} needs review</span>
+        <span className="ui-pill ui-pill-neutral">{state.summary.quiet} quiet</span>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
         <div className="space-y-6">

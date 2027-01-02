@@ -110,7 +110,8 @@ async function main() {
     `job=${jobHit} freight=${freightHit} inv=${invHit}`,
   );
 
-  await page.getByTestId("platform-role-select").selectOption("luis_shop");
+  await page.getByTestId("platform-role-trigger").click();
+  await page.getByTestId("role-luis_shop").click();
   await page.getByTestId("platform-tab-home").click();
   await page.getByTestId("platform-home").waitFor();
   const luisGreet = await page.getByTestId("platform-greeting").innerText();
@@ -133,7 +134,8 @@ async function main() {
   const denied = await page.getByTestId("platform-permission-denied").isVisible();
   await record("role-shop-consolidation", "Permission denied consolidation", denied, denied ? "denied" : "fail");
 
-  await page.getByTestId("platform-role-select").selectOption("dana_purchasing");
+  await page.getByTestId("platform-role-trigger").click();
+  await page.getByTestId("role-dana_purchasing").click();
   await page.getByTestId("platform-tab-systems").click();
   await page.getByTestId("sync-status-photos").waitFor();
   const failed = await page.getByTestId("sync-status-photos").innerText();
@@ -204,7 +206,8 @@ async function main() {
     file: "platform-demo6-home-390.png",
   });
 
-  await mobile.getByTestId("platform-role-select").selectOption("luis_shop");
+  await mobile.getByTestId("platform-role-trigger").click();
+  await mobile.getByTestId("role-luis_shop").click();
   await mobile.getByTestId("platform-tab-home").click();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-home-luis-390.png") });
 
