@@ -25,7 +25,10 @@ import {
   tryOpenApprovals,
   tryOpenConsolidation,
 } from "@/lib/platform-demo/reducer";
-import type { PlatformRoleId, PlatformView, SyncStatus } from "@/lib/platform-demo/types";
+import { ConsolidationInsights } from "@/components/shell/ConsolidationInsights";
+import { StatusPill, dispositionTone, syncTone } from "@/components/shell/StatusPill";
+import { SystemMark } from "@/components/shell/SystemMark";
+import type { PlatformRoleId, PlatformView } from "@/lib/platform-demo/types";
 
 const VIEW_TABS: { id: PlatformView; label: string; oakmereLabel: string }[] = [
   { id: "home", label: "Home", oakmereLabel: "Start page" },
@@ -41,12 +44,6 @@ const PRESENTER_NOTES = [
   "Search Kessler on Jan 7: customer Kessler-Dunn, job 24-127 utility cart (1 unit, 7 at-ship QC photos). No supplier invoice in Kessler results (Kestrel Fastener is a separate vendor in invoice audit). Dent claim email is Jan 21 — use QC demo Presentation scenarios, not search on demo day.",
   "Linked systems: SharePoint photo sync failed — Retry to show recovery. Salesforce is read-only during cutover; day-to-day customer work stays in this workspace.",
 ];
-
-function syncBadge(status: SyncStatus) {
-  if (status === "ok") return "Synced";
-  if (status === "stale") return "Stale";
-  return "Failed";
-}
 
 function formatUsd(n: number, signed = false) {
   const abs = Math.abs(n).toLocaleString("en-US");
@@ -241,7 +238,7 @@ export function PlatformShell() {
             {tasks.map((t) => (
               <div
                 key={t.id}
-                className="rounded-lg border border-[var(--color-line)] bg-white p-4"
+                className="ui-card p-4"
                 data-testid={`task-tile-${t.id}`}
               >
                 <p className="font-medium text-[var(--color-ink)]">{t.label}</p>
@@ -309,7 +306,7 @@ export function PlatformShell() {
               )}
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--color-line)] rounded-lg border border-[var(--color-line)] bg-white">
+            <ul className="ui-card divide-y divide-[var(--color-border)] overflow-hidden">
               {hits.map((h) => (
                 <li key={h.id} className="px-4 py-3 text-sm" data-testid={`search-hit-${h.id}`}>
                   <Link href={h.href} className="font-medium hover:underline">
@@ -328,20 +325,15 @@ export function PlatformShell() {
           <h2 className="font-display text-xl">Linked systems</h2>
           <div className="space-y-3">
             {state.systems.map((sys) => (
-              <div key={sys.id} className="rounded-lg border border-[var(--color-line)] bg-white p-4 text-sm">
+              <div key={sys.id} className="ui-card flex gap-4 p-4 text-sm">
+                <SystemMark id={sys.id} name={sys.name} />
+                <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{sys.name}</p>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
-                      sys.status === "ok"
-                        ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
-                        : sys.status === "stale"
-                          ? "bg-[var(--color-gold-soft)]"
-                          : "bg-red-50 text-red-700"
-                    }`}
-                    data-testid={`sync-status-${sys.id}`}
-                  >
-                    {syncBadge(sys.status)}
+                  <p className="font-semibold text-[var(--color-ink)]">{sys.name}</p>
+                  <span data-testid={`sync-status-${sys.id}`}>
+                    <StatusPill tone={syncTone(sys.status)}>
+                      {sys.status === "ok" ? "Synced" : sys.status === "stale" ? "Stale" : "Failed"}
+                    </StatusPill>
                   </span>
                 </div>
                 <p className="text-xs text-[var(--color-muted)]">{sys.role}</p>
@@ -360,6 +352,7 @@ export function PlatformShell() {
                     Retry sync
                   </button>
                 ) : null}
+                </div>
               </div>
             ))}
           </div>
@@ -372,15 +365,13 @@ export function PlatformShell() {
           <p className="text-sm text-[var(--color-muted)]">
             Example figures for a 120-person manufacturer — adjust seat counts and contract rates for your business.
           </p>
+          <ConsolidationInsights />
           <div className="grid gap-4 lg:grid-cols-2">
             <ConsolidationTable title="Before" rows={LICENSE_BEFORE} showPricing={persona.canSeePricing} />
             <ConsolidationTable title="After" rows={LICENSE_AFTER} showPricing={persona.canSeePricing} />
           </div>
           {persona.canSeePricing ? (
-            <div
-              className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] p-4 text-sm"
-              data-testid="payback-summary"
-            >
+            <div className="ui-card p-5 text-sm" data-testid="payback-summary">
               <p>
                 Upfront build: <strong>{formatUsd(math.upfrontUsd)}</strong>
               </p>
@@ -449,23 +440,23 @@ export function PlatformShell() {
               ))}
             </select>
           </label>
-          <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]">
-            <table className="w-full text-xs">
-              <thead className="bg-[var(--color-surface-soft)] text-left">
+          <div className="ui-card overflow-x-auto p-0">
+            <table className="ui-data-table">
+              <thead>
                 <tr>
-                  <th className="px-2 py-2">When</th>
-                  <th className="px-2 py-2">Who</th>
-                  <th className="px-2 py-2">Action</th>
-                  <th className="px-2 py-2">Record</th>
+                  <th>When</th>
+                  <th>Who</th>
+                  <th>Action</th>
+                  <th>Record</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredAudit.map((r) => (
-                  <tr key={r.id} className="border-t border-[var(--color-line)]" data-testid={`approval-row-${r.id}`}>
-                    <td className="px-2 py-2 whitespace-nowrap">{r.whenLabel}</td>
-                    <td className="px-2 py-2">{r.who}</td>
-                    <td className="px-2 py-2">{r.action}</td>
-                    <td className="px-2 py-2">
+                  <tr key={r.id} data-testid={`approval-row-${r.id}`}>
+                    <td className="whitespace-nowrap">{r.whenLabel}</td>
+                    <td>{r.who}</td>
+                    <td>{r.action}</td>
+                    <td>
                       <Link href={r.recordHref} className="font-medium hover:underline">
                         {r.record}
                       </Link>
@@ -493,34 +484,36 @@ function ConsolidationTable({
 }) {
   const total = sumLicenseMonthly(rows);
   return (
-    <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]" data-testid={`licence-table-${title.toLowerCase()}`}>
-      <table className="w-full text-xs">
-        <thead className="bg-[var(--color-surface-soft)]">
+    <div className="ui-card overflow-hidden p-0" data-testid={`licence-table-${title.toLowerCase()}`}>
+      <table className="ui-data-table">
+        <thead>
           <tr>
-            <th className="px-2 py-2 text-left">{title}</th>
-            <th className="px-2 py-2">Seats</th>
-            {showPricing ? <th className="px-2 py-2 text-right">$/mo</th> : null}
-            <th className="px-2 py-2">Status</th>
+            <th>{title}</th>
+            <th>Seats</th>
+            {showPricing ? <th className="num">$/mo</th> : null}
+            <th>Status</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.tool} className="border-t border-[var(--color-line)]">
-              <td className="px-2 py-2">{r.tool}</td>
-              <td className="px-2 py-2">{r.seats}</td>
-              {showPricing ? <td className="px-2 py-2 text-right font-mono-ui">${r.monthlyUsd}</td> : null}
-              <td className="px-2 py-2">{r.disposition}</td>
+            <tr key={r.tool}>
+              <td className="font-medium">{r.tool}</td>
+              <td>{r.seats}</td>
+              {showPricing ? <td className="num">${r.monthlyUsd.toLocaleString("en-US")}</td> : null}
+              <td>
+                <StatusPill tone={dispositionTone(r.disposition)}>{r.disposition}</StatusPill>
+              </td>
             </tr>
           ))}
-          <tr className="border-t-2 border-[var(--color-line)] bg-[var(--color-surface-soft)] font-medium">
-            <td className="px-2 py-2">Totals</td>
-            <td className="px-2 py-2" />
+          <tr className="ui-table-totals">
+            <td>Totals</td>
+            <td />
             {showPricing ? (
-              <td className="px-2 py-2 text-right font-mono-ui" data-testid={`licence-total-${title.toLowerCase()}`}>
+              <td className="num" data-testid={`licence-total-${title.toLowerCase()}`}>
                 ${total.toLocaleString("en-US")}
               </td>
             ) : null}
-            <td className="px-2 py-2" />
+            <td />
           </tr>
         </tbody>
       </table>

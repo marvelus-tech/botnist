@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {hasBackendConfig() ? (
           children
         ) : (
-          <div className="rounded-2xl border border-[var(--color-line)] bg-white p-6 text-[var(--color-muted)]">
+          <div className="ui-card p-6 text-[var(--color-muted)]">
             <p className="font-display text-xl text-[var(--color-ink)]">
               Demo shell only
             </p>
