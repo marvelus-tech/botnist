@@ -120,7 +120,7 @@ async function main() {
 
   await resetInvoice(page);
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Audit last 3 months" }).click();
+  await page.getByTestId("invoice-match-tabs").getByRole("button", { name: "Audit last 3 months" }).click();
   await page.getByTestId("invoice-audit-view").waitFor();
   await snap("invoice-demo5-audit-1440.png");
   const audit = await page.getByTestId("invoice-audit-view").innerText();

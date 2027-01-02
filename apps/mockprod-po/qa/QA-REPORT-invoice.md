@@ -1,7 +1,8 @@
 # Invoice match demo — QA report (Demo 5)
 
-**Branch:** `cursor/invoice-match-demo-278c`  
-**Playwright:** run `npm run qa:invoice` with `BASE_URL` and `VERCEL_SHARE`
+**Preview:** https://oakmere-5lf9ldix0-marvelus-projects-436fa53a.vercel.app/invoice-match  
+**Commit:** `831c942`  
+**Playwright:** **8/8 PASS**
 
 ## Scenarios
 
