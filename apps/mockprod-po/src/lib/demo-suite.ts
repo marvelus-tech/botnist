@@ -48,11 +48,12 @@ export const DEMO_SUITE: DemoSuiteEntry[] = [
   },
   {
     number: 5,
-    slug: null,
-    href: null,
+    slug: "invoice-match",
+    href: "/invoice-match",
     title: "Quote and invoice checks",
-    summary: "Compare supplier invoices to approved quotes line by line before accounts approves payment.",
-    status: "planned",
+    summary:
+      "Pair supplier invoices to approved quotes, compare every line, and approve payment only after exceptions are cleared.",
+    status: "live",
   },
   {
     number: 6,
