@@ -1,8 +1,8 @@
 # Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-7b8d7kal6-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `bcc1696`  
-**Playwright:** **12/12 PASS**
+**Preview:** https://oakmere-dotdjebo7-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `b274a53`  
+**Playwright:** **13/13 PASS** (includes 390px lockup + main width check)
 
 ## Brand lockup
 - Official `BrandLockup` (header) + static shaded Grok bot from `origin/main` in sidebar (desktop + mobile), login, and app chrome
