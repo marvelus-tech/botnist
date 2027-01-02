@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DocumentPreview } from "@/components/invoice-match-demo/DocumentPreview";
 import { contextualBanner, paymentsExportBlocked } from "@/lib/invoice-match-demo/banners";
+import { erpExportSummary } from "@/lib/invoice-match-demo/export-eligibility";
 import {
   DEMO_SITE_LABEL,
   INVOICE_MATCH_DEMO_STORAGE_KEY,
@@ -200,10 +201,8 @@ export function InvoiceMatchShell() {
         data-testid="erp-payment-bar"
       >
         <p className="font-medium">Payment export</p>
-        <p className="mt-1 break-words text-[var(--color-muted)]">
-          {exportBlocked
-            ? "AP export on hold until invoice exceptions are cleared."
-            : (state.erpDetail ?? "Export cleared invoices to Global Shop AP.")}
+        <p className="mt-1 break-words text-[var(--color-muted)]" data-testid="erp-export-copy">
+          {exportBlocked ? "AP export on hold until invoice exceptions are cleared." : erpExportSummary(state)}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
@@ -398,7 +397,18 @@ function ComparisonPanel({
   onApproveEmail: () => void;
 }) {
   const [showAcceptReason, setShowAcceptReason] = useState(false);
+  const draftRef = useRef<HTMLDivElement>(null);
   const cleanPair = pair.summary.allMatched;
+
+  useEffect(() => {
+    if (pair.correctionDraft && !pair.correctionDraft.approved) {
+      const t = window.setTimeout(() => {
+        draftRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+      return () => window.clearTimeout(t);
+    }
+    return undefined;
+  }, [pair.correctionDraft, pair.id]);
 
   return (
     <section className="min-w-0 space-y-4" data-testid="invoice-comparison">
@@ -436,39 +446,79 @@ function ComparisonPanel({
           invoice.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[var(--color-line)]" data-testid="line-comparison-table">
-          <table className="w-full min-w-[640px] text-xs">
-            <thead className="bg-[var(--color-surface-soft)] text-left">
-              <tr>
-                <th className="px-2 py-2">Status</th>
-                <th className="px-2 py-2">Quote line</th>
-                <th className="px-2 py-2">Invoice line</th>
-                <th className="px-2 py-2 text-right">Delta</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pair.summary.rows.map((r) => (
-                <tr key={r.id} className="border-t border-[var(--color-line)]" data-testid={`line-row-${r.skuKey}`}>
-                  <td className="px-2 py-2">
-                    <LinePill status={r.status} />
-                    <p className="mt-1 text-[var(--color-muted)]">{r.detail}</p>
-                  </td>
-                  <td className="px-2 py-2">
-                    {r.quoteLine
-                      ? `${r.quoteLine.sku} · ${r.quoteLine.qty} @ $${r.quoteLine.unitPriceUsd.toFixed(2)}`
-                      : "-"}
-                  </td>
-                  <td className="px-2 py-2">
-                    {r.invoiceLine
-                      ? `${r.invoiceLine.sku} · ${r.invoiceLine.qty} @ $${r.invoiceLine.unitPriceUsd.toFixed(2)}`
-                      : "-"}
-                  </td>
-                  <td className="px-2 py-2 text-right font-mono-ui">{formatDeltaCell(r.deltaUsd)}</td>
+        <>
+          <div
+            className="space-y-3 md:hidden"
+            data-testid="line-comparison-cards"
+            aria-label="Line comparison"
+          >
+            {pair.summary.rows.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-lg border border-[var(--color-line)] bg-white p-3 text-xs"
+                data-testid={`line-row-${r.skuKey}`}
+              >
+                <LinePill status={r.status} />
+                <p className="mt-2 text-[var(--color-muted)]">{r.detail}</p>
+                <dl className="mt-2 space-y-1">
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Quote line</dt>
+                    <dd>
+                      {r.quoteLine
+                        ? `${r.quoteLine.sku} · ${r.quoteLine.qty} @ $${r.quoteLine.unitPriceUsd.toFixed(2)}`
+                        : "-"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Invoice line</dt>
+                    <dd>
+                      {r.invoiceLine
+                        ? `${r.invoiceLine.sku} · ${r.invoiceLine.qty} @ $${r.invoiceLine.unitPriceUsd.toFixed(2)}`
+                        : "-"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">Delta</dt>
+                    <dd className="font-mono-ui">{formatDeltaCell(r.deltaUsd)}</dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto rounded-lg border border-[var(--color-line)] md:block" data-testid="line-comparison-table">
+            <table className="w-full min-w-[640px] text-xs">
+              <thead className="bg-[var(--color-surface-soft)] text-left">
+                <tr>
+                  <th className="px-2 py-2">Status</th>
+                  <th className="px-2 py-2">Quote line</th>
+                  <th className="px-2 py-2">Invoice line</th>
+                  <th className="px-2 py-2 text-right">Delta</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {pair.summary.rows.map((r) => (
+                  <tr key={r.id} className="border-t border-[var(--color-line)]" data-testid={`line-row-${r.skuKey}`}>
+                    <td className="px-2 py-2">
+                      <LinePill status={r.status} />
+                      <p className="mt-1 text-[var(--color-muted)]">{r.detail}</p>
+                    </td>
+                    <td className="px-2 py-2">
+                      {r.quoteLine
+                        ? `${r.quoteLine.sku} · ${r.quoteLine.qty} @ $${r.quoteLine.unitPriceUsd.toFixed(2)}`
+                        : "-"}
+                    </td>
+                    <td className="px-2 py-2">
+                      {r.invoiceLine
+                        ? `${r.invoiceLine.sku} · ${r.invoiceLine.qty} @ $${r.invoiceLine.unitPriceUsd.toFixed(2)}`
+                        : "-"}
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono-ui">{formatDeltaCell(r.deltaUsd)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <div className="flex flex-wrap gap-2 border-t border-[var(--color-line)] pt-3" data-testid="invoice-actions">
@@ -543,7 +593,11 @@ function ComparisonPanel({
       ) : null}
 
       {pair.correctionDraft && !pair.correctionDraft.approved ? (
-        <div className="rounded-lg border border-[var(--color-line)] bg-white p-4 text-sm" data-testid="correction-email-draft">
+        <div
+          ref={draftRef}
+          className="rounded-lg border border-[var(--color-line)] bg-white p-4 text-sm scroll-mt-4"
+          data-testid="correction-email-draft"
+        >
           <p className="text-xs text-[var(--color-muted)]">Supplier email (draft)</p>
           <p className="mt-2 font-medium">To: {pair.correctionDraft.to}</p>
           <p className="font-medium">Subject: {pair.correctionDraft.subject}</p>
@@ -594,6 +648,7 @@ function AuditTable({
   unpairedInvoices: ReturnType<typeof buildInitialInvoiceMatchState>["unpaired"];
 }) {
   const recoveredLabel = `$${stats.overRecoveredUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const overchargeLabel = `${stats.overchargeCount} ($${stats.overchargeTotalUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
   return (
     <section className="space-y-4" data-testid="invoice-audit-view">
       <p className="text-xs text-[var(--color-muted)]">
@@ -601,7 +656,7 @@ function AuditTable({
       </p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Fully matched" value={String(stats.matched)} />
-        <Stat label="Overcharges found" value={String(stats.overchargeCount)} />
+        <Stat label="Overcharges found" value={overchargeLabel} />
         <Stat label="Overcharges recovered" value={recoveredLabel} />
         <Stat label="Est. hours saved" value={stats.hoursSaved} />
         <Stat label="Unpaired" value={String(stats.unpaired)} />
@@ -652,6 +707,7 @@ function AuditTable({
             <option value="overcharge">overcharge</option>
             <option value="exception">exception</option>
             <option value="unpaired">unpaired</option>
+            <option value="duplicate">duplicate</option>
           </select>
         </label>
       </div>

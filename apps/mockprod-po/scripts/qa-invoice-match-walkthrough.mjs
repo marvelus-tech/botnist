@@ -78,6 +78,13 @@ async function main() {
     await page.screenshot({ path: path.join(ARTIFACT_DIR, name) });
   }
 
+  async function snapCorrectionDraft(page, name) {
+    const draft = page.getByTestId("correction-email-draft");
+    await draft.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await draft.screenshot({ path: path.join(ARTIFACT_DIR, name) });
+  }
+
   await signIn(page);
   await enterRoute(page, "/invoice-match");
   await resetInvoice(page);
@@ -124,7 +131,7 @@ async function main() {
   await page.getByTestId("correction-email-draft").waitFor();
   const draftText = await page.getByTestId("correction-email-draft").innerText();
   const draftHasEdit = await page.getByTestId("edit-correction-email").isVisible();
-  await snap("invoice-demo5-correction-draft-1440.png");
+  await snapCorrectionDraft(page, "invoice-demo5-correction-draft-1440.png");
   await record(
     "correction-draft",
     "Draft email To/Subject/body + Edit",
@@ -156,6 +163,14 @@ async function main() {
 
   await page.getByRole("button", { name: "Presentation scenarios" }).click();
   await page.getByRole("button", { name: "ERP timeout" }).click();
+  const erpCopyTimeout = await page.getByTestId("erp-export-copy").innerText();
+  const exportEnabledTimeout = !(await page.getByTestId("invoice-export-erp").isDisabled());
+  await record(
+    "erp-timeout-setup",
+    "Partial export while B/C open",
+    /1 cleared invoice/i.test(erpCopyTimeout) && exportEnabledTimeout,
+    erpCopyTimeout.slice(0, 60),
+  );
   await page.getByTestId("invoice-export-erp").click();
   await page.getByTestId("invoice-erp-retry").waitFor();
   await snap("invoice-demo5-erp-timeout-1440.png");
@@ -174,7 +189,9 @@ async function main() {
     /Fully matched/i.test(audit) &&
       /Overcharges recovered/i.test(audit) &&
       /505\.00 under/i.test(audit) &&
-      auditRows >= 35 &&
+      /603\.00/.test(audit) &&
+      /needs pairing/i.test(audit) &&
+      auditRows === 40 &&
       (await page.getByTestId("audit-filter-month").isVisible()),
     `${auditRows} rows`,
   );
@@ -188,18 +205,19 @@ async function main() {
   await mobile.getByTestId("pair-card-pair-c").click();
   await mobile.getByTestId("action-request-correction").click();
   await mobile.getByTestId("correction-email-draft").waitFor();
-  await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-correction-draft-390.png") });
+  await snapCorrectionDraft(mobile, "invoice-demo5-correction-draft-390.png");
   await mobile.getByTestId("pair-card-pair-b").click();
-  await mobile.getByTestId("line-comparison-table").waitFor();
+  await mobile.getByTestId("line-comparison-cards").waitFor();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-pair-b-390.png") });
   step += 1;
   await mobile.screenshot({ path: path.join(OUT_DIR, `${String(step).padStart(2, "0")}-mobile-390.png`) });
+  const mobileCards = await mobile.getByTestId("line-comparison-cards").isVisible();
   results.push({
     step,
     name: "mobile-390",
-    expected: "Mobile pair B, no overflow",
-    actual: ov390.ok ? "ok" : ov390.reason,
-    status: ov390.ok ? "PASS" : "FAIL",
+    expected: "Mobile line cards, no overflow",
+    actual: ov390.ok && mobileCards ? "ok" : ov390.reason,
+    status: ov390.ok && mobileCards ? "PASS" : "FAIL",
     file: `${String(step).padStart(2, "0")}-mobile-390.png`,
   });
 

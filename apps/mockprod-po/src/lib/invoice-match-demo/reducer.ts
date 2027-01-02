@@ -1,4 +1,5 @@
 import { INVOICE_ERP_WRITE_AT } from "./dates";
+import { exportablePairs } from "./export-eligibility";
 import { pairById } from "./fixtures";
 import { supplierApEmail } from "./suppliers";
 import type { CorrectionEmailDraft, InvoiceMatchDemoState } from "./types";
@@ -146,7 +147,8 @@ function refreshPaymentHold(state: InvoiceMatchDemoState): InvoiceMatchDemoState
 }
 
 export function exportPayments(state: InvoiceMatchDemoState) {
-  if (state.pairs.some((p) => p.paymentHold && p.resolution === "pending")) {
+  const openPending = state.pairs.some((p) => p.paymentHold && p.resolution === "pending");
+  if (!state.erpSimulateTimeout && openPending) {
     return {
       ...state,
       erpPaymentStatus: "held" as const,
@@ -158,6 +160,24 @@ export function exportPayments(state: InvoiceMatchDemoState) {
       },
     };
   }
+  const cleared = exportablePairs(state);
+  if (cleared.length === 0) {
+    return {
+      ...state,
+      erpPaymentStatus: "held" as const,
+      erpDetail: "Cannot export while invoices are still on hold.",
+      banner: {
+        tone: "warn" as const,
+        title: "Payment export blocked",
+        detail: "Resolve or approve every open exception first.",
+      },
+    };
+  }
+  const partial = state.pairs.some((p) => p.paymentHold && p.resolution === "pending");
+  const clearedLabel =
+    cleared.length === 1
+      ? "Exporting 1 cleared invoice to Global Shop AP."
+      : `Exporting ${cleared.length} cleared invoices to Global Shop AP.`;
   if (state.erpSimulateTimeout) {
     return {
       ...state,
@@ -173,12 +193,16 @@ export function exportPayments(state: InvoiceMatchDemoState) {
   return {
     ...state,
     erpPaymentStatus: "exported" as const,
-    erpDetail: "Batch PAY-2027-0107 exported to Global Shop Solutions (simulated).",
+    erpDetail: partial
+      ? `${clearedLabel} Open exceptions were not included.`
+      : "Batch PAY-2027-0107 exported to Global Shop Solutions (simulated).",
     erpLastAtIso: INVOICE_ERP_WRITE_AT,
     banner: {
       tone: "success" as const,
-      title: "Payments exported",
-      detail: "Cleared invoices sent to ERP for posting.",
+      title: partial ? "Partial payment export" : "Payments exported",
+      detail: partial
+        ? clearedLabel.replace("Exporting", "Exported")
+        : "Cleared invoices sent to ERP for posting.",
     },
   };
 }

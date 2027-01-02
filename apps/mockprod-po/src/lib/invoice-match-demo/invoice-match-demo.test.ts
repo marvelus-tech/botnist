@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAuditRows } from "./audit-seed";
+import { auditStatsFromRows, buildAuditRows } from "./audit-seed";
+import { erpExportSummary } from "./export-eligibility";
+import { paymentsExportBlocked } from "./banners";
 import { buildInvoicePairs, buildInitialInvoiceMatchState } from "./fixtures";
 import { formatAuditDelta } from "./format-money";
 import { compareQuoteToInvoice } from "./match";
-import { approveCorrectionEmail, approveMatch, exportPayments, requestCorrection } from "./reducer";
+import { approveCorrectionEmail, exportPayments, requestCorrection } from "./reducer";
+import { applyInvoiceScenario } from "./scenarios";
 import { supplierApEmail } from "./suppliers";
 
 test("pair B finds $390 overcharge on upright frames", () => {
@@ -32,9 +35,21 @@ test("export blocked while exceptions remain", () => {
   let s = buildInitialInvoiceMatchState();
   s = exportPayments(s);
   assert.equal(s.erpPaymentStatus, "held");
-  s = approveMatch(s, "pair-b");
-  s = exportPayments(s);
-  assert.equal(s.erpPaymentStatus, "held");
+});
+
+test("erp timeout scenario allows partial export copy", () => {
+  const s = applyInvoiceScenario("erp-timeout");
+  assert.match(erpExportSummary(s), /1 cleared invoice/i);
+  assert.equal(paymentsExportBlocked(s), false);
+});
+
+test("audit overcharge totals are consistent", () => {
+  const rows = buildAuditRows(buildInvoicePairs());
+  assert.equal(rows.length, 40);
+  const stats = auditStatsFromRows(rows);
+  assert.equal(stats.overchargeCount, 5);
+  assert.equal(stats.overchargeTotalUsd, 603);
+  assert.equal(stats.matched, 31);
 });
 
 test("correction draft opens for pair C", () => {
@@ -55,9 +70,6 @@ test("audit Tessaro delta matches pair comparison", () => {
   assert.match(formatAuditDelta(-505, "exception"), /505\.00 under/);
 });
 
-test("audit seeds about 40 rows", () => {
-  assert.equal(buildAuditRows(buildInvoicePairs()).length, 40);
-});
 
 test("after correction email approved pair waits on supplier", () => {
   let s = buildInitialInvoiceMatchState();

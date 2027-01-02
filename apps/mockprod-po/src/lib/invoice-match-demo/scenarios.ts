@@ -11,13 +11,14 @@ export function applyInvoiceScenario(id: InvoicePresenterScenario): InvoiceMatch
       ...base,
       erpSimulateTimeout: true,
       erpPaymentStatus: "idle",
-      erpDetail: null,
+      erpDetail:
+        "Exporting 1 cleared invoice. Greer & Lowe and Tessaro still have open exceptions on hold.",
       banner: null,
-      pairs: base.pairs.map((p) => ({
-        ...p,
-        paymentHold: false,
-        resolution: "approved" as const,
-      })),
+      pairs: base.pairs.map((p) =>
+        p.id === "pair-a"
+          ? { ...p, paymentHold: false, resolution: "approved" as const }
+          : { ...p, paymentHold: true, resolution: "pending" as const },
+      ),
     };
   }
   if (id === "duplicate-focus") {

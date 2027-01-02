@@ -104,7 +104,7 @@ export interface AuditRow {
   invoiceNumber: string;
   poRef: string;
   periodMonth: string;
-  status: "matched" | "overcharge" | "exception" | "unpaired";
+  status: "matched" | "overcharge" | "exception" | "unpaired" | "duplicate";
   deltaUsd: number;
   resolved: boolean;
 }

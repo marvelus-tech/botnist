@@ -90,10 +90,17 @@ const pairCInvoice: SourceDocument = {
   dateLabel: "Jan 6, 2027",
   format: "tessaro_invoice",
   lines: [
-    { ...pairCQuote.lines[0]!, qty: 3 },
-    pairCQuote.lines[1]!,
-    { lineNo: 4, sku: "TS-PUMP-1", description: "Coolant sump pump rebuild kit", qty: 1, unit: "kit", unitPriceUsd: 385.0 },
-    pairCQuote.lines[2]!,
+    { ...pairCQuote.lines[0]!, qty: 3, lineNo: 1 },
+    { ...pairCQuote.lines[1]!, lineNo: 2 },
+    { ...pairCQuote.lines[2]!, lineNo: 3 },
+    {
+      lineNo: 4,
+      sku: "TS-PUMP-1",
+      description: "Coolant sump pump rebuild kit",
+      qty: 1,
+      unit: "kit",
+      unitPriceUsd: 385.0,
+    },
   ],
 };
 

@@ -1,3 +1,4 @@
+import { exportablePairs } from "./export-eligibility";
 import { formatDeltaSummary } from "./format-money";
 import type { InvoiceMatchDemoState, InvoicePair, UnpairedInvoice } from "./types";
 
@@ -63,5 +64,8 @@ export function contextualBanner(state: InvoiceMatchDemoState): ContextBanner | 
 }
 
 export function paymentsExportBlocked(state: InvoiceMatchDemoState): boolean {
+  if (state.erpSimulateTimeout) {
+    return exportablePairs(state).length === 0;
+  }
   return state.pairs.some((p) => p.paymentHold && p.resolution === "pending");
 }

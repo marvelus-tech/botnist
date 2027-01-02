@@ -12,6 +12,8 @@ export function formatDeltaSummary(deltaUsd: number): string {
 }
 
 export function formatAuditDelta(deltaUsd: number, status: string): string {
-  if (status === "unpaired" || status === "matched") return deltaUsd === 0 ? "matched" : formatDeltaSummary(deltaUsd);
+  if (status === "unpaired") return "needs pairing";
+  if (status === "duplicate") return "-";
+  if (status === "matched" && deltaUsd === 0) return "matched";
   return formatDeltaSummary(deltaUsd);
 }
