@@ -1,14 +1,17 @@
-# Platform demo (Demo 6) — QA report (consolidation fix)
+# Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-hz9vl6jjr-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `7e9e03f`  
+**Preview:** https://oakmere-4567ce5l1-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `4f101d8`  
 **Playwright:** **12/12 PASS**
 
-## Recaptured @ 1440
-- `platform-demo6-consolidation-1440.png` — table **Totals** $4,730 / $2,400; summary **$2,330/mo**, **12 months**, year 1 **-$540**, year 2 **+$27,420**, year 3 **+$55,380**
-- `platform-demo6-search-kessler-dana-1440.png` — includes **SO-10492** freight quote
+## Visual polish (all demos)
+- Inter 14px UI, cool-neutral `#f3f5f8` app background, white `ui-card` surfaces, lucide **sidebar** (desktop) / drawer (mobile)
+- Status pills, primary/secondary buttons, data tables with zebra/hover, consolidation KPI strip + before/after bar
 
-## Code
-- `consolidationMath()` sums `LICENSE_BEFORE` / `LICENSE_AFTER`; payback `Math.round(upfront / monthlySave)`; year *n* = `12*n*savings - upfront`
-- Unit test locks summary ↔ row totals (4730 / 2400 / 2330 / 12 / -540 / 27420 / 55380)
-- Before stack includes **FreightView $890/mo** (with the eight other licence lines → $4,730 total)
+## Demo 6 captures @ 1440 / 390
+- `platform-demo6-home-dana-1440.png`, `platform-demo6-search-kessler-dana-1440.png`, `platform-demo6-consolidation-1440.png`, `platform-demo6-home-390.png`
+
+## Demo 1–5 hero @ 1440
+- `demo1-pipeline-hero-1440.png` … `demo5-invoice-hero-hero-1440.png`
+
+Run: `BASE_URL=… VERCEL_SHARE=… npm run qa:platform` and `npm run capture:demo-heroes`
