@@ -47,11 +47,13 @@ async function main() {
 
   await page.getByTestId("platform-tab-consolidation").click();
   await page.getByTestId("platform-consolidation").waitFor({ timeout: 30_000 });
+  await page.waitForFunction(() => document.body.dataset.platformView === "consolidation");
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "ui1-consolidation-1440.png") });
   console.log("saved ui1-consolidation-1440.png");
 
   await page.getByTestId("platform-tab-systems").click();
   await page.getByTestId("platform-systems").waitFor({ timeout: 30_000 });
+  await page.waitForFunction(() => document.body.dataset.platformView === "systems");
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "ui1-systems-1440.png") });
   console.log("saved ui1-systems-1440.png");
 

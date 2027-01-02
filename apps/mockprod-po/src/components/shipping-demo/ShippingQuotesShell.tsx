@@ -136,6 +136,7 @@ export function ShippingQuotesShell() {
   useRegisterDemoOptions({
     presenterOpen: presenter,
     onTogglePresenter: togglePresenter,
+    presenterTestId: "shipping-presenter-toggle",
     onReset: () => void resetDemo(),
     resetDisabled: resetting,
     resetTestId: "shipping-reset-demo",

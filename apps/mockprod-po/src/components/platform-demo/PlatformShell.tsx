@@ -99,6 +99,7 @@ export function PlatformShell() {
   }, [state]);
 
   useEffect(() => {
+    document.body.dataset.platformView = state.view;
     window.dispatchEvent(new CustomEvent("platform-demo-view", { detail: state.view }));
   }, [state.view]);
 

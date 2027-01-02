@@ -134,6 +134,8 @@ export function InvoiceMatchShell() {
   useRegisterDemoOptions({
     presenterOpen: presenter,
     onTogglePresenter: togglePresenter,
+    presenterTestId: "invoice-presenter-toggle",
+    resetTestId: "invoice-reset-demo",
     onReset: () => void resetDemo(),
     resetDisabled: resetting,
     scenarios: presenter

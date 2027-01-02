@@ -228,19 +228,19 @@ async function main() {
 
   await page.getByTestId("qc-photos-page").waitFor();
   const nav1024 = await assertNavNoOverlap(page);
-  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.setViewportSize({ width: 1023, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   await page.waitForFunction(() => {
-    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
-    return !q || q.getBoundingClientRect().width < 2;
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    return !nav || nav.getBoundingClientRect().width < 2;
   });
   const navAt1024 = await assertNavNoOverlap(page);
   const row1024 = await assertNavSingleRow(page);
   const vp1024 = await assertNavInViewport(page);
   await record(
     page,
-    "nav-1024",
-    "Single-row nav in viewport at 1024",
+    "nav-1023",
+    "Mobile shell without desktop sidebar at 1023",
     navAt1024.ok && row1024.ok && vp1024.ok,
     navAt1024.ok && row1024.ok && vp1024.ok
       ? "ok"
@@ -250,8 +250,8 @@ async function main() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(withShare("/qc-photos"), { waitUntil: "networkidle" });
   await page.waitForFunction(() => {
-    const q = document.querySelector('[data-testid="app-nav-primary"] a[href="/queue"]');
-    return q && q.getBoundingClientRect().width > 2;
+    const nav = document.querySelector('[data-testid="app-nav"]');
+    return nav && nav.getBoundingClientRect().width > 2;
   });
   const row1440 = await assertNavSingleRow(page);
   await record(page, "nav-1440", "Single-row nav at 1440", row1440.ok, row1440.reason);

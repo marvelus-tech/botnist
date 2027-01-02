@@ -180,6 +180,7 @@ export function VendorOrdersShell() {
   useRegisterDemoOptions({
     presenterOpen: presenter,
     onTogglePresenter: togglePresenter,
+    presenterTestId: "vendor-presenter-toggle",
     onReset: () => void resetDemo(),
     resetDisabled: resetting,
     resetTestId: "vendor-reset-demo",
