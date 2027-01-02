@@ -40,7 +40,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main
-        className="mx-auto w-full max-w-[var(--max-content)] flex-1 px-[var(--space-page)] py-8"
+        className="mx-auto w-full max-w-[var(--max-content)] flex-1 overflow-x-hidden px-[var(--space-page)] py-8"
         style={{ maxWidth: "var(--max-content)" }}
       >
         <div className="mb-6">

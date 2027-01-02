@@ -21,7 +21,23 @@ export function setView(
 }
 
 export function selectPair(state: InvoiceMatchDemoState, pairId: string): InvoiceMatchDemoState {
-  return { ...state, selectedPairId: pairId, view: "comparison" as const };
+  return {
+    ...state,
+    selectedPairId: pairId,
+    view: "comparison" as const,
+    unpairedFocus: false,
+    banner: null,
+  };
+}
+
+export function focusUnpairedInbox(state: InvoiceMatchDemoState): InvoiceMatchDemoState {
+  return {
+    ...state,
+    selectedPairId: null,
+    unpairedFocus: true,
+    view: "inbox" as const,
+    banner: null,
+  };
 }
 
 export function approveMatch(state: InvoiceMatchDemoState, pairId: string) {

@@ -5,7 +5,7 @@ export type InvoicePresenterScenario = "baseline" | "erp-timeout" | "duplicate-f
 
 export function applyInvoiceScenario(id: InvoicePresenterScenario): InvoiceMatchDemoState {
   const base = buildInitialInvoiceMatchState();
-  if (id === "baseline") return base;
+  if (id === "baseline") return { ...base, unpairedFocus: false, banner: null };
   if (id === "erp-timeout") {
     return {
       ...base,

@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DocumentPreview } from "@/components/invoice-match-demo/DocumentPreview";
+import { contextualBanner, paymentsExportBlocked } from "@/lib/invoice-match-demo/banners";
 import {
   DEMO_SITE_LABEL,
   INVOICE_MATCH_DEMO_STORAGE_KEY,
   INVOICE_MATCH_PRESENTER_KEY,
 } from "@/lib/invoice-match-demo/constants";
 import { formatDemoDateTime } from "@/lib/invoice-match-demo/dates";
+import { formatDeltaCell, formatDeltaSummary } from "@/lib/invoice-match-demo/format-money";
 import { buildInitialInvoiceMatchState, pairById } from "@/lib/invoice-match-demo/fixtures";
 import {
   acceptDifference,
@@ -15,6 +17,7 @@ import {
   approveMatch,
   confirmUnpairedPairing,
   exportPayments,
+  focusUnpairedInbox,
   rejectPair,
   requestCorrection,
   retryErpExport,
@@ -55,7 +58,7 @@ export function InvoiceMatchShell() {
   const [state, setState] = useState(() => buildInitialInvoiceMatchState());
   const [presenter, setPresenter] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [acceptReason, setAcceptReason] = useState("Variance within VP approval for rack project.");
+  const [acceptReason, setAcceptReason] = useState("");
 
   useEffect(() => {
     const raw = sessionStorage.getItem(INVOICE_MATCH_DEMO_STORAGE_KEY);
@@ -74,6 +77,11 @@ export function InvoiceMatchShell() {
   }, [state]);
 
   const selected = useMemo(() => pairById(state, state.selectedPairId), [state]);
+  const displayBanner = useMemo(
+    () => state.banner ?? contextualBanner(state),
+    [state],
+  );
+  const exportBlocked = useMemo(() => paymentsExportBlocked(state), [state]);
 
   const auditStats = useMemo(() => {
     const matched = state.auditRows.filter((r) => r.status === "matched").length;
@@ -95,9 +103,9 @@ export function InvoiceMatchShell() {
   }, []);
 
   return (
-    <div className="space-y-6" data-testid="invoice-match-page">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div className="min-w-0 w-full max-w-full space-y-6 overflow-x-hidden" data-testid="invoice-match-page">
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <p className="font-mono-ui text-xs text-[var(--color-muted)]">{DEMO_SITE_LABEL}</p>
           <h1 className="font-display text-3xl text-[var(--color-ink)]">Invoice checks</h1>
           <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted)]">
@@ -142,19 +150,19 @@ export function InvoiceMatchShell() {
         </div>
       ) : null}
 
-      {state.banner ? (
+      {displayBanner ? (
         <div
           data-testid="invoice-match-banner"
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            state.banner.tone === "warn"
+          className={`min-w-0 rounded-lg border px-4 py-3 text-sm ${
+            displayBanner.tone === "warn"
               ? "border-[var(--color-gold)]/50 bg-[var(--color-gold-soft)]"
-              : state.banner.tone === "success"
+              : displayBanner.tone === "success"
                 ? "border-[var(--color-success)]/40 bg-[var(--color-success-soft)]"
                 : "border-[var(--color-line)] bg-white"
           }`}
         >
-          <p className="font-medium">{state.banner.title}</p>
-          <p className="mt-1 text-[var(--color-muted)]">{state.banner.detail}</p>
+          <p className="font-medium break-words">{displayBanner.title}</p>
+          <p className="mt-1 break-words text-[var(--color-muted)]">{displayBanner.detail}</p>
         </div>
       ) : null}
 
@@ -171,17 +179,21 @@ export function InvoiceMatchShell() {
       </div>
 
       <div
-        className="rounded-lg border border-[var(--color-line)] bg-white px-4 py-3 text-sm"
+        className="min-w-0 rounded-lg border border-[var(--color-line)] bg-white px-4 py-3 text-sm"
         data-testid="erp-payment-bar"
       >
         <p className="font-medium">Payment export</p>
-        <p className="mt-1 text-[var(--color-muted)]">
-          {state.erpDetail ?? "Export cleared invoices to Global Shop AP."}
+        <p className="mt-1 break-words text-[var(--color-muted)]">
+          {exportBlocked
+            ? "AP export on hold until invoice exceptions are cleared."
+            : (state.erpDetail ?? "Export cleared invoices to Global Shop AP.")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            className="demo-cta rounded-lg px-3 py-1.5 text-xs"
+            className={exportBlocked ? "demo-cta-secondary rounded-lg px-3 py-1.5 text-xs opacity-60" : "demo-cta rounded-lg px-3 py-1.5 text-xs"}
+            disabled={exportBlocked}
+            title={exportBlocked ? "Resolve open invoice exceptions first" : undefined}
             onClick={() => setState((s) => exportPayments(s))}
             data-testid="invoice-export-erp"
           >
@@ -203,8 +215,8 @@ export function InvoiceMatchShell() {
       {state.view === "audit" ? <AuditTable state={state} stats={auditStats} /> : null}
 
       {state.view !== "audit" ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
-          <aside className="space-y-3" data-testid="invoice-inbox">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,340px)_1fr]">
+          <aside className="min-w-0 space-y-3" data-testid="invoice-inbox">
             <h2 className="font-display text-lg">Quote and invoice pairs</h2>
             {state.pairs.map((p) => (
               <PairCard
@@ -215,12 +227,22 @@ export function InvoiceMatchShell() {
               />
             ))}
             {state.unpaired.map((u) => (
-              <div key={u.id} className="rounded-lg border border-dashed border-[var(--color-line)] p-3 text-xs">
-                <p className="font-medium">{u.supplierName}</p>
+              <div
+                key={u.id}
+                className="min-w-0 rounded-lg border border-dashed border-[var(--color-line)] p-3 text-xs"
+              >
+                <button
+                  type="button"
+                  className="w-full text-left"
+                  onClick={() => setState((s) => focusUnpairedInbox(s))}
+                  data-testid="unpaired-inbox-focus"
+                >
+                <p className="font-medium break-words">{u.supplierName}</p>
                 <p className="text-[var(--color-muted)]">
                   {u.invoiceNumber} · ${u.amountUsd.toFixed(2)} · needs pairing
                 </p>
                 <p className="mt-2 text-[var(--color-muted)]">Candidates: {u.candidatePoRefs.join(", ")}</p>
+                </button>
                 <button
                   type="button"
                   className="demo-link mt-2"
@@ -237,6 +259,7 @@ export function InvoiceMatchShell() {
 
           {selected ? (
             <ComparisonPanel
+              key={selected.id}
               pair={selected}
               acceptReason={acceptReason}
               onAcceptReason={setAcceptReason}
@@ -298,7 +321,7 @@ function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boole
       type="button"
       onClick={onSelect}
       data-testid={`pair-card-${pair.id}`}
-      className={`w-full rounded-lg border p-3 text-left text-xs transition ${
+      className={`w-full max-w-full rounded-lg border p-3 text-left text-xs transition ${
         active ? "border-[var(--color-success)] bg-[var(--color-success-soft)]/40" : "border-[var(--color-line)] bg-white hover:bg-[var(--color-surface-soft)]"
       }`}
     >
@@ -311,7 +334,7 @@ function PairCard({ pair, active, onSelect }: { pair: InvoicePair; active: boole
       ) : (
         <p className="mt-2">
           {pair.summary.matchedCount} match · {pair.summary.issueCount} exception
-          {pair.summary.totalDeltaUsd !== 0 ? ` · $${pair.summary.totalDeltaUsd.toFixed(2)} delta` : ""}
+          {pair.summary.totalDeltaUsd !== 0 ? ` · ${formatDeltaSummary(pair.summary.totalDeltaUsd)}` : ""}
         </p>
       )}
       {pair.duplicateInvoiceNumber ? (
@@ -340,8 +363,11 @@ function ComparisonPanel({
   onRequestCorrection: () => void;
   onApproveEmail: () => void;
 }) {
+  const [showAcceptReason, setShowAcceptReason] = useState(false);
+  const cleanPair = pair.summary.allMatched;
+
   return (
-    <section className="space-y-4" data-testid="invoice-comparison">
+    <section className="min-w-0 space-y-4" data-testid="invoice-comparison">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-xl">
@@ -358,10 +384,10 @@ function ComparisonPanel({
 
       {pair.quoteRevision ? (
         <div className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-soft)] px-3 py-2 text-xs" data-testid="quote-revision">
-          <p className="font-medium">
-            Baseline {pair.quoteRevision.version} · approved {pair.quoteRevision.approvedAtLabel}
+          <p className="text-[var(--color-ink)]">
+            Checked against {pair.quoteRevision.version}, approved {pair.quoteRevision.approvedAtLabel} by{" "}
+            {pair.quoteRevision.approvedBy}. {pair.quoteRevision.note}
           </p>
-          <p className="text-[var(--color-muted)]">Approved by {pair.quoteRevision.approvedBy}. {pair.quoteRevision.note}</p>
         </div>
       ) : null}
 
@@ -403,9 +429,7 @@ function ComparisonPanel({
                       ? `${r.invoiceLine.sku} · ${r.invoiceLine.qty} @ $${r.invoiceLine.unitPriceUsd.toFixed(2)}`
                       : "-"}
                   </td>
-                  <td className="px-2 py-2 text-right font-mono-ui">
-                    {r.deltaUsd === 0 ? "-" : `${r.deltaUsd > 0 ? "+" : ""}$${r.deltaUsd.toFixed(2)}`}
-                  </td>
+                  <td className="px-2 py-2 text-right font-mono-ui">{formatDeltaCell(r.deltaUsd)}</td>
                 </tr>
               ))}
             </tbody>
@@ -414,28 +438,75 @@ function ComparisonPanel({
       )}
 
       <div className="flex flex-wrap gap-2 border-t border-[var(--color-line)] pt-3" data-testid="invoice-actions">
-        <button type="button" className="demo-cta rounded-lg px-3 py-1.5 text-xs" onClick={onApprove} data-testid="action-approve-match">
-          Approve match
-        </button>
-        <button type="button" className="demo-cta-secondary rounded-lg px-3 py-1.5 text-xs" onClick={onAccept} data-testid="action-accept-diff">
+        {cleanPair ? (
+          <button
+            type="button"
+            className="demo-cta rounded-lg px-3 py-1.5 text-xs"
+            onClick={onApprove}
+            data-testid="action-approve-match"
+          >
+            Approve match
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="demo-cta-secondary rounded-lg px-3 py-1.5 text-xs"
+            onClick={onApprove}
+            data-testid="action-approve-match"
+          >
+            Approve match
+          </button>
+        )}
+        <button
+          type="button"
+          className="demo-cta-secondary rounded-lg px-3 py-1.5 text-xs"
+          onClick={() => setShowAcceptReason(true)}
+          data-testid="action-accept-diff"
+        >
           Accept difference
         </button>
-        <button type="button" className="demo-cta-secondary rounded-lg px-3 py-1.5 text-xs" onClick={onRequestCorrection} data-testid="action-request-correction">
-          Request corrected invoice
-        </button>
+        {!cleanPair ? (
+          <button
+            type="button"
+            className="demo-cta rounded-lg px-3 py-1.5 text-xs"
+            onClick={onRequestCorrection}
+            data-testid="action-request-correction"
+          >
+            Request corrected invoice
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="demo-cta-secondary rounded-lg px-3 py-1.5 text-xs"
+            onClick={onRequestCorrection}
+            data-testid="action-request-correction"
+          >
+            Request corrected invoice
+          </button>
+        )}
         <button type="button" className="demo-link px-2 py-1.5 text-xs" onClick={onReject}>
           Reject
         </button>
       </div>
 
-      <label className="block text-xs text-[var(--color-muted)]">
-        Reason for accepting a difference
-        <input
-          className="mt-1 w-full max-w-md rounded border border-[var(--color-line)] px-2 py-1 text-[var(--color-ink)]"
-          value={acceptReason}
-          onChange={(e) => onAcceptReason(e.target.value)}
-        />
-      </label>
+      {showAcceptReason ? (
+        <label className="block text-xs text-[var(--color-muted)]" data-testid="accept-diff-reason">
+          Reason for accepting a difference
+          <input
+            className="mt-1 w-full max-w-md rounded border border-[var(--color-line)] px-2 py-1 text-[var(--color-ink)]"
+            value={acceptReason}
+            placeholder="e.g. VP signed off on freight surcharge"
+            onChange={(e) => onAcceptReason(e.target.value)}
+          />
+          <button
+            type="button"
+            className="demo-cta-secondary mt-2 rounded-lg px-3 py-1.5 text-xs"
+            onClick={onAccept}
+          >
+            Save acceptance
+          </button>
+        </label>
+      ) : null}
 
       {pair.correctionDraft && !pair.correctionDraft.approved ? (
         <div className="rounded-lg border border-[var(--color-line)] bg-white p-4 text-sm" data-testid="correction-email-draft">

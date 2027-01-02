@@ -131,5 +131,6 @@ export interface InvoiceMatchDemoState {
   erpLastAtIso: string | null;
   erpSimulateTimeout: boolean;
   banner: { tone: "info" | "warn" | "success"; title: string; detail: string } | null;
+  unpairedFocus: boolean;
   pairingPromptPairId: string | null;
 }

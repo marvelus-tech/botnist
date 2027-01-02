@@ -44,6 +44,14 @@ async function enterRoute(page, pathname) {
   }
 }
 
+async function assertNoHorizontalOverflow(page) {
+  return page.evaluate(() => {
+    const doc = document.documentElement;
+    const overflow = doc.scrollWidth - doc.clientWidth;
+    return { ok: overflow <= 2, reason: overflow > 2 ? `overflow ${overflow}px` : "ok" };
+  });
+}
+
 async function resetInvoice(page) {
   await page.evaluate(async () => {
     await fetch("/api/invoice-match-demo/reset", { method: "POST" });
@@ -79,7 +87,15 @@ async function main() {
   const inbox = await page.getByTestId("invoice-inbox").isVisible();
   await snap("invoice-demo5-landing-1440.png");
   await snap("invoice-demo5-inbox-1440.png");
-  await record("inbox-1440", "Inbox with pairs", inbox, inbox ? "ok" : "missing");
+  const ov1440 = await assertNoHorizontalOverflow(page);
+  await record("inbox-1440", "Inbox with pairs", inbox && ov1440.ok, ov1440.ok ? "ok" : ov1440.reason);
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByTestId("invoice-match-page").waitFor();
+  const ov1024 = await assertNoHorizontalOverflow(page);
+  await record("layout-1024", "No horizontal overflow", ov1024.ok, ov1024.reason);
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.getByTestId("pair-card-pair-b").click();
   await page.getByTestId("invoice-comparison").waitFor();
@@ -94,9 +110,15 @@ async function main() {
 
   await page.getByTestId("pair-card-pair-c").click();
   await page.getByTestId("quote-revision").waitFor();
+  const cBanner = await page.getByTestId("invoice-match-banner").innerText();
   const cText = await page.getByTestId("invoice-comparison").innerText();
   await snap("invoice-demo5-pair-c-1440.png");
-  await record("pair-c-exception", "Rev 2 + extra line", /Rev 2/i.test(cText) && /Not on quote/i.test(cText), "ok");
+  await record(
+    "pair-c-exception",
+    "Rev 2 + Tessaro banner",
+    /Checked against Rev 2/i.test(cText) && /under/i.test(cBanner) && /Not on quote/i.test(cText),
+    cBanner.slice(0, 60),
+  );
 
   await page.getByTestId("action-request-correction").click();
   await page.getByTestId("correction-email-draft").waitFor();
@@ -108,8 +130,9 @@ async function main() {
   await record("correction-outbox", "Approved supplier draft", /INV-TP-7712/i.test(outbox), outbox.slice(0, 60));
 
   const hold = await page.getByTestId("erp-payment-bar").innerText();
+  const exportDisabled = await page.getByTestId("invoice-export-erp").isDisabled();
   await snap("invoice-demo5-payment-hold-1440.png");
-  await record("payment-hold", "Hold copy visible", /hold/i.test(hold), hold.slice(0, 50));
+  await record("payment-hold", "Hold + disabled export", /hold/i.test(hold) && exportDisabled, hold.slice(0, 50));
 
   await page.getByRole("button", { name: "Presentation scenarios" }).click();
   await page.getByRole("button", { name: "ERP timeout" }).click();
@@ -130,6 +153,7 @@ async function main() {
   await signIn(mobile);
   await enterRoute(mobile, "/invoice-match");
   await mobile.getByTestId("invoice-match-page").waitFor();
+  const ov390 = await assertNoHorizontalOverflow(mobile);
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-inbox-390.png") });
   await mobile.getByTestId("pair-card-pair-b").click();
   await mobile.getByTestId("line-comparison-table").waitFor();
@@ -139,9 +163,9 @@ async function main() {
   results.push({
     step,
     name: "mobile-390",
-    expected: "Mobile pair B",
-    actual: "ok",
-    status: "PASS",
+    expected: "Mobile pair B, no overflow",
+    actual: ov390.ok ? "ok" : ov390.reason,
+    status: ov390.ok ? "PASS" : "FAIL",
     file: `${String(step).padStart(2, "0")}-mobile-390.png`,
   });
 

@@ -142,7 +142,7 @@ export function buildInvoicePairs(): InvoicePair[] {
         version: "Rev 2",
         approvedAtLabel: "Jan 5, 2027 · 2:14 PM",
         approvedBy: "Alex Mercer",
-        note: "Compared to Rev 2 (soft jaw material change). Rev 1 omitted.",
+        note: "Rev 1 is superseded (soft jaw material change).",
       },
       duplicateInvoiceNumber: null,
       scannedAtIso: "2027-01-07T10:06:00-05:00",
@@ -183,11 +183,8 @@ export function buildInitialInvoiceMatchState(): InvoiceMatchDemoState {
     erpDetail: "AP export on hold until invoice exceptions are cleared.",
     erpLastAtIso: null,
     erpSimulateTimeout: false,
-    banner: {
-      tone: "warn",
-      title: "$390 overcharge on Greer & Lowe · PO-8820",
-      detail: "Three lines match. Upright frame unit price is $39 high on each of 10 frames.",
-    },
+    banner: null,
+    unpairedFocus: false,
     pairingPromptPairId: null,
   };
 }
