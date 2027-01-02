@@ -7,7 +7,18 @@ export function applyInvoiceScenario(id: InvoicePresenterScenario): InvoiceMatch
   const base = buildInitialInvoiceMatchState();
   if (id === "baseline") return base;
   if (id === "erp-timeout") {
-    return { ...base, erpSimulateTimeout: true, erpPaymentStatus: "idle", erpDetail: null };
+    return {
+      ...base,
+      erpSimulateTimeout: true,
+      erpPaymentStatus: "idle",
+      erpDetail: null,
+      banner: null,
+      pairs: base.pairs.map((p) => ({
+        ...p,
+        paymentHold: false,
+        resolution: "approved" as const,
+      })),
+    };
   }
   if (id === "duplicate-focus") {
     return { ...base, selectedPairId: "pair-b", view: "comparison" };

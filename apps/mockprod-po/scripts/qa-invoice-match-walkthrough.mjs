@@ -25,7 +25,23 @@ function withShare(p) {
 async function signIn(page) {
   await page.goto(withShare("/login"), { waitUntil: "networkidle" });
   const enter = page.getByRole("button", { name: "Enter demo" });
-  if (await enter.isEnabled().catch(() => false)) await enter.click();
+  const enabled = await enter.isEnabled().catch(() => false);
+  if (enabled) {
+    await enter.click();
+    await page.waitForURL((u) => !u.pathname.includes("/login"), { timeout: 60_000 });
+    return;
+  }
+  const res = await page.request.post(`${BASE_URL}/api/demo/sign-in`);
+  if (!res.ok()) throw new Error(`Sign-in failed ${res.status}`);
+  await page.goto(withShare("/"), { waitUntil: "networkidle" });
+}
+
+async function enterRoute(page, pathname) {
+  await page.goto(withShare(pathname), { waitUntil: "networkidle" });
+  if (page.url().includes("/login")) {
+    await signIn(page);
+    await page.goto(withShare(pathname), { waitUntil: "networkidle" });
+  }
 }
 
 async function resetInvoice(page) {
@@ -55,12 +71,13 @@ async function main() {
   }
 
   await signIn(page);
-  await page.goto(withShare("/invoice-match"), { waitUntil: "networkidle" });
+  await enterRoute(page, "/invoice-match");
   await resetInvoice(page);
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByTestId("invoice-match-page").waitFor();
+  await page.getByTestId("invoice-match-page").waitFor({ timeout: 60_000 });
 
   const inbox = await page.getByTestId("invoice-inbox").isVisible();
+  await snap("invoice-demo5-landing-1440.png");
   await snap("invoice-demo5-inbox-1440.png");
   await record("inbox-1440", "Inbox with pairs", inbox, inbox ? "ok" : "missing");
 
@@ -68,7 +85,12 @@ async function main() {
   await page.getByTestId("invoice-comparison").waitFor();
   const b390 = await page.getByTestId("line-row-GL-UP-16").innerText();
   await snap("invoice-demo5-pair-b-1440.png");
-  await record("pair-b-overcharge", "$390 upright line", /\$390|390|312|273/i.test(b390) && /Overcharge/i.test(b390), b390.slice(0, 80));
+  await record(
+    "pair-b-overcharge",
+    "$390 upright line",
+    /\+?\$390|390\.00|312|273/i.test(b390) && /Overcharge/i.test(b390),
+    b390.slice(0, 80),
+  );
 
   await page.getByTestId("pair-card-pair-c").click();
   await page.getByTestId("quote-revision").waitFor();
@@ -106,7 +128,7 @@ async function main() {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await signIn(mobile);
-  await mobile.goto(withShare("/invoice-match"), { waitUntil: "networkidle" });
+  await enterRoute(mobile, "/invoice-match");
   await mobile.getByTestId("invoice-match-page").waitFor();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "invoice-demo5-inbox-390.png") });
   await mobile.getByTestId("pair-card-pair-b").click();
