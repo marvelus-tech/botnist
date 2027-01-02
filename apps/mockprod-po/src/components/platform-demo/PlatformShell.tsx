@@ -187,9 +187,24 @@ export function PlatformShell() {
       {state.view === "search" ? (
         <section className="space-y-4" data-testid="platform-search-view">
           <h2 className="font-display text-xl">Find anything</h2>
-          <p className="text-sm text-[var(--color-muted)]">
-            Query: <span className="font-mono-ui">{state.searchQuery || "(empty)"}</span>
-          </p>
+          <form
+            className="flex max-w-xl flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              setState((s) => setSearchQuery(s, String(fd.get("q") ?? "")));
+            }}
+          >
+            <input
+              name="q"
+              defaultValue={state.searchQuery}
+              className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+              data-testid="platform-global-search-input"
+            />
+            <button type="submit" className="demo-cta-secondary rounded-lg px-3 py-2 text-sm">
+              Search
+            </button>
+          </form>
           {hits.length === 0 ? (
             <div
               data-testid="platform-search-empty"

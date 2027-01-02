@@ -114,8 +114,9 @@ async function main() {
   await record("approvals", "Audit trail", /Dana Reeves/i.test(audit) && /Tessaro/i.test(audit), "ok");
 
   await page.getByTestId("platform-tab-search").click();
+  await page.getByTestId("platform-search-view").waitFor();
   await page.getByTestId("platform-global-search-input").fill("zzznomatch");
-  await page.getByTestId("platform-global-search-input").press("Enter");
+  await page.getByRole("button", { name: "Search" }).click();
   await page.getByTestId("platform-search-empty").waitFor();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
