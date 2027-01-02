@@ -76,6 +76,10 @@ async function main() {
     await page.screenshot({ path: path.join(ARTIFACT_DIR, name) });
   }
 
+  await page.goto(withShare("/login"), { waitUntil: "networkidle" });
+  await page.locator(".brand-lockup").first().waitFor({ timeout: 60_000 });
+  await snap("platform-demo-login-1440.png");
+
   await signIn(page);
   await enterRoute(page, "/workspace");
   await resetPlatform(page);

@@ -12,6 +12,6 @@
 - `platform-demo6-home-dana-1440.png`, `platform-demo6-search-kessler-dana-1440.png`, `platform-demo6-consolidation-1440.png`, `platform-demo6-home-390.png`
 
 ## Demo 1–5 hero @ 1440
-- `demo1-pipeline-hero-1440.png` … `demo5-invoice-hero-hero-1440.png`
+- `demo1-pipeline-hero-1440.png` through `demo5-invoice-hero-1440.png`
 
 Run: `BASE_URL=… VERCEL_SHARE=… npm run qa:platform` and `npm run capture:demo-heroes`

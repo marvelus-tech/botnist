@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLockup } from "@/components/brand/BrandLockup";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
@@ -87,7 +88,7 @@ export function AppSidebar() {
         aria-label="Main navigation"
       >
         <Link href="/" className="ui-brand-block">
-          <span className="ui-brand-wordmark">BOTNIST</span>
+          <BrandLockup size="header" />
           <span className="ui-brand-sub">Oakmere demo</span>
         </Link>
         <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">{navBody}</nav>
@@ -103,8 +104,8 @@ export function AppSidebar() {
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
-        <Link href="/" className="ui-brand-wordmark text-base">
-          BOTNIST
+        <Link href="/" className="shrink-0">
+          <BrandLockup size="header" />
         </Link>
       </div>
 
