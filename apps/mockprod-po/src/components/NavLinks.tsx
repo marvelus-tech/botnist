@@ -15,6 +15,7 @@ const primaryNav = [
 const queueNav = { href: "/queue", label: "Queue" } as const;
 
 const moreNav = [
+  { href: "/workspace", label: "Start page" },
   { href: "/outbox", label: "Outbox" },
   { href: "/erp", label: "ERP" },
   { href: "/crm", label: "CRM" },

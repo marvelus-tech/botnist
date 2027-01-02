@@ -1,0 +1,82 @@
+export type PlatformRoleId = "dana_purchasing" | "alex_shop" | "jordan_accounts" | "morgan_owner";
+
+export type PlatformView =
+  | "home"
+  | "search"
+  | "systems"
+  | "consolidation"
+  | "checklist"
+  | "approvals";
+
+export interface PlatformPersona {
+  id: PlatformRoleId;
+  label: string;
+  firstName: string;
+  title: string;
+  canApprove: boolean;
+  canSeePricing: boolean;
+  canSeeConsolidation: boolean;
+}
+
+export interface TaskTile {
+  id: string;
+  label: string;
+  count: number;
+  href: string;
+  demoNumber: number;
+  roles: PlatformRoleId[];
+}
+
+export interface SearchHit {
+  id: string;
+  kind: "customer" | "order" | "job" | "po" | "invoice" | "photo" | "claim";
+  title: string;
+  subtitle: string;
+  href: string;
+  queryTokens: string[];
+}
+
+export type SyncStatus = "ok" | "stale" | "failed";
+
+export interface ConnectedSystem {
+  id: string;
+  name: string;
+  role: string;
+  lastSyncLabel: string;
+  status: SyncStatus;
+  readWrite: string;
+  erpWritesNote?: string;
+}
+
+export interface LicenseRow {
+  tool: string;
+  seats: string;
+  monthlyUsd: number;
+  disposition: "kept" | "replaced" | "reduced";
+}
+
+export interface ChecklistItem {
+  id: string;
+  team: string;
+  task: string;
+  checked: boolean;
+}
+
+export interface ApprovalAuditRow {
+  id: string;
+  whenLabel: string;
+  who: string;
+  action: string;
+  record: string;
+  demo: string;
+}
+
+export interface PlatformDemoState {
+  view: PlatformView;
+  roleId: PlatformRoleId;
+  searchQuery: string;
+  permissionDeniedFlash: string | null;
+  systems: ConnectedSystem[];
+  checklist: ChecklistItem[];
+  companyLabel: string;
+}
