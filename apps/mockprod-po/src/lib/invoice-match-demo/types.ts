@@ -114,6 +114,7 @@ export interface OutboxItem {
   kind: "correction_request";
   to: string;
   subject: string;
+  previewLine: string;
   approvedAtLabel: string;
   pairId: string;
 }

@@ -59,6 +59,23 @@ test("correction draft opens for pair C", () => {
   assert.ok(p?.correctionDraft);
   assert.match(p.correctionDraft?.subject ?? "", /INV-TP-7712/);
   assert.equal(p.correctionDraft?.to, "ap@tessaro-precision.example");
+  const body = p.correctionDraft?.bodyHtml ?? "";
+  assert.match(body, /Hello Tessaro accounts team/);
+  assert.match(body, /quote Rev 2, approved Jan 5, 2027/);
+  assert.match(body, /TS-PUMP-1/);
+  assert.match(body, /TS-VISE-6/);
+  assert.match(body, /Purchasing, Oakmere Industrial/);
+  assert.doesNotMatch(body, /Accounts payable/i);
+});
+
+test("outbox includes subject preview for pair C correction", () => {
+  let s = buildInitialInvoiceMatchState();
+  s = requestCorrection(s, "pair-c");
+  s = approveCorrectionEmail(s, "pair-c");
+  assert.equal(s.outbox.length, 1);
+  assert.match(s.outbox[0]!.subject, /INV-TP-7712 vs PO-2219/);
+  assert.match(s.outbox[0]!.previewLine, /TS-PUMP-1/);
+  assert.match(s.outbox[0]!.previewLine, /TS-VISE-6/);
 });
 
 test("audit Tessaro delta matches pair comparison", () => {

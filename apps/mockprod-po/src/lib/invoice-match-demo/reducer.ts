@@ -1,3 +1,4 @@
+import { buildCorrectionEmail } from "./correction-email";
 import { INVOICE_ERP_WRITE_AT } from "./dates";
 import { exportablePairs } from "./export-eligibility";
 import { pairById } from "./fixtures";
@@ -78,26 +79,15 @@ export function rejectPair(state: InvoiceMatchDemoState, pairId: string) {
   }));
 }
 
-function correctionBody(supplier: string, poRef: string, invoiceRef: string, issues: string): string {
-  return `<p>Hello accounts team,</p>
-<p>Our AP review of invoice <strong>${invoiceRef}</strong> against Oakmere PO <strong>${poRef}</strong> found differences we need corrected before we can release payment.</p>
-<p>${issues}</p>
-<p>Please send a revised invoice or credit memo reflecting the approved quote. Reply to this thread if you need our signed quote PDF.</p>
-<p>Thank you,<br/>Dana Reeves<br/>Oakmere Industrial · Accounts payable</p>`;
-}
-
 export function requestCorrection(state: InvoiceMatchDemoState, pairId: string) {
   const p = pairById(state, pairId);
   if (!p) return state;
-  const issues = p.summary.rows
-    .filter((r) => r.status !== "matched")
-    .map((r) => r.detail)
-    .join(" ");
+  const email = buildCorrectionEmail(p);
   const draft: CorrectionEmailDraft = {
     id: `corr-${pairId}`,
     to: supplierApEmail(p.supplierName),
-    subject: `Correction requested: ${p.invoice.reference} vs ${p.poRef}`,
-    bodyHtml: correctionBody(p.supplierName, p.poRef, p.invoice.reference, issues || "Line totals do not match the approved quote."),
+    subject: email.subject,
+    bodyHtml: email.bodyHtml,
     approved: false,
     approvedAtIso: null,
   };
@@ -129,6 +119,7 @@ export function approveCorrectionEmail(state: InvoiceMatchDemoState, pairId: str
         kind: "correction_request" as const,
         to: p.correctionDraft.to,
         subject: p.correctionDraft.subject,
+        previewLine: buildCorrectionEmail(p).previewLine,
         approvedAtLabel: "Jan 7, 2027 · 2:48 PM",
         pairId,
       },

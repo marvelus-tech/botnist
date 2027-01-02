@@ -309,9 +309,14 @@ export function InvoiceMatchShell() {
           <h2 className="font-display text-lg">Outbox</h2>
           <ul className="mt-2 space-y-2 text-sm">
             {state.outbox.map((o) => (
-              <li key={o.id}>
-                <span className="font-medium">{o.subject}</span>
-                <span className="text-[var(--color-muted)]"> · To {o.to} · Approved {o.approvedAtLabel}</span>
+              <li key={o.id} data-testid={`outbox-item-${o.id}`}>
+                <p className="font-medium">{o.subject}</p>
+                <p className="text-xs text-[var(--color-muted)]">
+                  To {o.to} · Approved {o.approvedAtLabel}
+                </p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]" data-testid="outbox-preview-line">
+                  {o.previewLine}
+                </p>
               </li>
             ))}
           </ul>
@@ -602,7 +607,7 @@ function ComparisonPanel({
           <p className="mt-2 font-medium">To: {pair.correctionDraft.to}</p>
           <p className="font-medium">Subject: {pair.correctionDraft.subject}</p>
           <div
-            className="prose prose-sm mt-3 max-w-none text-[var(--color-ink)]"
+            className="prose prose-sm mt-3 max-w-none space-y-3 text-[var(--color-ink)] prose-ol:list-decimal prose-ol:pl-5"
             dangerouslySetInnerHTML={{ __html: pair.correctionDraft.bodyHtml }}
           />
           <div className="mt-4 flex flex-wrap gap-2">

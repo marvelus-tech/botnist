@@ -137,8 +137,10 @@ async function main() {
     "Draft email To/Subject/body + Edit",
     /To:\s*ap@tessaro-precision\.example/i.test(draftText) &&
       /Subject:/i.test(draftText) &&
-      /not on the approved quote/i.test(draftText) &&
-      /Invoice short/i.test(draftText) &&
+      /Hello Tessaro accounts team/i.test(draftText) &&
+      /TS-PUMP-1/i.test(draftText) &&
+      /TS-VISE-6/i.test(draftText) &&
+      /Purchasing, Oakmere Industrial/i.test(draftText) &&
       draftHasEdit,
     draftText.slice(0, 100),
   );
@@ -150,7 +152,8 @@ async function main() {
   await record(
     "correction-outbox",
     "Outbox + waiting status",
-    /INV-TP-7712/i.test(outbox) &&
+    /Correction requested: INV-TP-7712 vs PO-2219/i.test(outbox) &&
+      /TS-PUMP-1/i.test(outbox) &&
       /ap@tessaro-precision\.example/i.test(outbox) &&
       /Waiting on corrected invoice/i.test(pairCStatus),
     pairCStatus.slice(0, 80),
