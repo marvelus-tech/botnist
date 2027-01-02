@@ -1,4 +1,4 @@
-/** Legacy export — navigation is rendered by `AppSidebar`. */
+/** Legacy export — navigation is rendered by `AppShellLayout`. */
 export function NavLinks() {
   return null;
 }

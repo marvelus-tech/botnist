@@ -190,12 +190,26 @@ async function main() {
   await mobile.reload({ waitUntil: "networkidle" });
   await mobile.getByTestId("platform-demo-page").waitFor();
   await mobile.getByTestId("platform-home").waitFor();
+  const lockupVisible = await mobile.getByTestId("mobile-brand-lockup").locator(".brand-lockup").isVisible();
+  const mainBox = await mobile.getByTestId("app-main-content").boundingBox();
+  const mainWideEnough = mainBox ? mainBox.width >= 340 : false;
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-home-390.png") });
+  step += 1;
+  results.push({
+    step,
+    name: "mobile-390-layout",
+    expected: "Brand lockup visible and main content >= 340px wide",
+    actual: `lockup=${lockupVisible} mainWidth=${mainBox?.width ?? 0}`,
+    status: lockupVisible && mainWideEnough ? "PASS" : "FAIL",
+    file: "platform-demo6-home-390.png",
+  });
+
   await mobile.getByTestId("role-luis_shop").click();
   await mobile.getByTestId("platform-tab-home").click();
   await mobile.screenshot({ path: path.join(ARTIFACT_DIR, "platform-demo6-home-luis-390.png") });
+
   const avatar = await mobile.getByTestId("header-avatar-toggle").boundingBox();
-  const headerOk = avatar ? avatar.x + avatar.width < 390 : false;
+  const headerOk = avatar ? avatar.x + avatar.width <= 390 : false;
   step += 1;
   await mobile.screenshot({ path: path.join(OUT_DIR, `${String(step).padStart(2, "0")}-mobile-header-390.png`) });
   results.push({
