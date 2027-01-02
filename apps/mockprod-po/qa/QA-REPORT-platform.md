@@ -1,8 +1,14 @@
 # Platform demo (Demo 6) — QA + visual polish
 
-**Preview:** https://oakmere-dotdjebo7-marvelus-projects-436fa53a.vercel.app/workspace  
-**Commit:** `b274a53`  
-**Playwright:** **13/13 PASS** (includes 390px lockup + main width check)
+**Preview:** https://oakmere-m17bjstfl-marvelus-projects-436fa53a.vercel.app/workspace  
+**Commit:** `dffca3e` (+ iteration)  
+**Playwright:** **13/13 PASS**
+
+## UI elevation round 1 (steps 7.1–7.2)
+- Warm paper canvas `#efede7`, surface cards `#fdfcfa`, ink primary buttons, gold tab underline only
+- Shell: unified paper sidebar/top bar, Demos + Workspace labels, surface active nav pill
+- Demo 6: Viewing-as select, Demo options menu, full intro on Start page only, horizontal scroll tabs
+- Artifacts: `ui1-home-1440.png`, `ui1-consolidation-1440.png`, `ui1-systems-1440.png`, `ui1-invoice-1440.png`, `ui1-home-390.png`
 
 ## Brand lockup
 - Official `BrandLockup` (header) + static shaded Grok bot from `origin/main` in sidebar (desktop + mobile), login, and app chrome

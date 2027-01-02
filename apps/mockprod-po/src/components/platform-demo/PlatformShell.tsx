@@ -241,7 +241,7 @@ export function PlatformShell() {
             {persona.title} · {homeBlurb}
           </p>
           <form
-            className="flex max-w-xl flex-wrap gap-2"
+            className="ui-search-row"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
@@ -259,7 +259,7 @@ export function PlatformShell() {
               Search
             </button>
           </form>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tasks.map((t) => (
               <div
                 key={t.id}

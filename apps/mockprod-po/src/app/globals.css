@@ -37,7 +37,7 @@
   --radius-card: 16px;
   --radius-tile: 12px;
   --radius-control: 10px;
-  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04), 0 14px 36px -18px rgba(10, 10, 10, 0.1);
   --text-base: 14px;
 }
 
@@ -548,6 +548,33 @@ input:not([type]) {
 .field-input:focus {
   outline: 2px solid rgba(225, 182, 80, 0.35);
   outline-offset: 0;
+}
+
+.ui-search-row {
+  display: flex;
+  max-width: 36rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0.35rem;
+  box-shadow: var(--shadow-card);
+}
+
+.ui-search-row .field-input {
+  flex: 1;
+  min-width: 12rem;
+  border: none;
+  background: transparent;
+}
+
+.ui-search-row .field-input:focus {
+  outline: none;
+}
+
+.ui-search-row .demo-cta {
+  border-radius: 999px;
+  padding-inline: 1.25rem;
 }
 
 /* ── Legacy demo panels (unchanged behavior) ── */
